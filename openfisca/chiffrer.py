@@ -86,6 +86,40 @@ def flat_tax_fourchette(e):
     return {"bas": min(bas), "central": sum(statique) / len(statique), "haut": max(statique)}
 
 
+# Income tax in 14 brackets (NFP): the LFI-NFP scale of amendment I-CF748, thresholds kept nominal as tabled.
+
+def bareme_ir(seuils, taux):
+    class Bareme(Reform):
+        def apply(self):
+            def modifier(p):
+                tranches = p.impot_revenu.bareme_ir_depuis_1945.bareme.brackets
+                if len(seuils) > len(tranches):
+                    raise SystemExit(f"barème : {len(seuils)} tranches, OpenFisca en a {len(tranches)}")
+                for t, s, r in zip(tranches, seuils, taux):
+                    t.threshold.update(start="2025-01-01", value=s)
+                    t.rate.update(start="2025-01-01", value=r)
+                return p
+            self.modify_parameters(modifier_function=modifier)
+    return Bareme(TBS)
+
+
+def impot_bareme(tbs, revenu):
+    return -float(simuler(tbs, {}, {"f4ba": {AN: revenu}}).calculate("impot_revenu_restant_a_payer", AN)[0])
+
+
+def ir_14_tranches(e):
+    ir, b = e["ir2025"], e["ir14Tranches"]
+    reforme = bareme_ir(b["seuils"], b["taux"])
+    resultats = []
+    for n in e["partsParFoyer"].values():
+        md = 0.0
+        for c in cellules_ir(ir):
+            revenuPart = max(c["rfrParPart"] - c["horsBareme"] / ir["tauxPfu"] / n, 0.0)
+            md += ir["foyers"] * c["part"] * n * (impot_bareme(reforme, revenuPart) - impot_bareme(TBS, revenuPart)) / 1e9
+        resultats.append(md)
+    return {"bas": min(resultats), "haut": max(resultats)}
+
+
 # AAH at the NFP Smic (R3: the programme's own 1 600 € net).
 
 def aah_mensuelle(montant, revenu_activite_mensuel):
@@ -157,6 +191,7 @@ def main():
             "aahSmicNfp": {**borne(aah), "gainMensuel": round(aah["gainMensuel"], 2),
                            "aah2027": round(aah["base2027"], 2), "allocataires2027": round(aah["allocataires2027"])},
             "finFlatTax": borne(flat),
+            "ir14Tranches": borne({k: v * prix for k, v in ir_14_tranches(e).items()}),
         },
     }
     js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)

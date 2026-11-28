@@ -22,6 +22,11 @@ export const FISCALITE = {
       "bas": 9.3,
       "central": 11.1,
       "haut": 11.1
+    },
+    "ir14Tranches": {
+      "bas": 1.62,
+      "central": 4.05,
+      "haut": 6.48
     }
   }
 };
@@ -71,6 +76,10 @@ export const ENTREES = {
     "comiteCapital2": {
       "titre": "France Stratégie, Comité d'évaluation des réformes de la fiscalité du capital, deuxième rapport, octobre 2020, p. 12 : dividendes déclarés par les ménages 14 Md€ en 2017, 23 Md€ en 2018",
       "url": "https://www.strategie-plan.gouv.fr/publications/comite-devaluation-reformes-de-fiscalite-capital-deuxieme-rapport"
+    },
+    "lfiCF748": {
+      "titre": "Assemblée nationale, PLF 2025, amendement n° I-CF748, 13 octobre 2024, déposé par le groupe LFI-NFP (membre du Nouveau Front populaire) : barème de l'impôt sur le revenu en 14 tranches, rejeté",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/CION_FIN/CF748.pdf"
     }
   },
   "ir2025": {
@@ -81,55 +90,64 @@ export const ENTREES = {
         "nom": "1er dixième",
         "part": 0.1,
         "rfrParPart": 202.3,
-        "horsBareme": 15.4
+        "horsBareme": 3.4,
+        "impotBareme": 15.4
       },
       {
         "nom": "2e dixième",
         "part": 0.1,
         "rfrParPart": 4963.1,
-        "horsBareme": 22.4
+        "horsBareme": 6.5,
+        "impotBareme": 22.4
       },
       {
         "nom": "3e dixième",
         "part": 0.1,
         "rfrParPart": 9595.5,
-        "horsBareme": 7.0
+        "horsBareme": 8.9,
+        "impotBareme": 7.0
       },
       {
         "nom": "4e dixième",
         "part": 0.1,
         "rfrParPart": 12873.4,
-        "horsBareme": 5.7
+        "horsBareme": 11.7,
+        "impotBareme": 5.7
       },
       {
         "nom": "5e dixième",
         "part": 0.1,
         "rfrParPart": 15772.7,
-        "horsBareme": 14.4
+        "horsBareme": 14.4,
+        "impotBareme": 106.4
       },
       {
         "nom": "6e dixième",
         "part": 0.1,
         "rfrParPart": 18531.1,
-        "horsBareme": 19.6
+        "horsBareme": 19.6,
+        "impotBareme": 516.3
       },
       {
         "nom": "7e dixième",
         "part": 0.1,
         "rfrParPart": 21491.0,
-        "horsBareme": 27.0
+        "horsBareme": 27.0,
+        "impotBareme": 1147.1
       },
       {
         "nom": "8e dixième",
         "part": 0.1,
         "rfrParPart": 25281.9,
-        "horsBareme": 39.8
+        "horsBareme": 39.8,
+        "impotBareme": 2065.6
       },
       {
         "nom": "9e dixième",
         "part": 0.1,
         "rfrParPart": 31568.2,
-        "horsBareme": 74.1
+        "horsBareme": 74.1,
+        "impotBareme": 3980.6
       }
     ],
     "haut": {
@@ -216,6 +234,45 @@ export const ENTREES = {
     "exitTax": {
       "md": 0.067,
       "url": "https://www.institutmontaigne.org/legislatives-2024/nouveau-front-populaire/supprimer-la-flat-tax-et-retablir-lexit-tax/"
+    },
+    "ir14Tranches": {
+      "md": 4.7,
+      "url": "https://www.institutmontaigne.org/presidentielle-2022/jean-luc-melenchon/rendre-limpot-sur-le-revenu-plus-progressif-avec-un-bareme-a-14-tranches/"
     }
+  },
+  "ir14Tranches": {
+    "source": "lfiCF748",
+    "seuils": [
+      0,
+      10434,
+      15639,
+      20856,
+      28152,
+      32290,
+      35415,
+      38836,
+      44849,
+      62579,
+      104291,
+      146015,
+      261173,
+      400000
+    ],
+    "taux": [
+      0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.275,
+      0.325,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.65,
+      0.7
+    ]
   }
 };

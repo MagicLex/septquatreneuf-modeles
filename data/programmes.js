@@ -216,7 +216,7 @@ export const PROGRAMMES = {
       { poste: "Impôt sur les successions élevées", md: 9, cat: "impotRevenu" },
       { poste: "Cotisations vieillesse +0,25 pt par an", md: 6.3, cat: "cotisationsVieillesse" },
       { poste: "Cotisations sur dividendes et participation", md: 6.3, cat: "csg" },
-      { poste: "Impôt sur le revenu à 14 tranches", md: 4.7, cat: "impotRevenu" },
+      { poste: "Impôt sur le revenu à 14 tranches", md: FISCALITE.ir14Tranches.central, modele: "fiscalite", fiscalite: "ir14Tranches", mdMontaigne: MONTAIGNE.ir14Tranches.md, cat: "impotRevenu" },
       { poste: "ISF avec volet climatique", md: 3.5, cat: "impotRevenu" },
       { poste: "Fin de la flat tax", md: FISCALITE.finFlatTax.central, modele: "fiscalite", fiscalite: "finFlatTax", mdMontaigne: MONTAIGNE.finFlatTax.md, cat: "impotRevenu" },
       // Sans paramètre dans le programme : chiffre Institut Montaigne, affiché comme tel (docs/PHILOSOPHY.md).
