@@ -5,6 +5,7 @@ households, writes data/fiscalite.js, a plain ES module the browser can import. 
     .venv/bin/python openfisca/chiffrer.py
 """
 import json
+import math
 from importlib.metadata import version
 from pathlib import Path
 
@@ -268,6 +269,95 @@ def tva_energie(e, rev):
     return {**resultats, "tauxNormal": normal, "tauxReduit": reduit}
 
 
+# Static measures on official aggregates (r5).
+
+def bareme_progressif(base, tranches):
+    """Tax on `base` with [[upper bound or None, rate], ...]."""
+    impot, bas = 0.0, 0.0
+    for haut, taux in tranches:
+        haut = float("inf") if haut is None else haut
+        if base > bas:
+            impot += (min(base, haut) - bas) * taux
+        bas = haut
+    return impot
+
+
+def accise_electricite(e):
+    """NFP: the electricity excise back to 1 €/MWh (households) and 0,5 €/MWh (businesses), I-CF1312."""
+    a = e["acciseElectricite"]
+    poids = [s["twh"] * s["tauxEnVigueur"] for s in a["segments"]]
+    baisse = [1 - s["tauxNfp"] / s["tauxEnVigueur"] for s in a["segments"]]
+    central = a["rendement2026"] * sum(p * b for p, b in zip(poids, baisse)) / sum(poids)
+    return {"bas": a["rendement2026"] * min(baisse) / 1e9, "central": central / 1e9, "haut": a["rendement2026"] * max(baisse) / 1e9}
+
+
+def heritages(s, alpha, n=200_000):
+    """Direct-line inheritances per heir, 2018: lognormal fitted to the mean and to the share above the allowance,
+    Pareto tail above the top `queue` share. Returns (amount, weight) pairs and the number of heirs."""
+    from statistics import NormalDist
+    N = NormalDist()
+    heritiers = s["droitsEnfants2018"] / s["droitsMoyensHeritier"]
+    moyenne = s["transmisEnfants2018"] / heritiers
+    z = N.inv_cdf(1 - s["partImposes"])
+    c = math.log(s["abattement"]) - math.log(moyenne)
+    sigma = z + math.sqrt(z * z - 2 * c)
+    mu = math.log(moyenne) - sigma * sigma / 2
+    q = s["queue"]
+    xq = math.exp(mu + sigma * N.inv_cdf(1 - q))
+    corps = [(math.exp(mu + sigma * N.inv_cdf((i + 0.5) / n * (1 - q))), (1 - q) / n) for i in range(n)]
+    m = n // 4
+    queue = [(xq * (1 - (i + 0.5) / m) ** (-1 / alpha), q / m) for i in range(m)]
+    return corps + queue, heritiers
+
+
+def droits(points, heritiers, abattement, tranches):
+    return heritiers * sum(w * bareme_progressif(max(x - abattement, 0.0), tranches) for x, w in points)
+
+
+def successions(e, rev):
+    """RN (allowance 120 000 €) and NFP (I-2677) on one distribution. Duties scaled so current law gives the
+    Trésor's 7,1 Md€ (2018), then to 2024 by the successions yield and to 2027 by prices."""
+    s = e["successions"]
+    portage = s["successions2024"] / s["droitsTotal2018"] * rev["prix2025"] * rev["prix2026"] * rev["prix2027"] / 1e9
+    rn, nfp, calage = [], [], []
+    for alpha in s["alphaPareto"].values():
+        points, heritiers = heritages(s, alpha)
+        actuel = droits(points, heritiers, s["abattement"], s["baremeActuel"])
+        k = s["droitsEnfants2018"] / actuel
+        calage.append(k)
+        rn.append(k * (actuel - droits(points, heritiers, s["rn"]["abattement"], s["baremeActuel"])) * portage)
+        nfp.append(k * (droits(points, heritiers, s["nfp"]["abattement"], s["nfp"]["bareme"]) - actuel) * portage)
+    return {"rn": {"bas": min(rn), "haut": max(rn)}, "nfp": {"bas": min(nfp), "haut": max(nfp)}, "calage": calage}
+
+
+def isf_climat(e, rev):
+    """NFP: ISF of I-1933 on the DGFiP 2017 brackets, net of reductions and the cap at the 2017 net/gross ratio,
+    less the IFI in force. Top bracket: scale on the mean (low) or a Pareto tail (high). Climate coefficients
+    and professional assets above 2 M€ are not costed."""
+    i = e["isf"]
+    net = i["net2017"] / i["brut2017"]
+    prix = rev["prix2026"] * rev["prix2027"]
+    def total(tranches, bareme, croissance, pareto, departs):
+        t = 0.0
+        for k, c in enumerate(tranches):
+            n = c["redevables"] - (departs if k == len(tranches) - 1 else 0)
+            w = c["patrimoineMoyen"] * croissance
+            if pareto and "seuil" in c:
+                seuil = c["seuil"] * croissance
+                alpha = w / (w - seuil)
+                m = 20_000
+                t += n * sum(bareme_progressif(seuil * (1 - (j + 0.5) / m) ** (-1 / alpha), bareme) for j in range(m)) / m
+            else:
+                t += n * bareme_progressif(w, bareme)
+        return t
+    departs = i["departsNetsParAn"] * i["anneesDeparts"]
+    bas = total(i["tranches2017"], i["bareme"], 1.0, False, departs) * net * prix
+    haut = total(i["tranches2017"], i["bareme"], i["croissanceBaseHaut"], True, 0) * net * prix
+    ifi = i["ifi2025"] * prix
+    return {"bas": (bas - ifi) / 1e9, "haut": (haut - ifi) / 1e9,
+            "brut2017Modele": total(i["tranches2017"], i["bareme2017"], 1.0, False, 0)}
+
+
 def borne(d):
     bas, haut = sorted((d["bas"], d["haut"]))
     central = d.get("central", (bas + haut) / 2)
@@ -284,6 +374,8 @@ def main():
     tva = tva_energie(e, rev)
     qf = part_2e_enfant(e)
     af = af_francais(e)
+    succ = successions(e, rev)
+    isf = isf_climat(e, rev)
     sortie = {
         "openfiscaFrance": version("openfisca-france"),
         "annee": 2027,
@@ -296,6 +388,10 @@ def main():
             "irMoins30": borne({k: v * rev["prix2024"] * rev["prix2025"] * prix for k, v in ir_moins_30(e).items()}),
             "part2eEnfant": {**borne({k: qf[k] * prix for k in ("bas", "haut")}), "indexationPlafond": round(qf["indexation"], 4)},
             "afFrancais": {**borne({k: af[k] * rev["prix2025"] * prix for k in ("bas", "haut")}), "partCouplesMixtes": round(af["partMixte"], 4)},
+            "acciseElectricite": borne({k: v * rev["prix2027"] for k, v in accise_electricite(e).items()}),
+            "successionsRn": {**borne(succ["rn"]), "calage": [round(k, 4) for k in succ["calage"]]},
+            "successionsNfp": borne(succ["nfp"]),
+            "isfClimat": {**borne(isf), "brut2017Modele": round(isf["brut2017Modele"] / 1e9, 2)},
         },
     }
     js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)

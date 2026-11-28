@@ -44,6 +44,31 @@ export const FISCALITE = {
       "central": 1.68,
       "haut": 2.08,
       "partCouplesMixtes": 0.4819
+    },
+    "acciseElectricite": {
+      "bas": 5.26,
+      "central": 5.3,
+      "haut": 5.34
+    },
+    "successionsRn": {
+      "bas": 0.93,
+      "central": 0.96,
+      "haut": 0.99,
+      "calage": [
+        0.9481,
+        0.8875
+      ]
+    },
+    "successionsNfp": {
+      "bas": -1.44,
+      "central": -1.08,
+      "haut": -0.72
+    },
+    "isfClimat": {
+      "bas": 2.56,
+      "central": 5.39,
+      "haut": 8.22,
+      "brut2017Modele": 6.33
     }
   }
 };
@@ -145,6 +170,74 @@ export const ENTREES = {
     "inseeES467": {
       "titre": "Insee, Économie et statistique n° 467-468, 2014, Cabannes, Houdré et Landais, « Comment le revenu imposable des ménages répond-il aux variations des taux marginaux supérieurs de l'impôt sur le revenu ? » : élasticité du revenu imposable d'environ 0,02 pour l'ensemble des ménages, 1997-2004",
       "url": "https://www.insee.fr/fr/statistiques/fichier/2122577/ES467F.pdf"
+    },
+    "creTrve2024": {
+      "titre": "CRE, délibération n° 2024-05 du 18 janvier 2024 portant proposition des tarifs réglementés de vente d'électricité : +0,16 % TTC pour les clients résidentiels avec l'accise maintenue à 1 €/MWh, +10,00 % TTC avec l'accise à 22,16 €/MWh",
+      "url": "https://cre.fr/content/download/28458/file/240118_2024-05_TRVE_2024.pdf"
+    },
+    "lfiCF1312": {
+      "titre": "Assemblée nationale, PLF 2025, amendement n° I-CF1312, 13 octobre 2024, déposé par M. Coquerel et le groupe LFI-NFP (membre du Nouveau Front populaire) : accise sur l'électricité ramenée à 1 €/MWh pour les particuliers et 0,5 €/MWh pour les professionnels, tombé",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/CION_FIN/CF1312.pdf"
+    },
+    "dgddiAccise2026": {
+      "titre": "DGFiP, notice 2040-TIC-NOT-SD 2026, cadre 1 : accise sur l'électricité, 30,62 €/MWh ménages et assimilés, 26,35 €/MWh entreprises et assimilées, à compter du 1er août 2026",
+      "url": "https://www.impots.gouv.fr/sites/default/files/formulaires/2040-tic-sd/2026/2040-tic-sd_5322.pdf"
+    },
+    "vm2026": {
+      "titre": "PLF 2026, Évaluation des voies et moyens, tome I : accise sur l'électricité (ligne 1503) nette 5 346 M€ en 2026 ; mutations à titre gratuit, successions (ligne 1706) 16,0 Md€ en 2024 ; IFI (ligne 1406) 2 965 M€ en 2025",
+      "url": "https://www.assemblee-nationale.fr/dyn/contenu/visualisation/1087930/file/PLF%202026%20-%20V%26M%20TI%20-%20Evaluations%20des%20recettes.pdf"
+    },
+    "creObservatoireConso": {
+      "titre": "CRE, Observatoire des marchés de détail, T4 2024 : consommation annualisée, 143 TWh résidentiels et 37 TWh petits sites non résidentiels (≤ 36 kVA), 43 et 179 TWh au-delà",
+      "url": "https://www.cre.fr/fileadmin/Documents/Rapports_et_etudes/2025/Observatoire_T4_2024.pdf"
+    },
+    "ccSuccessions2024": {
+      "titre": "Cour des comptes, Les droits de succession, 25 septembre 2024, annexe 7 (microsimulation DG Trésor, 2018 : 88,4 Md€ transmis aux enfants, 7,1 Md€ de droits, 13,4 Md€ de droits en tout) et p. 67 (24 % des héritiers en ligne directe imposés, droits moyens 6 835 €)",
+      "url": "https://www.ccomptes.fr/sites/default/files/2024-09/20240925-Droits-de-succession--_1.pdf"
+    },
+    "caeFocus77": {
+      "titre": "Conseil d'analyse économique, Focus n° 77, Repenser l'héritage : analyses supplémentaires, 2021, tableaux 2 et 3 : quantiles des héritages (DMTG 2010 : 0,1 % à 1 243 896 €, moyenne au-delà 4 010 991 € ; héritiers ISF 2017 : 1 267 692 €, moyenne au-delà 3 087 108 €)",
+      "url": "https://cae-eco.fr/static/pdf/cae-focus077-2021.pdf"
+    },
+    "rnI3389": {
+      "titre": "Assemblée nationale, PLF 2025, amendement n° I-3389, 19 octobre 2024, déposé par M. Tanguy et le groupe Rassemblement national : abattement en ligne directe porté de 100 000 € à 120 000 € (article 779 du CGI)",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/AN/3389.pdf"
+    },
+    "lfiI2677": {
+      "titre": "Assemblée nationale, PLF 2026, amendement n° I-2677, 22 octobre 2025, déposé par le groupe LFI-NFP (membre du Nouveau Front populaire) : barème en ligne directe en 17 tranches, 100 % au-delà de 12 000 000 €, abattement 120 000 €, rejeté",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/1906A/AN/2677.pdf"
+    },
+    "lfiI1933": {
+      "titre": "Assemblée nationale, PLF 2025, amendement n° I-1933, 18 octobre 2024, déposé par M. Tavel et le groupe LFI-NFP (membre du Nouveau Front populaire) : ISF de 0,5 % à 5 %, seuil 1,3 M€, volet climatique, rejeté",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/AN/1933.pdf"
+    },
+    "dgfipIsf2017": {
+      "titre": "DGFiP, ISF 2017 : nombre de redevables, patrimoine net taxable moyen et impôt net moyen par taux marginal",
+      "url": "https://www.impots.gouv.fr/sites/default/files/media/9_statistiques/0_etudes_et_stats/1_statistiques/1_impots_particuliers/ifi_isf/isf_taux_marginal.xls"
+    },
+    "ccIfi2024": {
+      "titre": "Cour des comptes, L'impôt sur la fortune immobilière, janvier 2024, p. 11 : en 2017, ISF brut 6,4 Md€ avant réductions et plafonnement, recette nette 4,2 Md€, 358 000 foyers",
+      "url": "https://www.ccomptes.fr/sites/default/files/2024-01/20240125-S2023-1489_L---Imp--t-sur-la-fortune-immobili--re.pdf"
+    },
+    "dgfipIfi2025": {
+      "titre": "DGFiP Statistiques n° 45, avril 2026, l'impôt sur la fortune immobilière en 2025 : 193 600 foyers, indice du nombre de foyers 145,9 en 2025 (base 100 en 2018)",
+      "url": "https://www.impots.gouv.fr/dgfip-statistiques-limpot-sur-la-fortune-immobiliere-en-2025"
+    },
+    "fsCapital2023": {
+      "titre": "France Stratégie, Comité d'évaluation des réformes de la fiscalité du capital, rapport final, octobre 2023, p. 198, graphique 59 : départs et retours de redevables, environ 950 départs et 370 retours par an en moyenne de 2011 à 2016",
+      "url": "https://www.strategie-plan.gouv.fr/publications/comite-devaluation-reformes-de-fiscalite-capital-rapport-final"
+    },
+    "dgfipIs2025": {
+      "titre": "DGFiP Statistiques n° 51, septembre 2026, l'impôt sur le bénéfice 2025 des entreprises, tableau 2 : grandes entreprises, résultat fiscal 59,44 Md€ ; DGFiP Statistiques n° 06, mai 2022 : 22,3 Md€ en 2020, −65,12 % sur 2019",
+      "url": "https://www.impots.gouv.fr/sites/default/files/media/9_statistiques/0_etudes_et_stats/0_publications/dgfip_statistiques/2026/num51_09/dgfip_stat_51_is-2025.xlsx"
+    },
+    "lfiI2359": {
+      "titre": "Assemblée nationale, PLF 2025, amendement n° I-2359, 18 octobre 2024, déposé par M. Bompard et le groupe LFI-NFP (membre du Nouveau Front populaire) : contribution sur les bénéfices exceptionnels, chiffre d'affaires au-delà de 750 M€, résultat au-delà de 1,25 fois la moyenne 2017-2019, taux 20, 25 et 33 %",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/AN/2359.pdf"
+    },
+    "lfiI2395": {
+      "titre": "Assemblée nationale, PLF 2025, amendement n° I-2395, 18 octobre 2024, déposé par M. Guiraud et le groupe LFI-NFP (membre du Nouveau Front populaire) : taxe sur les transactions financières à 0,1 % sur tout achat ou vente de titre et 0,01 % du notionnel des dérivés, rejeté",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/AN/2395.pdf"
     }
   },
   "ir2025": {
@@ -275,7 +368,8 @@ export const ENTREES = {
     "consommation2027": 1.028,
     "prix2024": 1.02,
     "prix2025": 1.009,
-    "sourcePrix20242025": "inseeIpc2025"
+    "sourcePrix20242025": "inseeIpc2025",
+    "prixSource2025": "inseeIpc2025"
   },
   "comportementDividendes": {
     "source": "comiteCapital2",
@@ -321,6 +415,33 @@ export const ENTREES = {
       "bas": 2.6,
       "haut": 3.9,
       "url": "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/accorder-les-prestations-familiales-aux-seuls-foyers-dont-au-moins-un-des-parents-est-francais/"
+    },
+    "acciseElectricite": {
+      "md": 8.8,
+      "url": "https://www.institutmontaigne.org/legislatives-2024/nouveau-front-populaire/synthese"
+    },
+    "successionsRn": {
+      "md": 1,
+      "url": "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/synthese"
+    },
+    "successionsNfp": {
+      "md": 9,
+      "bas": 7,
+      "haut": 11,
+      "url": "https://www.institutmontaigne.org/presidentielle-2022/jean-luc-melenchon/augmenter-les-droits-de-succession-sur-les-plus-hauts-patrimoines-et-creer-un-heritage-maximal-de-12-me/"
+    },
+    "isfClimat": {
+      "md": 3.5,
+      "url": "https://www.institutmontaigne.org/presidentielle-2022/jean-luc-melenchon/retablir-et-renforcer-lisf-incluant-un-volet-climatique/"
+    },
+    "superprofits": {
+      "md": 15,
+      "url": "https://www.institutmontaigne.org/legislatives-2024/nouveau-front-populaire/generaliser-la-taxation-des-superprofits-au-niveau-europeen/"
+    },
+    "ttf": {
+      "md": 3.0,
+      "page": 9.3,
+      "url": "https://www.institutmontaigne.org/legislatives-2024/nouveau-front-populaire/instaurer-une-taxation-renforcee-sur-les-transactions-financieres/"
     }
   },
   "ir14Tranches": {
@@ -483,5 +604,246 @@ export const ENTREES = {
   "elasticiteRevenuImposable": {
     "source": "inseeES467",
     "valeur": 0.02
+  },
+  "acciseElectricite": {
+    "source": "vm2026, dgddiAccise2026, creObservatoireConso, lfiCF1312",
+    "rendement2026": 5346000000.0,
+    "segments": [
+      {
+        "nom": "ménages et assimilés",
+        "twh": 180,
+        "tauxEnVigueur": 30.62,
+        "tauxNfp": 1.0
+      },
+      {
+        "nom": "entreprises et assimilées",
+        "twh": 222,
+        "tauxEnVigueur": 26.35,
+        "tauxNfp": 0.5
+      }
+    ]
+  },
+  "successions": {
+    "source": "ccSuccessions2024, caeFocus77, vm2026",
+    "transmisEnfants2018": 88400000000.0,
+    "droitsEnfants2018": 7100000000.0,
+    "droitsTotal2018": 13400000000.0,
+    "successions2024": 16000000000.0,
+    "droitsMoyensHeritier": 6835,
+    "partImposes": 0.24,
+    "abattement": 100000,
+    "queue": 0.001,
+    "alphaPareto": {
+      "bas": 1.7,
+      "haut": 1.45
+    },
+    "baremeActuel": [
+      [
+        8072,
+        0.05
+      ],
+      [
+        12109,
+        0.1
+      ],
+      [
+        15932,
+        0.15
+      ],
+      [
+        552324,
+        0.2
+      ],
+      [
+        902838,
+        0.3
+      ],
+      [
+        1805677,
+        0.4
+      ],
+      [
+        null,
+        0.45
+      ]
+    ],
+    "rn": {
+      "source": "rnI3389",
+      "abattement": 120000
+    },
+    "nfp": {
+      "source": "lfiI2677",
+      "abattement": 120000,
+      "bareme": [
+        [
+          80000,
+          0.025
+        ],
+        [
+          126200,
+          0.065
+        ],
+        [
+          180000,
+          0.09
+        ],
+        [
+          228700,
+          0.24
+        ],
+        [
+          329000,
+          0.3
+        ],
+        [
+          429600,
+          0.362
+        ],
+        [
+          674800,
+          0.4
+        ],
+        [
+          902838,
+          0.47
+        ],
+        [
+          1266000,
+          0.54
+        ],
+        [
+          1630000,
+          0.62
+        ],
+        [
+          2340000,
+          0.69
+        ],
+        [
+          2925000,
+          0.76
+        ],
+        [
+          4095000,
+          0.8
+        ],
+        [
+          5265000,
+          0.85
+        ],
+        [
+          10530000,
+          0.9
+        ],
+        [
+          12000000,
+          0.95
+        ],
+        [
+          null,
+          1.0
+        ]
+      ],
+      "gagnantsSousExpose": 550000
+    }
+  },
+  "isf": {
+    "source": "dgfipIsf2017, ccIfi2024, dgfipIfi2025, vm2026, lfiI1933, fsCapital2023",
+    "tranches2017": [
+      {
+        "redevables": 257760,
+        "patrimoineMoyen": 1816319
+      },
+      {
+        "redevables": 71490,
+        "patrimoineMoyen": 3443404
+      },
+      {
+        "redevables": 19993,
+        "patrimoineMoyen": 6644510
+      },
+      {
+        "redevables": 7080,
+        "patrimoineMoyen": 24042156,
+        "seuil": 10000000
+      }
+    ],
+    "bareme2017": [
+      [
+        800000,
+        0.0
+      ],
+      [
+        1300000,
+        0.005
+      ],
+      [
+        2570000,
+        0.007
+      ],
+      [
+        5000000,
+        0.01
+      ],
+      [
+        10000000,
+        0.0125
+      ],
+      [
+        null,
+        0.015
+      ]
+    ],
+    "brut2017": 6400000000.0,
+    "net2017": 4200000000.0,
+    "seuil": 1300000,
+    "bareme": [
+      [
+        800000,
+        0.0
+      ],
+      [
+        1300000,
+        0.005
+      ],
+      [
+        2000000,
+        0.007
+      ],
+      [
+        3000000,
+        0.01
+      ],
+      [
+        5000000,
+        0.015
+      ],
+      [
+        10000000,
+        0.02
+      ],
+      [
+        100000000,
+        0.03
+      ],
+      [
+        1000000000,
+        0.04
+      ],
+      [
+        null,
+        0.05
+      ]
+    ],
+    "croissanceBaseHaut": 1.459,
+    "ifi2025": 2965000000.0,
+    "departsNetsParAn": 580,
+    "anneesDeparts": 2
+  },
+  "superprofits": {
+    "source": "dgfipIs2025",
+    "resultatGE2025": 59440000000.0,
+    "resultatGE2020": 22300000000.0,
+    "variation2019a2020": -0.6512
   }
 };

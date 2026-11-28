@@ -248,8 +248,9 @@ export const PROGRAMMES = {
       { poste: "TVA supprimée sur les produits essentiels (si forte inflation)", md: 6.7, cat: "tva" },
       { poste: "Impôt sur le revenu supprimé avant 30 ans", md: FISCALITE.irMoins30.central, modele: "fiscalite", fiscalite: "irMoins30", mdMontaigne: MONTAIGNE.irMoins30.md, cat: "impotRevenu" },
       { poste: "Part fiscale complète dès le 2e enfant", md: FISCALITE.part2eEnfant.central, modele: "fiscalite", fiscalite: "part2eEnfant", mdMontaigne: MONTAIGNE.part2eEnfant.md, cat: "impotRevenu" },
-      // R1 : Montaigne 32,3 moins ses chiffres pour les deux postes sortis (3,7 et 3,4, synthèse RN).
-      { poste: "Autres mesures", md: dixiemes(32.3 - MONTAIGNE.irMoins30.md - MONTAIGNE.part2eEnfant.md), cat: "depensePublique", residuel: true },
+      { poste: "Abattement de 120 000 € par enfant sur les successions", md: FISCALITE.successionsRn.central, modele: "fiscalite", fiscalite: "successionsRn", mdMontaigne: MONTAIGNE.successionsRn.md, cat: "impotRevenu" },
+      // R1 : Montaigne 32,3 moins ses chiffres pour les trois postes sortis (3,7, 3,4 et 1, synthèse RN).
+      { poste: "Autres mesures", md: dixiemes(32.3 - MONTAIGNE.irMoins30.md - MONTAIGNE.part2eEnfant.md - MONTAIGNE.successionsRn.md), cat: "depensePublique", residuel: true },
     ],
     financements: [
       // R1 : Montaigne 8 moins son chiffre pour les allocations familiales, sorties en ligne propre.
@@ -278,22 +279,23 @@ export const PROGRAMMES = {
       { poste: "Point d'indice des fonctionnaires +10 %", md: dixiemes(haussePoint(10)), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_FP.pointNFP.md, cat: "depensePublique" },
       { poste: "Classes sous 19 élèves en moyenne (enseignants)", md: dixiemes(classes().md), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_FP.classesNFP.md, cat: "depensePublique" },
       { poste: "500 000 places en crèche", md: 5.7, cat: "depensePublique" },
-      { poste: "Suppression de la hausse de taxe sur l'énergie", md: 8.8, cat: "taxeCarbone" },
+      { poste: "Suppression de la hausse de taxe sur l'énergie", md: FISCALITE.acciseElectricite.central, modele: "fiscalite", fiscalite: "acciseElectricite", mdMontaigne: MONTAIGNE.acciseElectricite.md, cat: "taxeCarbone" },
       { poste: "Abrogation des lois asile et immigration", md: 1.3, cat: "depensePublique", immigration: true, source: "montaigneNFPmicro" },
       { poste: "Statut de déplacé climatique", md: 0.13, cat: "depensePublique", immigration: true, source: "montaigneNFPmicro" },
       { poste: "Autres mesures", md: 29 - 1.3 - 0.13, cat: "depensePublique", residuel: true },
     ],
     financements: [
-      { poste: "Taxe sur les superprofits", md: 15, cat: "impotSocietes", phare: true },
-      { poste: "Impôt sur les successions élevées", md: 9, cat: "impotRevenu" },
+      // Base non mesurée par les données officielles (excès entreprise par entreprise) : chiffre Institut Montaigne, affiché comme tel.
+      { poste: "Taxe sur les superprofits", md: MONTAIGNE.superprofits.md, cat: "impotSocietes", phare: true, chiffreMontaigne: true },
+      { poste: "Droits de succession en 17 tranches, héritage maximal de 12 M€", md: FISCALITE.successionsNfp.central, modele: "fiscalite", fiscalite: "successionsNfp", mdMontaigne: MONTAIGNE.successionsNfp.md, cat: "impotRevenu" },
       { poste: "Cotisations vieillesse +0,25 pt par an", md: 6.3, cat: "cotisationsVieillesse" },
       { poste: "Cotisations sur dividendes et participation", md: 6.3, cat: "csg" },
       { poste: "Impôt sur le revenu à 14 tranches", md: FISCALITE.ir14Tranches.central, modele: "fiscalite", fiscalite: "ir14Tranches", mdMontaigne: MONTAIGNE.ir14Tranches.md, cat: "impotRevenu" },
-      { poste: "ISF avec volet climatique", md: 3.5, cat: "impotRevenu" },
+      { poste: "ISF avec volet climatique", md: FISCALITE.isfClimat.central, modele: "fiscalite", fiscalite: "isfClimat", mdMontaigne: MONTAIGNE.isfClimat.md, cat: "impotRevenu" },
       { poste: "Fin de la flat tax", md: FISCALITE.finFlatTax.central, modele: "fiscalite", fiscalite: "finFlatTax", mdMontaigne: MONTAIGNE.finFlatTax.md, cat: "impotRevenu" },
-      // Sans paramètre dans le programme : chiffre Institut Montaigne, affiché comme tel (docs/PHILOSOPHY.md).
+      // Sans paramètre dans aucun texte du parti : chiffre Institut Montaigne, affiché comme tel (docs/PHILOSOPHY.md).
       { poste: "Rétablissement de l'exit tax", md: MONTAIGNE.exitTax.md, cat: "impotRevenu", chiffreMontaigne: true },
-      { poste: "Taxe sur les transactions financières", md: 3, cat: "impotRevenu" },
+      { poste: "Taxe sur les transactions financières", md: MONTAIGNE.ttf.md, cat: "impotRevenu", chiffreMontaigne: true },
       { poste: "Surcotisation des hauts salaires", md: 2.5, cat: "cotisationsSalaries" },
       { poste: "Taxe kilométrique sur produits importés", md: 1, cat: "tva" },
     ],

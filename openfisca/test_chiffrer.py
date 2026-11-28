@@ -78,3 +78,42 @@ def test_af_part_entre_bornes():
     af = chiffrer.af_francais(e)
     assert 0 < af["bas"] < af["haut"] < e["allocationsFamiliales"]["depenses2024"] / 1e9
     assert abs(af["partMixte"] - 87936 / (87936 + 94547)) < 1e-12
+
+
+def _entrees():
+    import json
+    return json.loads(chiffrer.ENTREES.read_text())
+
+
+def test_accise_nulle_a_taux_inchanges():
+    e = _entrees()
+    for s in e["acciseElectricite"]["segments"]:
+        s["tauxNfp"] = s["tauxEnVigueur"]
+    assert chiffrer.accise_electricite(e) == {"bas": 0.0, "central": 0.0, "haut": 0.0}
+
+
+def test_isf_2017_retrouve_le_brut_de_la_cour():
+    """The 2017 scale on the DGFiP brackets gives the 2017 gross ISF (6,4 Md€, Cour des comptes) within 5 %."""
+    e = _entrees()
+    brut = chiffrer.isf_climat(e, e["revalorisation"])["brut2017Modele"]
+    assert abs(brut / e["isf"]["brut2017"] - 1) < 0.05
+
+
+def test_heritages_ajustes_aux_ancres_du_tresor():
+    """Fitted distribution: 24 % of heirs above the 100 000 € allowance, and current-law duties within 15 %
+    of the Trésor's 7,1 Md€ before calibration."""
+    e = _entrees()
+    s = e["successions"]
+    for alpha in s["alphaPareto"].values():
+        points, heritiers = chiffrer.heritages(s, alpha)
+        assert abs(sum(w for x, w in points if x > s["abattement"]) - s["partImposes"]) < 1e-3
+        actuel = chiffrer.droits(points, heritiers, s["abattement"], s["baremeActuel"])
+        assert abs(actuel / s["droitsEnfants2018"] - 1) < 0.15
+
+
+def test_bareme_successions_nfp_cas_type():
+    """I-2677: an heir receiving 500 000 € pays on 380 000 €: 2 000 + 3 003 + 4 842 + 11 688 + 30 090 + 18 462 = 70 085 €,
+    against 403,60 + 403,70 + 573,45 + 76 813,60 = 78 194,35 € today on 400 000 €."""
+    s = _entrees()["successions"]
+    assert abs(chiffrer.bareme_progressif(380000, s["nfp"]["bareme"]) - 70085) < 1
+    assert abs(chiffrer.bareme_progressif(400000, s["baremeActuel"]) - 78194.35) < 0.01
