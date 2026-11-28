@@ -24,7 +24,7 @@ export const FISCALITE = {
       "haut": 11.1
     },
     "ir14Tranches": {
-      "bas": 1.62,
+      "bas": 1.14,
       "central": 4.05,
       "haut": 6.48
     },
@@ -141,6 +141,10 @@ export const ENTREES = {
     "inseeNaissances2025": {
       "titre": "Insee, naissances selon la nationalité des parents, 2025 : 87 936 de deux parents étrangers, 94 547 d'un parent français et d'un parent étranger (6 juillet 2026)",
       "url": "https://www.insee.fr/fr/statistiques/2381382"
+    },
+    "inseeES467": {
+      "titre": "Insee, Économie et statistique n° 467-468, 2014, Cabannes, Houdré et Landais, « Comment le revenu imposable des ménages répond-il aux variations des taux marginaux supérieurs de l'impôt sur le revenu ? » : élasticité du revenu imposable d'environ 0,02 pour l'ensemble des ménages, 1997-2004",
+      "url": "https://www.insee.fr/fr/statistiques/fichier/2122577/ES467F.pdf"
     }
   },
   "ir2025": {
@@ -475,5 +479,9 @@ export const ENTREES = {
       "deuxParentsEtrangers": 87936,
       "unParentFrancais": 94547
     }
+  },
+  "elasticiteRevenuImposable": {
+    "source": "inseeES467",
+    "valeur": 0.02
   }
 };

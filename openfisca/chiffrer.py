@@ -107,17 +107,29 @@ def impot_bareme(tbs, revenu):
     return -float(simuler(tbs, {}, {"f4ba": {AN: revenu}}).calculate("impot_revenu_restant_a_payer", AN)[0])
 
 
+def taux_marginal(tbs, revenu, pas=100.0):
+    return (impot_bareme(tbs, revenu + pas) - impot_bareme(tbs, revenu)) / pas
+
+
 def ir_14_tranches(e):
+    """High and central: static. Low: taxable income responds to the net-of-tax marginal rate with the
+    elasticity Insee measured on income tax scale changes (r3)."""
     ir, b = e["ir2025"], e["ir14Tranches"]
+    elasticite = e["elasticiteRevenuImposable"]["valeur"]
     reforme = bareme_ir(b["seuils"], b["taux"])
-    resultats = []
+    statique, comportement = [], []
     for n in e["partsParFoyer"].values():
-        md = 0.0
+        md = mdc = 0.0
         for c in cellules_ir(ir):
             revenuPart = max(c["rfrParPart"] - c["horsBareme"] / ir["tauxPfu"] / n, 0.0)
-            md += ir["foyers"] * c["part"] * n * (impot_bareme(reforme, revenuPart) - impot_bareme(TBS, revenuPart)) / 1e9
-        resultats.append(md)
-    return {"bas": min(resultats), "haut": max(resultats)}
+            avant = impot_bareme(TBS, revenuPart)
+            poids = ir["foyers"] * c["part"] * n / 1e9
+            md += poids * (impot_bareme(reforme, revenuPart) - avant)
+            nets = (1 - taux_marginal(reforme, revenuPart)) / (1 - taux_marginal(TBS, revenuPart))
+            mdc += poids * (impot_bareme(reforme, revenuPart * nets ** elasticite) - avant)
+        statique.append(md)
+        comportement.append(mdc)
+    return {"bas": min(comportement + statique), "central": sum(statique) / len(statique), "haut": max(statique)}
 
 
 # Households with declarants, salaries split evenly, and dependent children.

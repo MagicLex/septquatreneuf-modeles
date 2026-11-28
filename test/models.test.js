@@ -209,6 +209,7 @@ test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, flat tax 11,1, IR 14 tranch
   proche(MESURES.aahSmicNfp.central, 10.15, 1e-9);
   proche(MESURES.finFlatTax.central, 11.1, 1e-9);
   proche(MESURES.ir14Tranches.central, 4.05, 1e-9);
+  proche(MESURES.ir14Tranches.bas, 1.14, 1e-9);
   proche(MESURES.irMoins30.central, 5.0, 1e-9);
   proche(MESURES.part2eEnfant.central, 3.25, 1e-9);
   proche(MESURES.afFrancais.central, 1.68, 1e-9);
