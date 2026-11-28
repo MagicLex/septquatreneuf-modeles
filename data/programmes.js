@@ -4,9 +4,10 @@
 // phare: le financement que le programme met en avant.
 // soldeMontaigne: manque total de la synthèse Montaigne, en comparaison (principe 9).
 // cat : instrument Mésange du poste (data/multiplicateurs.js).
-// modele : poste chiffré par un modèle de 749 au lieu de Montaigne (models/<modele>.js).
+// modele : poste chiffré par un modèle de 749 au lieu de Montaigne (models/<modele>.js) ; mdMontaigne : le chiffre Montaigne remplacé.
 
 import { haussePoint, classes } from "../models/fonctionpublique.js";
+import { MONTAIGNE as MONTAIGNE_FP } from "./fonctionpublique.js";
 
 const dixiemes = (x) => Math.round(x * 10) / 10;
 
@@ -107,8 +108,8 @@ export const PROGRAMMES = {
       { poste: "Blocage des prix des produits essentiels", md: 9, cat: "depensePublique" },
       { poste: "AAH au niveau du Smic", md: 7.3, cat: "depensePublique" },
       { poste: "Culture à 1 % du PIB, sport à 1 % du budget", md: 20.2, cat: "depensePublique" },
-      { poste: "Point d'indice des fonctionnaires +10 %", md: dixiemes(haussePoint(10)), modele: "fonctionpublique", cat: "depensePublique" },
-      { poste: "Classes sous 19 élèves en moyenne (enseignants)", md: dixiemes(classes().md), modele: "fonctionpublique", cat: "depensePublique" },
+      { poste: "Point d'indice des fonctionnaires +10 %", md: dixiemes(haussePoint(10)), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_FP.pointNFP.md, cat: "depensePublique" },
+      { poste: "Classes sous 19 élèves en moyenne (enseignants)", md: dixiemes(classes().md), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_FP.classesNFP.md, cat: "depensePublique" },
       { poste: "500 000 places en crèche", md: 5.7, cat: "depensePublique" },
       { poste: "Suppression de la hausse de taxe sur l'énergie", md: 8.8, cat: "taxeCarbone" },
       { poste: "Autres mesures", md: 29, cat: "depensePublique", residuel: true },
