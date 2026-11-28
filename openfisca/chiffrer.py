@@ -120,6 +120,93 @@ def ir_14_tranches(e):
     return {"bas": min(resultats), "haut": max(resultats)}
 
 
+# Households with declarants, salaries split evenly, and dependent children.
+
+def foyer(tbs, revenu, enfants=0, couple=False, naissance="1980-01-01", an=AN):
+    declarants = ["a", "b"] if couple else ["a"]
+    individus = {d: {"date_naissance": {"ETERNITY": naissance}, "salaire_imposable": {an: revenu / len(declarants)}} for d in declarants}
+    pac = [f"e{i}" for i in range(enfants)]
+    individus.update({e: {"date_naissance": {"ETERNITY": f"{int(an) - 8}-01-01"}} for e in pac})
+    case = {
+        "individus": individus,
+        "foyers_fiscaux": {"f": {"declarants": declarants, "personnes_a_charge": pac}},
+        "menages": {"m": {"personne_de_reference": ["a"], **({"conjoint": ["b"]} if couple else {}), "enfants": pac}},
+        "familles": {"x": {"parents": declarants, "enfants": pac}},
+    }
+    return SimulationBuilder().build_from_entities(tbs, case)
+
+
+def ir_foyer(tbs, revenu, enfants=0, couple=False, naissance="1980-01-01", an=AN):
+    return -float(foyer(tbs, revenu, enfants, couple, naissance, an).calculate("impot_revenu_restant_a_payer", an)[0])
+
+
+# Income tax for under-30s (RN): ERFS 2023 households with a reference person under 30, at the rules for 2023 incomes.
+# A household is one foyer: one declarant (high bound) or a couple with two parts (low bound).
+
+def ir_moins_30(e):
+    m = e["moinsDe30"]
+    an = str(m["annee"])
+    resultats = []
+    for couple in (False, True):
+        md = sum(m["menages"] * t["partMenages"] * ir_foyer(TBS, t["revenuDeclare"], couple=couple, naissance=f"{int(an) - 25}-01-01", an=an)
+                 for t in m["tranches"]) / 1e9
+        resultats.append(md)
+    return {"bas": min(resultats), "haut": max(resultats)}
+
+
+# Full tax share from the 2nd child (RN): IGF cells by number of children, rules for 2018 incomes, cap ratio to 2025.
+
+def part_deuxieme_enfant():
+    class Part(Reform):
+        def apply(self):
+            def modifier(p):
+                p.impot_revenu.calcul_impot_revenu.plaf_qf.quotient_familial.cas_general.enf2.update(start="2018-01-01", value=1)
+                return p
+            self.modify_parameters(modifier_function=modifier)
+    return Part(TBS)
+
+
+def revenu_pour_cout_qf(cout, enfants, an):
+    """Couple income at which the quotient familial for `enfants` children saves `cout` euros (bisection)."""
+    bas, haut = 0.0, 2_000_000.0
+    for _ in range(40):
+        milieu = (bas + haut) / 2
+        gain = ir_foyer(TBS, milieu, 0, True, an=an) - ir_foyer(TBS, milieu, enfants, True, an=an)
+        bas, haut = (milieu, haut) if gain < cout else (bas, milieu)
+    return (bas + haut) / 2
+
+
+def part_2e_enfant(e):
+    q = e["quotientFamilial"]
+    an = str(q["annee"])
+    reforme = part_deuxieme_enfant()
+    plafond = lambda a: float(TBS.parameters(f"{a}-12-01").impot_revenu.calcul_impot_revenu.plaf_qf.plafond_avantages_procures_par_demi_part.general)
+    indexation = plafond(2025) / plafond(an)
+    bas = haut = 0.0
+    for c in q["cellules"]:
+        k, n = c["enfants"], c["foyers"]
+        cout = c["coutMEuros"] * 1e6 / n
+        revenu = revenu_pour_cout_qf(cout, k, an)
+        bas += n * (ir_foyer(TBS, revenu, k, True, an=an) - ir_foyer(reforme, revenu, k, True, an=an))
+        # High: the new half part is worth the mean of the child half parts the foyer has today.
+        haut += n * min(plafond(an), cout / (2 * k - 2))
+    return {"bas": bas * indexation / 1e9, "haut": haut * indexation / 1e9, "indexation": indexation}
+
+
+# Family allowances for French nationals only (RN): Cnaf AF paid by family type, times the census share of
+# families whose reference person is foreign; couples scaled down for mixed couples (low bound).
+
+def af_francais(e):
+    """Share of AF spending that goes to families with no French parent (low, high)."""
+    a = e["allocationsFamiliales"]
+    n = a["naissances"]
+    mixte = n["deuxParentsEtrangers"] / (n["deuxParentsEtrangers"] + n["unParentFrancais"])
+    total = sum(t["euros"] for t in a["montantsMensuels"])
+    haut = sum(t["euros"] * a["partEtrangere"][str(t["enfants"])] for t in a["montantsMensuels"]) / total
+    bas = sum(t["euros"] * a["partEtrangere"][str(t["enfants"])] * (mixte if t["couple"] else 1.0) for t in a["montantsMensuels"]) / total
+    return {"bas": a["depenses2024"] * bas / 1e9, "haut": a["depenses2024"] * haut / 1e9, "partMixte": mixte}
+
+
 # AAH at the NFP Smic (R3: the programme's own 1 600 € net).
 
 def aah_mensuelle(montant, revenu_activite_mensuel):
@@ -178,11 +265,13 @@ def borne(d):
 def main():
     e = json.loads(ENTREES.read_text())
     rev = e["revalorisation"]
-    requis(rev, "source", "prix2026", "prix2027", "consommation2025", "consommation2026", "consommation2027")
+    requis(rev, "source", "prix2024", "prix2025", "prix2026", "prix2027", "consommation2025", "consommation2026", "consommation2027")
     prix = rev["prix2026"] * rev["prix2027"]
     flat = {k: v * prix for k, v in flat_tax_fourchette(e).items()}
     aah = aah_smic_nfp(e, rev)
     tva = tva_energie(e, rev)
+    qf = part_2e_enfant(e)
+    af = af_francais(e)
     sortie = {
         "openfiscaFrance": version("openfisca-france"),
         "annee": 2027,
@@ -192,6 +281,9 @@ def main():
                            "aah2027": round(aah["base2027"], 2), "allocataires2027": round(aah["allocataires2027"])},
             "finFlatTax": borne(flat),
             "ir14Tranches": borne({k: v * prix for k, v in ir_14_tranches(e).items()}),
+            "irMoins30": borne({k: v * rev["prix2024"] * rev["prix2025"] * prix for k, v in ir_moins_30(e).items()}),
+            "part2eEnfant": {**borne({k: qf[k] * prix for k in ("bas", "haut")}), "indexationPlafond": round(qf["indexation"], 4)},
+            "afFrancais": {**borne({k: af[k] * rev["prix2025"] * prix for k in ("bas", "haut")}), "partCouplesMixtes": round(af["partMixte"], 4)},
         },
     }
     js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)

@@ -9,7 +9,7 @@ const MONTAIGNE = ENTREES.montaigne;
 // fiscalite : clé de la mesure dans data/fiscalite.js, pour modele « fiscalite ».
 // Les autres postes portent le chiffre de l'Institut Montaigne.
 // residuel: reste Montaigne, moins le chiffre Montaigne de chaque poste sorti en ligne propre.
-// phare: le financement que le programme met en avant.
+// phare: le financement que le programme met en avant ; plusieurs postes phare sont additionnés (Montaigne range les allocations familiales réservées aux Français dans les économies sur l'immigration).
 // soldeMontaigne: manque total de la synthèse Montaigne, en comparaison (principe 9).
 // cat : instrument Mésange du poste (data/multiplicateurs.js).
 // modele : poste chiffré par un modèle de 749 au lieu de Montaigne (models/<modele>.js) ; mdMontaigne : le chiffre Montaigne remplacé.
@@ -181,10 +181,15 @@ export const PROGRAMMES = {
       ligneRetraite("RN", "depensePublique"),
       { poste: "TVA à 5,5 % sur l'énergie", md: FISCALITE.tvaEnergie.central, modele: "fiscalite", fiscalite: "tvaEnergie", mdMontaigne: MONTAIGNE.tvaEnergie.md, cat: "tva" },
       { poste: "TVA supprimée sur les produits essentiels (si forte inflation)", md: 6.7, cat: "tva" },
-      { poste: "Autres mesures", md: 32.3, cat: "depensePublique", residuel: true },
+      { poste: "Impôt sur le revenu supprimé avant 30 ans", md: FISCALITE.irMoins30.central, modele: "fiscalite", fiscalite: "irMoins30", mdMontaigne: MONTAIGNE.irMoins30.md, cat: "impotRevenu" },
+      { poste: "Part fiscale complète dès le 2e enfant", md: FISCALITE.part2eEnfant.central, modele: "fiscalite", fiscalite: "part2eEnfant", mdMontaigne: MONTAIGNE.part2eEnfant.md, cat: "impotRevenu" },
+      // R1 : Montaigne 32,3 moins ses chiffres pour les deux postes sortis (3,7 et 3,4, synthèse RN).
+      { poste: "Autres mesures", md: dixiemes(32.3 - MONTAIGNE.irMoins30.md - MONTAIGNE.part2eEnfant.md), cat: "depensePublique", residuel: true },
     ],
     financements: [
-      { poste: "Restrictions liées à l'immigration", md: 8, cat: "depensePublique", phare: true },
+      // R1 : Montaigne 8 moins son chiffre pour les allocations familiales, sorties en ligne propre.
+      { poste: "Restrictions liées à l'immigration", md: dixiemes(8 - MONTAIGNE.afFrancais.md), cat: "depensePublique", phare: true },
+      { poste: "Allocations familiales réservées aux Français", md: FISCALITE.afFrancais.central, modele: "fiscalite", fiscalite: "afFrancais", mdMontaigne: MONTAIGNE.afFrancais.md, cat: "depensePublique", phare: true },
       // La synthèse Montaigne écrit 1,6 Md€ dans son texte et 2 Md€ dans son tableau.
       { poste: "Privatisation de l'audiovisuel public", md: 1.6, mdTableauMontaigne: 2, cat: "depensePublique" },
       { poste: "Autres économies", md: 4.4, cat: "depensePublique" },

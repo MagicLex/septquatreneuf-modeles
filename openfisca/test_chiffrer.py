@@ -47,3 +47,34 @@ def test_hors_bareme_croissant_par_decile():
     cellules = json.loads(chiffrer.ENTREES.read_text())["ir2025"]["cellules"]
     valeurs = [c["horsBareme"] for c in cellules]
     assert valeurs == sorted(valeurs), valeurs
+
+
+def test_part_pleine_2e_enfant_cas_type():
+    """Couple with 2 children: 3 parts today, 3,5 under the reform; the added half part is capped (2025: 1 807 €)."""
+    reforme = chiffrer.part_deuxieme_enfant()
+    assert float(chiffrer.foyer(chiffrer.TBS, 100000, 2, True).calculate("nbptr", chiffrer.AN)[0]) == 3.0
+    assert float(chiffrer.foyer(reforme, 100000, 2, True).calculate("nbptr", chiffrer.AN)[0]) == 3.5
+    gain = chiffrer.ir_foyer(chiffrer.TBS, 200000, 2, True) - chiffrer.ir_foyer(reforme, 200000, 2, True)
+    assert abs(gain - 1807) < 1
+
+
+def test_qf_cellule_retrouve_le_cout_igf():
+    """The bisection finds the couple income whose 2-child quotient familial saves the IGF mean (5 411 M€ / 2 736 021 foyers, 2018)."""
+    cout = 5411e6 / 2736021
+    revenu = chiffrer.revenu_pour_cout_qf(cout, 2, "2018")
+    gain = chiffrer.ir_foyer(chiffrer.TBS, revenu, 0, True, an="2018") - chiffrer.ir_foyer(chiffrer.TBS, revenu, 2, True, an="2018")
+    assert abs(gain - cout) < 5
+
+
+def test_moins_30_impot_cas_type_2023():
+    """Single declarant aged 25, 30 000 € of taxable salary in 2023: 27 000 € after the 10 % deduction,
+    11 % from 11 294 € gives 1 727,66 €, minus the decote (873 € - 45,25 % x 1 727,66 € = 91,23 €): 1 637 €."""
+    assert abs(chiffrer.ir_foyer(chiffrer.TBS, 30000, naissance="1998-01-01", an="2023") - 1637) <= 1
+
+
+def test_af_part_entre_bornes():
+    import json
+    e = json.loads(chiffrer.ENTREES.read_text())
+    af = chiffrer.af_francais(e)
+    assert 0 < af["bas"] < af["haut"] < e["allocationsFamiliales"]["depenses2024"] / 1e9
+    assert abs(af["partMixte"] - 87936 / (87936 + 94547)) < 1e-12

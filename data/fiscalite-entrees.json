@@ -47,6 +47,50 @@
     "lfiCF748": {
       "titre": "Assemblée nationale, PLF 2025, amendement n° I-CF748, 13 octobre 2024, déposé par le groupe LFI-NFP (membre du Nouveau Front populaire) : barème de l'impôt sur le revenu en 14 tranches, rejeté",
       "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/CION_FIN/CF748.pdf"
+    },
+    "erfs2023": {
+      "titre": "Insee-DGFiP-Cnaf-Cnav-CCMSA, enquête Revenus fiscaux et sociaux 2023, tableaux DIS03MD (ménages dont la personne de référence a moins de 30 ans, revenu déclaré médian par tranche de niveau de vie, part dans l'ensemble des ménages) et T12 (29 769 milliers de ménages)",
+      "url": "https://www.insee.fr/fr/statistiques/8731692"
+    },
+    "inseeIpc2025": {
+      "titre": "Insee, Informations rapides, indice des prix à la consommation, moyenne annuelle 2025 : +0,9 % en 2025, après +2,0 % en 2024 (15 janvier 2026)",
+      "url": "https://www.insee.fr/fr/statistiques/8726461"
+    },
+    "programmeRNjeunes": {
+      "titre": "Rassemblement national, programme des législatives, 25 juin 2024, p. 10 : « Supprimer l'impôt sur le revenu des jeunes de moins de 30 ans »",
+      "url": "https://rassemblementnational.fr/documents/202406-programme.pdf"
+    },
+    "programmeRNfamille": {
+      "titre": "Rassemblement national, programme des législatives, 25 juin 2024, p. 9 : « Instituer une part fiscale complète dès le deuxième enfant » ; p. 6 : « Réserver les allocations familiales aux Français »",
+      "url": "https://rassemblementnational.fr/documents/202406-programme.pdf"
+    },
+    "rnI2460": {
+      "titre": "Assemblée nationale, PLF 2023, amendement n° I-2460, 6 octobre 2022, déposé par Mme Le Pen et le groupe Rassemblement national : une part fiscale pleine dès le deuxième enfant (article 194 du CGI), rejeté",
+      "url": "https://www.assemblee-nationale.fr/dyn/16/amendements/0273A/AN/2460.pdf"
+    },
+    "rn2128": {
+      "titre": "Assemblée nationale, PLFSS 2026, amendement n° 2128, 31 octobre 2025, déposé par M. Delannoy et le groupe Rassemblement national : prestations familiales ouvertes aux foyers dont au moins un parent est de nationalité française (définition reprise, pas l'extension à toutes les prestations)",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/1907/AN/2128.pdf"
+    },
+    "igf2021": {
+      "titre": "IGF et IGAS, Revue des dépenses socio-fiscales en faveur de la politique familiale, juillet 2021, annexe III, tableau 2 : coût budgétaire du quotient familial par nombre d'enfants (2019 sur les revenus 2018)",
+      "url": "https://igas.gouv.fr/sites/igas/files/2024-04/Revue%20des%20d%C3%A9penses%20socio-fiscales%20en%20faveur%20de%20la%20politique%20familiale.pdf"
+    },
+    "cnafDcf2024": {
+      "titre": "Cnaf, Rapport du directeur comptable et financier sur les comptes 2024, p. 24-25 : allocations familiales 13 659 317 459 €",
+      "url": "https://www.caf.fr/sites/default/files/medias/cnaf/Professionnels/Nous_connaitre/textes_de_reference/etats_financiers/2024/Rapport_du_Dcf_sur_les_comptes_2024.pdf"
+    },
+    "cnafAfSitfam": {
+      "titre": "Cnaf, data.caf.fr, AF : répartition des allocataires selon la majoration et la situation familiale, national, décembre 2024 (montants mensuels)",
+      "url": "https://data.caf.fr/explore/dataset/af_s_majo_sitfam_d_nat/"
+    },
+    "rp2023Familles": {
+      "titre": "Insee, recensement de la population 2023, familles selon le nombre d'enfants de moins de 25 ans et la nationalité de la personne de référence de la famille (Melodi DS_RP_TD_FAMILLE_NBENF_COMP, France hors Mayotte)",
+      "url": "https://api.insee.fr/melodi/data/DS_RP_TD_FAMILLE_NBENF_COMP?GEO=2026-FRANCE-F"
+    },
+    "inseeNaissances2025": {
+      "titre": "Insee, naissances selon la nationalité des parents, 2025 : 87 936 de deux parents étrangers, 94 547 d'un parent français et d'un parent étranger (6 juillet 2026)",
+      "url": "https://www.insee.fr/fr/statistiques/2381382"
     }
   },
   "ir2025": {
@@ -174,7 +218,10 @@
     "prix2027": 1.018,
     "consommation2025": 1.012,
     "consommation2026": 1.026,
-    "consommation2027": 1.028
+    "consommation2027": 1.028,
+    "prix2024": 1.02,
+    "prix2025": 1.009,
+    "sourcePrix20242025": "inseeIpc2025"
   },
   "comportementDividendes": {
     "source": "comiteCapital2",
@@ -205,6 +252,21 @@
     "ir14Tranches": {
       "md": 4.7,
       "url": "https://www.institutmontaigne.org/presidentielle-2022/jean-luc-melenchon/rendre-limpot-sur-le-revenu-plus-progressif-avec-un-bareme-a-14-tranches/"
+    },
+    "irMoins30": {
+      "md": 3.7,
+      "carte": 0.7,
+      "url": "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/synthese"
+    },
+    "part2eEnfant": {
+      "md": 3.4,
+      "url": "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/instituer-une-part-fiscale-complete-des-le-deuxieme-enfant/"
+    },
+    "afFrancais": {
+      "md": 3.8,
+      "bas": 2.6,
+      "haut": 3.9,
+      "url": "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/accorder-les-prestations-familiales-aux-seuls-foyers-dont-au-moins-un-des-parents-est-francais/"
     }
   },
   "ir14Tranches": {
@@ -241,5 +303,127 @@
       0.65,
       0.7
     ]
+  },
+  "moinsDe30": {
+    "source": "erfs2023",
+    "annee": 2023,
+    "menages": 29769000,
+    "tranches": [
+      {
+        "partMenages": 0.008,
+        "revenuDeclare": 4400
+      },
+      {
+        "partMenages": 0.006,
+        "revenuDeclare": 11620
+      },
+      {
+        "partMenages": 0.006999999999999999,
+        "revenuDeclare": 16420
+      },
+      {
+        "partMenages": 0.008,
+        "revenuDeclare": 20200
+      },
+      {
+        "partMenages": 0.008,
+        "revenuDeclare": 22560
+      },
+      {
+        "partMenages": 0.009000000000000001,
+        "revenuDeclare": 25990
+      },
+      {
+        "partMenages": 0.008,
+        "revenuDeclare": 37000
+      },
+      {
+        "partMenages": 0.008,
+        "revenuDeclare": 43640
+      },
+      {
+        "partMenages": 0.008,
+        "revenuDeclare": 48500
+      },
+      {
+        "partMenages": 0.004,
+        "revenuDeclare": 63330
+      },
+      {
+        "partMenages": 0.004,
+        "revenuDeclare": 81820
+      }
+    ]
+  },
+  "quotientFamilial": {
+    "source": "igf2021",
+    "annee": 2018,
+    "cellules": [
+      {
+        "enfants": 2,
+        "foyers": 2736021,
+        "coutMEuros": 5411
+      },
+      {
+        "enfants": 3,
+        "foyers": 793930,
+        "coutMEuros": 2607
+      },
+      {
+        "enfants": 4,
+        "foyers": 138642,
+        "coutMEuros": 533
+      },
+      {
+        "enfants": 5,
+        "foyers": 37647,
+        "coutMEuros": 162
+      }
+    ]
+  },
+  "allocationsFamiliales": {
+    "source": "cnafDcf2024, cnafAfSitfam, rp2023Familles, inseeNaissances2025",
+    "depenses2024": 13659317459,
+    "montantsMensuels": [
+      {
+        "couple": true,
+        "enfants": 1,
+        "euros": 5574558
+      },
+      {
+        "couple": true,
+        "enfants": 2,
+        "euros": 345923820
+      },
+      {
+        "couple": true,
+        "enfants": 3,
+        "euros": 478257537
+      },
+      {
+        "couple": false,
+        "enfants": 1,
+        "euros": 4010031
+      },
+      {
+        "couple": false,
+        "enfants": 2,
+        "euros": 116478834
+      },
+      {
+        "couple": false,
+        "enfants": 3,
+        "euros": 162316029
+      }
+    ],
+    "partEtrangere": {
+      "1": 0.09141830829122925,
+      "2": 0.0917245664230847,
+      "3": 0.18428714835268006
+    },
+    "naissances": {
+      "deuxParentsEtrangers": 87936,
+      "unParentFrancais": 94547
+    }
   }
 }

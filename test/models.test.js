@@ -23,32 +23,32 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 48,8, NFP 155,4", () => {
-  proche(soldeStatique(RN), 48.79, 0.005);
-  proche(soldeStatique(NFP), 155.38, 0.005);
+test("solde statique : RN 52,1, NFP 156,0", () => {
+  proche(soldeStatique(RN), 52.06, 0.005);
+  proche(soldeStatique(NFP), 156.03, 0.005);
 });
 
-test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 17,4", () => {
+test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 19,7", () => {
   const r = simuler(RN);
-  proche(r.dPIB, 69.75, 0.005);
-  proche(r.deficit, 17.40, 0.005);
+  proche(r.dPIB, 71.98, 0.005);
+  proche(r.deficit, 19.67, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 21,9, NFP 66,9", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 23,8, NFP 67,3", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
-  proche(simuler(RN, h).deficit, 21.87, 0.005);
-  proche(simuler(NFP, h).deficit, 66.86, 0.005);
+  proche(simuler(RN, h).deficit, 23.81, 0.005);
+  proche(simuler(NFP, h).deficit, 67.28, 0.005);
 });
 
 test("le multiplicateur neutre annule bien le déficit", () => {
   for (const p of [RN, NFP]) proche(simuler(p, { mult: multiplicateurNeutre(p) }).deficit, 0, 1e-9);
 });
 
-test("sur 1 000 € de coût RN : 127 immigration, 96 autres, 777 reste, 100 cases", () => {
+test("sur 1 000 € de coût RN : 92 immigration, 94 autres, 814 reste, 100 cases", () => {
   const [im, au, re] = sur1000(RN);
-  proche(im.euros, 127.4, 0.1);
-  proche(au.euros, 95.6, 0.1);
-  proche(re.euros, 777.0, 0.1);
+  proche(im.euros, 92.0, 0.1);
+  proche(au.euros, 93.8, 0.1);
+  proche(re.euros, 814.2, 0.1);
   assert.equal(im.cases + au.cases + re.cases, 100);
 });
 
@@ -114,10 +114,10 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 19,4, NFP 56,9, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 21,1, NFP 57,1, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
-  proche(r.RN.mediane, 19.39, 0.01);
-  proche(r.NFP.mediane, 56.89, 0.01);
+  proche(r.RN.mediane, 21.08, 0.01);
+  proche(r.NFP.mediane, 57.14, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
 
@@ -198,15 +198,20 @@ test("coûts unitaires 2027 : enseignant 77 222 € et 82 022 €, +1 % enseigna
   proche(fp.dixMilleSoignants(), 0.521, 0.001);
 });
 
-test("le résidu NFP garde la valeur Montaigne (R1)", () => {
+test("résidus R1 : RN Autres mesures 32,3 moins 3,7 et 3,4, immigration 8 moins 3,8 ; NFP garde 29", () => {
+  assert.equal(RN.depenses.find((x) => x.residuel).md, 25.2);
+  assert.equal(RN.financements.find((x) => x.poste.startsWith("Restrictions")).md, 4.2);
   assert.equal(NFP.depenses.find((x) => x.residuel).md, 29);
 });
-test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, fin de la flat tax 11,1, IR à 14 tranches 4,05 Md€, fourchettes ordonnées", async () => {
+test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, flat tax 11,1, IR 14 tranches 4,05, IR avant 30 ans 5,0, part du 2e enfant 3,25, AF aux Français 1,68 Md€, fourchettes ordonnées", async () => {
   const { MESURES, FISCALITE } = await import("../models/fiscalite.js");
   proche(MESURES.tvaEnergie.central, 14.89, 1e-9);
   proche(MESURES.aahSmicNfp.central, 10.15, 1e-9);
   proche(MESURES.finFlatTax.central, 11.1, 1e-9);
   proche(MESURES.ir14Tranches.central, 4.05, 1e-9);
+  proche(MESURES.irMoins30.central, 5.0, 1e-9);
+  proche(MESURES.part2eEnfant.central, 3.25, 1e-9);
+  proche(MESURES.afFrancais.central, 1.68, 1e-9);
   for (const [k, m] of Object.entries(MESURES)) assert.ok(m.bas <= m.central && m.central <= m.haut, k);
   proche(MESURES.aahSmicNfp.aah2027 + MESURES.aahSmicNfp.gainMensuel, 1600, 0.011);
   const pin = readFileSync(new URL("../openfisca/requirements.txt", import.meta.url), "utf8");
@@ -216,7 +221,7 @@ test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, fin de la flat tax 11,1, IR
 test("fiscalité : les postes chiffrés par 749 portent le chiffre du modèle", async () => {
   const { MESURES } = await import("../models/fiscalite.js");
   const postes = [...RN.depenses, ...RN.financements, ...NFP.depenses, ...NFP.financements].filter((x) => x.fiscalite);
-  assert.equal(postes.length, 4);
+  assert.equal(postes.length, 7);
   for (const x of postes) assert.equal(x.md, MESURES[x.fiscalite].central);
   for (const x of postes) assert.equal(x.modele, "fiscalite");
 });
