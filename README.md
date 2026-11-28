@@ -21,6 +21,7 @@ node --test
 | `data/fiscalite-entrees.json` | Entrées du chiffrage fiscal : cellules DGFiP, AAH DREES, TVA SDES, revalorisations RESF 2027, chiffres Montaigne pour comparaison | Voir `sources` dans le fichier |
 | `models/fonctionpublique.js` | Coût du point d'indice en 2027 par versant, classes sous 19 élèves, coûts unitaires enseignant et soignant | Fiche d'impact 2023 portée en 2027 |
 | `models/retraites.js`, `data/retraites.js` | Coût 2027 des mesures de retraite RN et NFP, pour le système de retraite et les finances publiques | COR, Drees, étude d'impact PLFRSS 2023, Insee, voir `SOURCES_RETRAITES` |
+| `models/ukraine.js`, `data/ukraine.js` | Ce que la France donne à l'Ukraine : coût budgétaire 2024, cumuls officiels par type, part via l'UE, comparaison entre pays | RAP 2024 Défense, Sénat, ministère des Armées, MEAE, DG Trésor, jaune UE, règlement (UE) 2024/792 ; comparaison seule : Kiel Institute, version 31 ; voir `SOURCES_UKRAINE` |
 | `models/budget.js` | La dépense publique ramenée à 1 000 € par mois, par fonction et par thème politique | Insee Première n° 2093, Insee tableau 3.301 |
 
 ## Régénérer `data/fiscalite.js` et `data/smic.js`

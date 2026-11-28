@@ -3,6 +3,8 @@
 // Les chiffres du débat, les postes transversaux et les dépenses fiscales ont un autre périmètre :
 // ils sont affichés à côté, jamais ajoutés. Montants en milliards d'euros.
 
+import { BUDGET_2024 } from "./ukraine.js";
+
 // Insee, Comptes de la Nation 2024, tableau 3.301, toutes administrations publiques (S13), 2024.
 export const COFOG_2024 = {
   annee: 2024,
@@ -149,7 +151,7 @@ export const TRANSVERSAUX = [
   {
     nom: "Ukraine",
     libelle: "Dépenses budgétaires de l'État identifiées pour l'Ukraine en 2024",
-    md: 0.352530822 + 0.1751,
+    md: BUDGET_2024.fondsSoutien.md + BUDGET_2024.fep.md,
     detail: "fonds de soutien à l'Ukraine (programme 146, action 13, un don pour acheter des équipements de défense) et contribution française à la Facilité européenne pour la paix pour l'Ukraine",
     note: "Un plancher : les équipements cédés sur les stocks des armées, les prêts et les garanties n'y sont pas. Une partie du fonds est financée par des fonds de concours (dons étrangers, intérêts des avoirs russes gelés). Aucune source officielle ne publie de total de l'aide à l'Ukraine pour 2024.",
     source: "rapDefense",

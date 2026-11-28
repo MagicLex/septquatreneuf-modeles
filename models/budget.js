@@ -35,6 +35,9 @@ const eurosCofog = (c) => {
   return (md) => (md / somme) * SUR;
 };
 
+// Un montant en Md€ ramené au budget de 1 000 €, sur la même base que les thèmes.
+export const sur1000 = (md, c = COFOG_2024) => eurosCofog(c)(md);
+
 // Thèmes politiques en euros sur 1 000, du plus gros au plus petit.
 // Chaque groupe COFOG est dans un seul thème : les thèmes font 1 000 €.
 export function themes(c = COFOG_2024, liste = THEMES) {

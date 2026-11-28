@@ -317,3 +317,62 @@ test("retraites : les trois lignes de programmes.js portent le coût pour les fi
     proche(l.md, r[k].financesPubliques.central, 0.05);
   }
 });
+
+test("ukraine : coût budgétaire 2024 de l'État, sur 1 000 € et par habitant", async () => {
+  const u = await import("../models/ukraine.js");
+  const b = await import("../models/budget.js");
+  const c = u.coutBudgetaire();
+  proche(c.md, 0.758630822, 1e-9);
+  proche(c.sur1000, 0.4538, 0.0005);
+  proche(c.parHabitant, 10.98, 0.01);
+  // Le poste de la page Budget lit les mêmes lignes, sans la protection temporaire (déjà dans Immigration).
+  const poste = b.transversaux().find((x) => x.nom === "Ukraine");
+  proche(poste.md, u.posteBudget(), 1e-12);
+  proche(poste.md, 0.527630822, 1e-9);
+});
+
+test("ukraine : cumuls officiels, prêts à part, FEP comptée une fois", async () => {
+  const u = await import("../models/ukraine.js");
+  const { BUDGET_2024, REFUGIES, SOURCES_UKRAINE, MILITAIRE, HUMANITAIRE, PRETS, UE } = await import("../data/ukraine.js");
+  const k = u.cumuls();
+  proche(k.refugies, 1.2, 1e-9);
+  proche(k.humanitaire, 0.4716, 1e-9);
+  proche(k.prets, 0.4, 1e-9);
+  assert.equal(k.militaire.md, 6.5);
+  assert.equal(REFUGIES.parAn[2024] / 1000, BUDGET_2024.refugies.md);
+  proche(UE.facilite.dons + UE.facilite.prets, UE.facilite.total, 1e-9);
+  proche(u.partUE().donsFacilite, 2.975, 1e-9);
+  // La part via l'UE ne porte que sur le budget de l'Union : la FEP, hors budget de l'Union, n'y est pas.
+  assert.ok(!Object.keys(u.partUE()).some((c) => /fep/i.test(c)));
+  const sources = [
+    ...Object.values(BUDGET_2024).map((x) => x.source), REFUGIES.source, MILITAIRE.annoncesSource, MILITAIRE.cleFep.source,
+    ...MILITAIRE.editions.map((x) => x.source), MILITAIRE.cessions.source, HUMANITAIRE.source, ...PRETS.map((x) => x.source),
+    ...Object.values(UE).map((x) => x.source),
+  ];
+  for (const s of sources) assert.ok(SOURCES_UKRAINE[s]?.url, s);
+});
+
+test("ukraine : ligne France du Kiel Institute, version 31, feuille Country Summary (€)", async () => {
+  const { KIEL } = await import("../data/ukraine.js");
+  const f = KIEL.find((p) => p.pays === "France");
+  assert.deepEqual(
+    [f.financier, f.humanitaire, f.militaire, f.total, f.pib2021, f.pctPib, f.pctPibAvecUE],
+    [0.7994, 0.87563, 6.231603, 7.906632, 2500.87, 0.316155, 1.086102],
+  );
+  assert.equal(KIEL.length, 41);
+  for (const p of KIEL) proche(p.financier + p.humanitaire + p.militaire, p.total, 2e-6);
+});
+
+test("ukraine : comparaison Kiel sur les 20 plus gros PIB, rang et médiane", async () => {
+  const u = await import("../models/ukraine.js");
+  const c = u.comparaison();
+  assert.equal(c.n, 20);
+  assert.equal(c.rang, 10);
+  proche(c.mediane, 0.278893, 1e-6);
+  proche(c.ratio, 1.1336, 0.0005);
+  const e = u.comparaison(20, "pctPibAvecUE");
+  assert.equal(e.rang, 6);
+  proche(e.ratio, 1.4923, 0.0005);
+  // Le coût officiel ne lit aucune valeur Kiel.
+  assert.doesNotMatch(readFileSync(new URL("../models/ukraine.js", import.meta.url), "utf8").match(/export function coutBudgetaire[\s\S]*?\n}/)[0], /KIEL|kiel/);
+});
