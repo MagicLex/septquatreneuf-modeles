@@ -12,6 +12,7 @@ const MONTAIGNE = ENTREES.montaigne;
 // phare: le financement que le programme met en avant ; plusieurs postes phare sont additionnés (Montaigne range les allocations familiales réservées aux Français dans les économies sur l'immigration).
 // soldeMontaigne: manque total de la synthèse Montaigne, en comparaison (principe 9).
 // cat : instrument Mésange du poste (data/multiplicateurs.js).
+// immigration : poste qui change la politique d'immigration ou d'asile (models/immigration.js).
 // modele : poste chiffré par un modèle de 749 au lieu de Montaigne (models/<modele>.js) ; mdMontaigne : le chiffre Montaigne remplacé.
 
 import { haussePoint, classes } from "../models/fonctionpublique.js";
@@ -149,6 +150,70 @@ export const SOURCES = {
     titre: "PLF 2026, Évaluation des voies et moyens, tome II, Dépenses fiscales : 89,4 Md€ en 2024, montant définitif",
     url: "https://www.assemblee-nationale.fr/dyn/dyn/contenu/visualisation/1087933/file/Voies_et_moyens_Tome_2_2026.pdf",
   },
+  inseeImmigres: {
+    titre: "Insee, Population immigrée et étrangère en France, données annuelles de 1921 à 2025, 4 juin 2026",
+    url: "https://www.insee.fr/fr/statistiques/2381757",
+  },
+  dgefRapport2025: {
+    titre: "Ministère de l'Intérieur, DGEF, Les étrangers en France 2025, rapport au Parlement, septembre 2026 : premiers titres p. 41, éloignements p. 65, nationalité p. 105",
+    url: "https://www.immigration.interieur.gouv.fr/sites/dgef/files/medias/documents/2026-10/INTV2623196X_Rapport%20au_Parlement_2025_28sept2026.pdf",
+  },
+  ofpra2024: {
+    titre: "OFPRA, Rapport d'activité 2024, À l'écoute du monde, annexe 1",
+    url: "https://www.ofpra.gouv.fr/sites/default/files/2025-06/OFPRA_RA_2024_BD_PaP.pdf",
+  },
+  ofpra2025: {
+    titre: "OFPRA, Rapport d'activité 2025, À l'écoute du monde, annexe 1 p. 119 (copie Vie publique)",
+    url: "https://www.vie-publique.fr/files/rapport/pdf/305271.pdf",
+  },
+  cnda2025: {
+    titre: "CNDA, Rapport d'activité 2025, p. 5 à 7 et 44 (copie Vie publique)",
+    url: "https://www.vie-publique.fr/files/rapport/pdf/302561.pdf",
+  },
+  eurostatAsile: {
+    titre: "Eurostat, migr_asyappctza, demandeurs d'asile par pays, 2025, mise à jour du 3 septembre 2026",
+    url: "https://ec.europa.eu/eurostat/databrowser/view/migr_asyappctza/default/table",
+  },
+  eurostatPop: {
+    titre: "Eurostat, demo_pjan, population au 1er janvier 2025, mise à jour du 26 novembre 2026",
+    url: "https://ec.europa.eu/eurostat/databrowser/view/demo_pjan/default/table",
+  },
+  eurostatPib: {
+    titre: "Eurostat, nama_10_gdp, PIB de la France aux prix courants, 2024 : 2 935 236,2 M€, mise à jour du 27 novembre 2026",
+    url: "https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table",
+  },
+  rapSante: {
+    titre: "Rapport annuel de performances 2024, mission Santé : programme 183 action 02 Aide médicale de l'État, p. 14 et 83",
+    url: "https://questions.assemblee-nationale.fr/dyn/contenu/visualisation/907006/file/Sante.pdf",
+  },
+  inseeEmploiImmigres: {
+    titre: "Insee, Inactivité, chômage et emploi des immigrés et des descendants d'immigrés, données annuelles 2025, 22 juin 2026",
+    url: "https://www.insee.fr/fr/statistiques/4195420",
+  },
+  ocdeIMO2021: {
+    titre: "OCDE, Perspectives des migrations internationales 2021, chapitre 4, tableau 4.1, contribution budgétaire nette des personnes nées à l'étranger, 2006-2018",
+    url: "https://doi.org/10.1787/4ccb6899-en",
+  },
+  caeFocus72: {
+    titre: "Conseil d'analyse économique, Focus n° 072, L. Ragot, Immigration et finances publiques, novembre 2021",
+    url: "https://cae-eco.fr/static/pdf/cae-focus072.pdf",
+  },
+  cepii2018: {
+    titre: "CEPII, document de travail 2018-04, Chojnicki, Ragot, Sokhna, The fiscal impact of 30 years of immigration in France, avril 2018",
+    url: "http://www.cepii.fr/PDF_PUB/wp/2018/wp2018-04ang.pdf",
+  },
+  montaigneNFPmicro: {
+    titre: "Institut Montaigne, Synthèses des micro-chiffrages, Nouveau Front populaire, juillet 2024, p. 5",
+    url: "https://www.institutmontaigne.org/ressources/documents/synthese-legislatives-2024-micro-chiffrages-institut-montaigne-nfp.pdf",
+  },
+  programmeRN2024: {
+    titre: "Rassemblement national, Élections législatives 2024, Un projet, une méthode, p. 6, 7, 10 et 18 (copie de La Gazette des communes, archivée le 5 juillet 2024)",
+    url: "https://web.archive.org/web/20240705105459id_/https://www.lagazettedescommunes.com/telechargements/2024/07/programme-rn-legislatives2024.pdf",
+  },
+  programmeNFP2024: {
+    titre: "Nouveau Front populaire, Contrat de législature, juin 2024, p. 15, 17, 24 et 25 (copie de La France insoumise)",
+    url: "https://lafranceinsoumise.fr/wp-content/uploads/2024/06/PROGRAMME-FRONT-POPULAIRE.pdf",
+  },
 };
 
 export const FRANCE = {
@@ -188,8 +253,8 @@ export const PROGRAMMES = {
     ],
     financements: [
       // R1 : Montaigne 8 moins son chiffre pour les allocations familiales, sorties en ligne propre.
-      { poste: "Restrictions liées à l'immigration", md: dixiemes(8 - MONTAIGNE.afFrancais.md), cat: "depensePublique", phare: true },
-      { poste: "Allocations familiales réservées aux Français", md: FISCALITE.afFrancais.central, modele: "fiscalite", fiscalite: "afFrancais", mdMontaigne: MONTAIGNE.afFrancais.md, cat: "depensePublique", phare: true },
+      { poste: "Restrictions liées à l'immigration", md: dixiemes(8 - MONTAIGNE.afFrancais.md), cat: "depensePublique", phare: true, immigration: true },
+      { poste: "Allocations familiales réservées aux Français", md: FISCALITE.afFrancais.central, modele: "fiscalite", fiscalite: "afFrancais", mdMontaigne: MONTAIGNE.afFrancais.md, cat: "depensePublique", phare: true, immigration: true },
       // La synthèse Montaigne écrit 1,6 Md€ dans son texte et 2 Md€ dans son tableau.
       { poste: "Privatisation de l'audiovisuel public", md: 1.6, mdTableauMontaigne: 2, cat: "depensePublique" },
       { poste: "Autres économies", md: 4.4, cat: "depensePublique" },
@@ -214,7 +279,9 @@ export const PROGRAMMES = {
       { poste: "Classes sous 19 élèves en moyenne (enseignants)", md: dixiemes(classes().md), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_FP.classesNFP.md, cat: "depensePublique" },
       { poste: "500 000 places en crèche", md: 5.7, cat: "depensePublique" },
       { poste: "Suppression de la hausse de taxe sur l'énergie", md: 8.8, cat: "taxeCarbone" },
-      { poste: "Autres mesures", md: 29, cat: "depensePublique", residuel: true },
+      { poste: "Abrogation des lois asile et immigration", md: 1.3, cat: "depensePublique", immigration: true, source: "montaigneNFPmicro" },
+      { poste: "Statut de déplacé climatique", md: 0.13, cat: "depensePublique", immigration: true },
+      { poste: "Autres mesures", md: 29 - 1.3 - 0.13, cat: "depensePublique", residuel: true },
     ],
     financements: [
       { poste: "Taxe sur les superprofits", md: 15, cat: "impotSocietes", phare: true },

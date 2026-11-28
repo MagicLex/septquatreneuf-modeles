@@ -198,10 +198,10 @@ test("coûts unitaires 2027 : enseignant 77 222 € et 82 022 €, +1 % enseigna
   proche(fp.dixMilleSoignants(), 0.521, 0.001);
 });
 
-test("résidus R1 : RN Autres mesures 32,3 moins 3,7 et 3,4, immigration 8 moins 3,8 ; NFP garde 29", () => {
+test("résidus R1 : RN Autres mesures 32,3 moins 3,7 et 3,4, immigration 8 moins 3,8 ; NFP 29 moins ses postes immigration", () => {
   assert.equal(RN.depenses.find((x) => x.residuel).md, 25.2);
   assert.equal(RN.financements.find((x) => x.poste.startsWith("Restrictions")).md, 4.2);
-  assert.equal(NFP.depenses.find((x) => x.residuel).md, 29);
+  proche(NFP.depenses.find((x) => x.residuel).md + NFP.depenses.filter((x) => x.immigration).reduce((s, x) => s + x.md, 0), 29, 1e-9);
 });
 test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, flat tax 11,1, IR 14 tranches 4,05, IR avant 30 ans 5,0, part du 2e enfant 3,25, AF aux Français 1,68 Md€, fourchettes ordonnées", async () => {
   const { MESURES, FISCALITE } = await import("../models/fiscalite.js");
@@ -384,4 +384,58 @@ test("ukraine : comparaison Kiel sur les 20 plus gros PIB, rang et médiane", as
   proche(e.ratio, 1.4923, 0.0005);
   // Le coût officiel ne lit aucune valeur Kiel.
   assert.doesNotMatch(readFileSync(new URL("../models/ukraine.js", import.meta.url), "utf8").match(/export function coutBudgetaire[\s\S]*?\n}/)[0], /KIEL|kiel/);
+
+test("immigration : la mission et l'AME font le cœur du poste transversal (article et page Budget d'accord)", async () => {
+  const { DEPENSE } = await import("../data/immigration.js");
+  const im = await import("../models/immigration.js");
+  assert.equal(DEPENSE.mission.p303 + DEPENSE.mission.p104, DEPENSE.mission.total);
+  proche((DEPENSE.mission.total + DEPENSE.postes.find((x) => /AME/.test(x.nom)).euros) / 1e9, im.COEUR, 1e-9);
+  proche(im.postesCoeur().reduce((s, x) => s + x.md, 0), im.COEUR, 1e-9);
+  assert.ok(im.postesCoeur().every((x) => x.md > 0));
+});
+
+test("immigration : même fonction pour les deux partis, RN 8 Md€ d'économies (2,39 fois le cœur), NFP 1,43 Md€ de coûts", async () => {
+  const im = await import("../models/immigration.js");
+  const r = im.programmes();
+  for (const k of ["RN", "NFP"]) proche(r[k].couverture.coeur, r[k].md / im.COEUR, 1e-12);
+  assert.equal(r.RN.sens, "economies");
+  assert.equal(r.NFP.sens, "couts");
+  proche(r.RN.md, 8, 1e-9);
+  proche(r.RN.couverture.coeur, 2.39, 0.005);
+  proche(r.RN.couverture.large, 1.02, 0.005);
+  proche(r.NFP.md, 1.43, 1e-9);
+  proche(r.NFP.couverture.coeur, 0.43, 0.005);
+});
+
+test("immigration : 77 % des économies RN chiffrées par Montaigne portent sur des prestations de droit commun", async () => {
+  const im = await import("../models/immigration.js");
+  const d = im.partDroitCommun();
+  proche(d.total, 8.3, 1e-9);
+  proche(d.part, 6.4 / 8.3, 1e-12);
+});
+
+test("immigration : asile par habitant, France 220,2 pour 100 000, 8e de l'UE ; UE27 177,9", async () => {
+  const im = await import("../models/immigration.js");
+  const a = im.asileUE();
+  assert.equal(a.pays.length, 27);
+  proche(a.pays.find((x) => x.code === "FR").parHabitant, 220.2, 0.05);
+  proche(a.ue27.parHabitant, 177.9, 0.05);
+  assert.equal(a.rangFrance, 8);
+});
+
+test("immigration : OCDE en Md€ au PIB 2024, de -24,9 à +29,9 Md€", async () => {
+  const im = await import("../models/immigration.js");
+  const o = Object.fromEntries(im.ocde().map((x) => [x.cle, x.md]));
+  proche(o.C2, -24.9, 0.05);
+  proche(o.A, 29.9, 0.05);
+  proche(im.etudesFr().haut, 14.7, 0.05);
+});
+
+test("immigration : séries cohérentes (titres, sources connues)", async () => {
+  const D = await import("../data/immigration.js");
+  D.TITRES.total.forEach((t, i) => assert.equal(D.TITRES.motifs.reduce((s, m) => s + m.n[i], 0), t));
+  const cles = [D.STOCK.source, D.TITRES.source, D.ELOIGNEMENTS.source, D.ELOIGNEMENTS.ecart.source, D.NATIONALITE.source, D.EMPLOI.source, D.OCDE.source, D.PIB_2024.source, D.MONTAIGNE_RN.source,
+    ...D.ASILE_UE.source, ...D.ETUDES_FR.source, ...D.DEPENSE.postes.map((x) => x.source), D.DEPENSE.ameBeneficiaires.source,
+    ...Object.values(D.ASILE).flatMap((x) => [x.source ?? []].flat()), "programmeRN2024", "programmeNFP2024", "montaigneNFPmicro"];
+  for (const c of cles) assert.ok(SOURCES[c], `source inconnue : ${c}`);
 });
