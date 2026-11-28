@@ -1,4 +1,6 @@
 import { FISCALITE as FISC, ENTREES } from "./fiscalite.js";
+import { ENTREES as ENTREES_SMIC } from "./smic.js";
+import { SOURCES_TVA_MENAGE } from "./tva-menage.js";
 
 const FISCALITE = FISC.mesures;
 const MONTAIGNE = ENTREES.montaigne;
@@ -33,6 +35,8 @@ const ligneRetraite = (k, cat) => {
 
 export const SOURCES = {
   ...ENTREES.sources,
+  ...ENTREES_SMIC.sources,
+  ...SOURCES_TVA_MENAGE,
   montaigneRN: {
     titre: "Institut Montaigne, Législatives 2024, synthèse Rassemblement national",
     url: "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/synthese",

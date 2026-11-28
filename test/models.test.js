@@ -8,6 +8,9 @@ import { simuler, multiplicateurNeutre } from "../models/uniforme.js";
 import * as mc from "../models/montecarlo.js";
 import { INSTRUMENTS, HORIZONS, BANDE_PIB, TAUX_VIEILLESSE } from "../data/multiplicateurs.js";
 import { gainMensuel } from "../models/tva.js";
+import * as smic from "../models/smic.js";
+import { ENTREES as ENTREES_FISC } from "../data/fiscalite.js";
+import { DONNEES as DONNEES_RETRAITES } from "../data/retraites.js";
 import * as fp from "../models/fonctionpublique.js";
 
 const { RN, NFP } = PROGRAMMES;
@@ -51,6 +54,21 @@ test("sur 1 000 € de coût RN : 127 immigration, 96 autres, 777 reste, 100 cas
 
 test("TVA énergie : 300 € TTC par mois rendent 36,25 €", () => {
   proche(gainMensuel(), 36.25, 1e-9);
+});
+
+test("Smic NFP : une personne seule à temps plein gagne 63,88 € par mois sur 122,05 € de salaire net", () => {
+  const g = smic.gainMensuel();
+  proche(g.total, 63.88, 1e-9);
+  proche(g.salaireNet, 122.05, 1e-9);
+  proche(g.primeActivite, -49, 1e-9);
+  proche(g.salaireNet + g.primeActivite + g.rsa + g.aideLogement + g.prestationsFamiliales - g.impotRevenu, g.total, 1e-9);
+});
+
+test("Smic NFP : un seul Smic NFP sur le site, 1 600 € net (R3)", () => {
+  assert.equal(smic.SMIC.smicNetCible, 1600);
+  assert.equal(ENTREES_FISC.aah.cibleNfp, 1600);
+  assert.equal(DONNEES_RETRAITES.smicNFP.net, 1600);
+  for (const k of ["programmeNFP", "montaigneSmic", "smicJuin2026", "plafondsLoyers2025"]) assert.ok(SOURCES[k]?.url, k);
 });
 
 test("Mésange : soldes et PIB des tableaux de la partie 4.1 (G2017/04)", () => {

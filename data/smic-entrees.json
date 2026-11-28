@@ -1,0 +1,68 @@
+{
+  "sources": {
+    "montaigneSmic": {
+      "titre": "Institut Montaigne, Législatives 2024, NFP : augmenter le Smic à 1 600 € net (de 1 398,70 € net au 1er janvier 2024, +14,4 % en euros constants ; revenu disponible des ménages +9,9 Md€)",
+      "url": "https://www.institutmontaigne.org/legislatives-2024/nouveau-front-populaire/augmenter-le-smic-a-1600-e-net/"
+    },
+    "smicJuin2026": {
+      "titre": "Arrêté du 22 mai 2026 relatif au relèvement du salaire minimum de croissance : 12,31 € brut de l'heure au 1er juin 2026",
+      "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054126589"
+    },
+    "plafondsLoyers2025": {
+      "titre": "Arrêté du 5 septembre 2025 relatif au calcul des aides personnelles au logement : loyers plafonds au 1er octobre 2025",
+      "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000052212770"
+    }
+  },
+  "mois": "2026-09",
+  "smicNetCible": 1600,
+  "sourceCible": "programmeNFP",
+  "zone": "zone_2",
+  "quotites": [
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    1
+  ],
+  "menages": {
+    "seul": {
+      "nom": "Personne seule",
+      "court": "Seul",
+      "conjoint": false,
+      "enfants": []
+    },
+    "parentIsole": {
+      "nom": "Parent seul, un enfant de 6 ans",
+      "court": "Parent seul",
+      "conjoint": false,
+      "enfants": [
+        "2020-01-01"
+      ]
+    },
+    "couple": {
+      "nom": "Couple, un seul salaire, deux enfants de 6 et 10 ans",
+      "court": "Couple",
+      "conjoint": true,
+      "enfants": [
+        "2020-01-01",
+        "2016-01-01"
+      ]
+    }
+  },
+  "montaigne": {
+    "source": "montaigneSmic",
+    "smicNet2024": 1398.7,
+    "hausseEurosConstants": 0.144,
+    "coutMd": 19,
+    "revenuBrutMd": 15.9,
+    "prelevementsMd": 6,
+    "revenuDisponibleMd": 9.9,
+    "emploisPerdus": 300000
+  }
+}

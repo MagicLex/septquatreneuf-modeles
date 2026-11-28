@@ -16,20 +16,22 @@ node --test
 | `models/uniforme.js` | Multiplicateur unique | |
 | `models/montecarlo.js` | Effet de chaque mesure sur le solde public par instrument Mésange, 10 000 tirages, graine 749 | Mésange 2017 |
 | `models/tva.js` | Gain d'un foyer à une baisse de TVA sur l'énergie | Taux : `data/fiscalite.js` |
+| `models/smic.js`, `data/smic-entrees.json` | Gain d'un foyer au Smic à 1 600 € net (NFP), par ménage et temps de travail : salaire net, prime d'activité, RSA, aide au logement, prestations familiales, impôt | `data/smic.js`, produit par `openfisca/smic.py` ; voir `sources` dans `data/smic-entrees.json` |
 | `models/fiscalite.js` | Coût 2027 de la TVA sur l'énergie (RN), de l'AAH au Smic du NFP, de la fin de la flat tax (NFP), en fourchette | `data/fiscalite.js`, produit par `openfisca/chiffrer.py` |
 | `data/fiscalite-entrees.json` | Entrées du chiffrage fiscal : cellules DGFiP, AAH DREES, TVA SDES, revalorisations RESF 2027, chiffres Montaigne pour comparaison | Voir `sources` dans le fichier |
 | `models/fonctionpublique.js` | Coût du point d'indice en 2027 par versant, classes sous 19 élèves, coûts unitaires enseignant et soignant | Fiche d'impact 2023 portée en 2027 |
 | `models/retraites.js`, `data/retraites.js` | Coût 2027 des mesures de retraite RN et NFP, pour le système de retraite et les finances publiques | COR, Drees, étude d'impact PLFRSS 2023, Insee, voir `SOURCES_RETRAITES` |
 | `models/budget.js` | La dépense publique ramenée à 1 000 € par mois, par fonction et par thème politique | Insee Première n° 2093, Insee tableau 3.301 |
 
-## Régénérer `data/fiscalite.js`
+## Régénérer `data/fiscalite.js` et `data/smic.js`
 
-Le chiffrage fiscal tourne sur OpenFisca-France, épinglé dans `openfisca/requirements.txt`. Le site ne lit que le JSON écrit ; Python sert seulement à le régénérer.
+Le chiffrage fiscal et le gain du Smic tournent sur OpenFisca-France, épinglé dans `openfisca/requirements.txt`. Le site ne lit que le JSON écrit ; Python sert seulement à le régénérer.
 
 ```sh
 uv venv -p 3.12 .venv
 uv pip install -p .venv/bin/python -r openfisca/requirements.txt
 .venv/bin/python openfisca/chiffrer.py
+.venv/bin/python openfisca/smic.py
 .venv/bin/python -m pytest -q openfisca   # le JSON livré est celui que produit la version épinglée
 ```
 
