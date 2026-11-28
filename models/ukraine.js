@@ -28,7 +28,10 @@ export function cumuls() {
   const humanitaire = somme(HUMANITAIRE.canaux.map((c) => c.m)) / 1000;
   const prets = somme(PRETS.map((p) => p.m)) / 1000;
   const militaire = MILITAIRE.editions.at(-1);
-  return { militaire, refugies, humanitaire, prets, editions: MILITAIRE.editions };
+  // Les deux éditions comparées FEP comprise : la plus ancienne la donne en plus.
+  const avecFep = (e) => e.md + (e.fepInclus ? 0 : e.fepJusqua);
+  const variation = avecFep(militaire) - avecFep(MILITAIRE.editions[0]);
+  return { militaire, refugies, humanitaire, prets, editions: MILITAIRE.editions, variation };
 }
 
 // L'aide par type, chacune avec son périmètre : les barres ne s'additionnent pas.
