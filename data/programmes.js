@@ -280,7 +280,7 @@ export const PROGRAMMES = {
       { poste: "500 000 places en crèche", md: 5.7, cat: "depensePublique" },
       { poste: "Suppression de la hausse de taxe sur l'énergie", md: 8.8, cat: "taxeCarbone" },
       { poste: "Abrogation des lois asile et immigration", md: 1.3, cat: "depensePublique", immigration: true, source: "montaigneNFPmicro" },
-      { poste: "Statut de déplacé climatique", md: 0.13, cat: "depensePublique", immigration: true },
+      { poste: "Statut de déplacé climatique", md: 0.13, cat: "depensePublique", immigration: true, source: "montaigneNFPmicro" },
       { poste: "Autres mesures", md: 29 - 1.3 - 0.13, cat: "depensePublique", residuel: true },
     ],
     financements: [
