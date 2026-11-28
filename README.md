@@ -11,6 +11,7 @@ node --test
 | `data/programmes.js` | Programmes chiffrés, constantes France | Voir `SOURCES` dans le fichier |
 | `data/multiplicateurs.js` | Réponse du solde public et du PIB par instrument, à 1, 2, 3, 5 et 10 ans | Insee et DG Trésor, Mésange 2017 (G2017/04) ; bande Insee 2024-07 |
 | `data/fonctionpublique.js` | Point d'indice, rémunérations publiques, enseignants, classes | Sénat (fiche d'impact), DGAFP, Insee, PLF 2027, PLFSS 2027, DEPP ; voir `SOURCES` |
+| `data/themes.js` | Dépense publique 2024 par groupe COFOG, thèmes politiques, postes transversaux, dépenses fiscales | Insee, tableau 3.301 ; DREES, RAP 2024, jaunes PLF ; voir `SOURCES` dans `data/programmes.js` |
 | `models/statique.js` | Solde sans effet sur l'activité, ramené par habitant | Insee |
 | `models/uniforme.js` | Multiplicateur unique | |
 | `models/montecarlo.js` | Effet de chaque mesure sur le solde public par instrument Mésange, 10 000 tirages, graine 749 | Mésange 2017 |
@@ -18,7 +19,7 @@ node --test
 | `models/fiscalite.js` | Coût 2027 de la TVA sur l'énergie (RN), de l'AAH au Smic du NFP, de la fin de la flat tax (NFP), en fourchette | `data/fiscalite.js`, produit par `openfisca/chiffrer.py` |
 | `data/fiscalite-entrees.json` | Entrées du chiffrage fiscal : cellules DGFiP, AAH DREES, TVA SDES, revalorisations RESF 2027, chiffres Montaigne pour comparaison | Voir `sources` dans le fichier |
 | `models/fonctionpublique.js` | Coût du point d'indice en 2027 par versant, classes sous 19 élèves, coûts unitaires enseignant et soignant | Fiche d'impact 2023 portée en 2027 |
-| `models/budget.js` | La dépense publique ramenée à 1 000 € par mois | Insee Première n° 2093 |
+| `models/budget.js` | La dépense publique ramenée à 1 000 € par mois, par fonction et par thème politique | Insee Première n° 2093, Insee tableau 3.301 |
 
 ## Régénérer `data/fiscalite.js`
 

@@ -3,6 +3,7 @@
 // gardent leur rapport aux dépenses (51,2 % contre 57,0 % du PIB).
 
 import { FRANCE } from "../data/programmes.js";
+import { COFOG_2024, THEMES, TRANSVERSAUX, DEPENSES_FISCALES } from "../data/themes.js";
 
 export const SUR = 1000;
 
@@ -25,4 +26,39 @@ export function recettes(f = FRANCE) {
 // Milliards par an → euros par mois sur le budget de 1 000 €.
 export function versMois(md, f = FRANCE) {
   return (md / f.depensesPubliquesMd) * SUR;
+}
+
+// Les arrondis de l'Insee font différer la somme des groupes du total publié d'un million d'euros :
+// les euros sur 1 000 sont calculés sur la somme des groupes, comme parts() sur la somme des fonctions.
+const eurosCofog = (c) => {
+  const somme = Object.values(c.groupes).reduce((s, x) => s + x, 0);
+  return (md) => (md / somme) * SUR;
+};
+
+// Thèmes politiques en euros sur 1 000, du plus gros au plus petit.
+// Chaque groupe COFOG est dans un seul thème : les thèmes font 1 000 €.
+export function themes(c = COFOG_2024, liste = THEMES) {
+  const euros = eurosCofog(c);
+  return liste
+    .map((t) => {
+      const md = t.groupes.reduce((s, g) => s + c.groupes[g], 0);
+      return { ...t, md, euros: euros(md), debat: t.debat.map((d) => ({ ...d, euros: euros(d.md) })) };
+    })
+    .sort((a, b) => b.md - a.md);
+}
+
+// Postes transversaux, déjà comptés dans le total : en euros sur 1 000, jamais ajoutés.
+export function transversaux(c = COFOG_2024, liste = TRANSVERSAUX) {
+  const euros = eurosCofog(c);
+  return liste.map((t) => ({
+    ...t,
+    euros: euros(t.md),
+    ...(t.large && { large: { ...t.large, euros: euros(t.large.md) } }),
+    ...(t.perimetres && { perimetres: t.perimetres.map((p) => ({ ...p, euros: euros(p.md) })) }),
+  }));
+}
+
+// Dépenses fiscales : recettes non perçues, montrées à côté des 1 000 € de dépense.
+export function depensesFiscales(c = COFOG_2024, d = DEPENSES_FISCALES) {
+  return { ...d, euros: eurosCofog(c)(d.md) };
 }

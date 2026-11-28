@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PROGRAMMES } from "../data/programmes.js";
+import { PROGRAMMES, SOURCES } from "../data/programmes.js";
+import { COFOG_2024, THEMES, TRANSVERSAUX, DEPENSES_FISCALES } from "../data/themes.js";
 import { soldeStatique, sur1000 } from "../models/statique.js";
 import { simuler, multiplicateurNeutre } from "../models/uniforme.js";
 import * as mc from "../models/montecarlo.js";
@@ -122,7 +123,7 @@ test("budget à 1 000 € : fonctions Insee 2024, recettes 898 €", async () =>
   const p = b.parts(5);
   assert.equal(p.length, 6);
   proche(p.reduce((s, x) => s + x.euros, 0), 1000, 1e-9);
-  proche(p[0].euros, 414.7, 0.1);
+  proche(p[0].euros, 414.54, 0.01);
   proche(b.recettes(), 898.2, 0.1);
   proche(b.versMois(71), 42.5, 0.1);
 });
@@ -199,4 +200,50 @@ test("fiscalité : les postes chiffrés par 749 portent le chiffre du modèle", 
   assert.equal(postes.length, 3);
   for (const x of postes) assert.equal(x.md, MESURES[x.fiscalite].central);
   for (const x of postes) assert.equal(x.modele, "fiscalite");
+});
+
+test("budget par thème : les groupes COFOG 2024 font les fonctions et le total Insee", () => {
+  const { groupes, fonctions, total } = COFOG_2024;
+  for (const [f, md] of Object.entries(fonctions)) {
+    proche(Object.entries(groupes).filter(([g]) => g.startsWith(`${f}.`)).reduce((s, [, x]) => s + x, 0), md, 0.002);
+  }
+  proche(Object.values(groupes).reduce((s, x) => s + x, 0), total, 0.002);
+  assert.equal(Object.keys(groupes).length, 69);
+});
+
+test("budget par thème : chaque groupe COFOG est dans un seul thème, les thèmes font 1 000 €", async () => {
+  const b = await import("../models/budget.js");
+  const tous = THEMES.flatMap((t) => t.groupes);
+  assert.equal(new Set(tous).size, tous.length);
+  assert.deepEqual([...tous].sort(), Object.keys(COFOG_2024.groupes).sort());
+  const t = b.themes();
+  proche(t.reduce((s, x) => s + x.euros, 0), 1000, 1e-9);
+  const e = Object.fromEntries(t.map((x) => [x.nom, x.euros]));
+  proche(e["Retraites"], 258.74, 0.01);
+  proche(e["Santé"], 156.21, 0.01);
+  proche(e["Intérêts de la dette"], 35.21, 0.01);
+  proche(e["Défense"], 32.42, 0.01);
+  proche(e["Chômage"], 29.02, 0.01);
+  proche(e["Police, justice, prisons"], 26.42, 0.01);
+});
+
+test("budget par thème : postes transversaux et dépenses fiscales sur 1 000 €", async () => {
+  const b = await import("../models/budget.js");
+  const e = Object.fromEntries(b.transversaux().map((x) => [x.nom, x]));
+  proche(e["Ukraine"].euros, 0.32, 0.005);
+  proche(e["Immigration et asile"].euros, 2.0, 0.005);
+  proche(e["Immigration et asile"].large.euros, 4.67, 0.005);
+  proche(e["Contribution à l'Union européenne"].euros, 13.32, 0.005);
+  proche(e["Énergie"].euros, 3.41, 0.005);
+  proche(e["Aides aux entreprises"].euros, 34.5, 0.005);
+  proche(b.depensesFiscales().euros, 53.48, 0.005);
+});
+
+test("budget par thème : chaque chiffre cité a sa source (principe 2)", () => {
+  const cles = [
+    ...THEMES.flatMap((t) => t.debat.map((d) => d.source)),
+    ...TRANSVERSAUX.flatMap((t) => [t.source, t.large?.source, t.perimetresSource]),
+    DEPENSES_FISCALES.source,
+  ].flat().filter(Boolean);
+  for (const k of cles) assert.ok(SOURCES[k]?.titre && SOURCES[k]?.url, `source manquante : ${k}`);
 });

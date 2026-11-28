@@ -17,6 +17,8 @@ import { MONTAIGNE as MONTAIGNE_FP } from "./fonctionpublique.js";
 
 const dixiemes = (x) => Math.round(x * 10) / 10;
 
+import { COFOG_2024 } from "./themes.js";
+
 export const SOURCES = {
   ...ENTREES.sources,
   montaigneRN: {
@@ -59,6 +61,78 @@ export const SOURCES = {
     titre: "Service-public.fr, Cotisations salariales, salarié du secteur privé (F2302), vérifié le 1er janvier 2026",
     url: "https://entreprendre.service-public.gouv.fr/vosdroits/F2302",
   },
+  inseeCofog: {
+    titre: "Insee, Les comptes de la Nation en 2024, tableau 3.301, Dépenses des administrations publiques (S13) ventilées par fonction, 2024",
+    url: "https://www.insee.fr/fr/statistiques/8574707?sommaire=8574832",
+  },
+  dreesRetraites2026: {
+    titre: "DREES, Les retraités et les retraites, édition 2026 : pensions de vieillesse et de survie, 395 milliards d'euros en 2024",
+    url: "https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse/panoramas-de-la-drees/les-retraites-et-les-retraites-edition-2026",
+  },
+  dreesCps05: {
+    titre: "DREES, La protection sociale en France et en Europe en 2024, fiche 05, Le risque vieillesse-survie : 426,7 milliards d'euros",
+    url: "https://drees.solidarites-sante.gouv.fr/sites/default/files/2026-03/CPS2025%20-%20Fiche%2005%20-%20Le%20risque%20vieillesse-survie.pdf",
+  },
+  dreesCps08: {
+    titre: "DREES, La protection sociale en France et en Europe en 2024, fiche 08, Le risque famille, tableau 1",
+    url: "https://drees.solidarites-sante.gouv.fr/sites/default/files/2026-03/CPS2025%20-%20Fiche%2008%20-%20Le%20risque%20famille.pdf",
+  },
+  dreesCps09: {
+    titre: "DREES, La protection sociale en France et en Europe en 2024, fiche 09, Le risque emploi, tableau 1",
+    url: "https://drees.solidarites-sante.gouv.fr/sites/default/files/2026-03/CPS2025%20-%20Fiche%2009%20-%20Le%20risque%20emploi.pdf",
+  },
+  dreesCps11: {
+    titre: "DREES, La protection sociale en France et en Europe en 2024, fiche 11, Le risque pauvreté et exclusion sociale, tableau 1",
+    url: "https://drees.solidarites-sante.gouv.fr/sites/default/files/2026-03/CPS2025%20-%20Fiche%2011%20-%20Le%20risque%20pauvret%C3%A9%20et%20exclusion%20sociale.pdf",
+  },
+  plfss2026Ondam: {
+    titre: "PLFSS 2026, annexe 5, Ondam et dépenses de santé, octobre 2025, tableau 1 : Ondam 2024 exécuté, 256,4 Md€",
+    url: "https://www.assemblee-nationale.fr/dyn/contenu/visualisation/1088682/file/PLFSS2026-Annexe5-2025-10-14_avec%20couverture-2.pdf",
+  },
+  unedic2024: {
+    titre: "Unédic, Rapport financier 2024, compte de résultat : ARE 32 580 M€, autres allocations 3 332 M€",
+    url: "https://www.unedic.org/storage/uploads/2025/07/18/Unedic_RAFi2024_global-V2_p_uid_687a1c732d1d8.pdf",
+  },
+  rap117: {
+    titre: "Rapport annuel de performances 2024, mission Engagements financiers de l'État, programme 117 Charge de la dette et trésorerie de l'État, exécution 2024",
+    url: "https://questions.assemblee-nationale.fr/dyn/contenu/visualisation/906946/file/Engagements_financiers_%C3%89tat.pdf",
+  },
+  rapDefense: {
+    titre: "Rapport annuel de performances 2024, mission Défense : crédits de paiement, programme 146 action 13 Soutien à l'effort de défense de pays tiers, contributions à la FEP Ukraine",
+    url: "https://www2.assemblee-nationale.fr/static/17/Annexes-DL/PJL-1285/Defense.pdf",
+  },
+  rapSecurites: {
+    titre: "Rapport annuel de performances 2024, mission Sécurités, crédits de paiement exécutés",
+    url: "https://questions.assemblee-nationale.fr/dyn/contenu/visualisation/907009/file/Securites.pdf",
+  },
+  rapJustice: {
+    titre: "Rapport annuel de performances 2024, mission Justice, crédits de paiement exécutés",
+    url: "https://questions.assemblee-nationale.fr/dyn/contenu/visualisation/906967/file/Justice.pdf",
+  },
+  rapImmigration: {
+    titre: "Rapport annuel de performances 2024, mission Immigration, asile et intégration, crédits de paiement exécutés",
+    url: "https://questions.assemblee-nationale.fr/dyn/contenu/visualisation/906961/file/Immigration_asile_integration.pdf",
+  },
+  dptImmigration: {
+    titre: "PLF 2026, document de politique transversale Politique française de l'immigration et de l'intégration, récapitulation des crédits, exécution 2024 (programme 183 Protection maladie compris)",
+    url: "https://www.assemblee-nationale.fr/dyn/dyn/contenu/visualisation/1090089/file/8-DPT2026_Immigration.pdf",
+  },
+  jauneUE2026: {
+    titre: "PLF 2026, annexe Relations financières avec l'Union européenne, partie 3.4.2 : PSR-UE 2024 exécuté, 22 276 M€",
+    url: "https://www.assemblee-nationale.fr/dyn/dyn/contenu/visualisation/1090004/file/13-Jaune2026_Relations_Financieres_UE.pdf",
+  },
+  nebEcologie2024: {
+    titre: "Cour des comptes, Analyse de l'exécution budgétaire 2024, mission Écologie, développement et mobilité durables, avril 2025 : programme 345, 5 701,91 M€ de CP",
+    url: "https://www.ccomptes.fr/sites/default/files/2025-04/NEB-2024-Ecologie-developpement-mobilite-durables.pdf",
+  },
+  jauneAides2027: {
+    titre: "PLF 2027, annexe Aides publiques aux entreprises, DG Trésor : périmètre socle 59,8 Md€, périmètre élargi 166,1 Md€ en 2024",
+    url: "https://www.tresor.economie.gouv.fr/Articles/54f1c35b-e6b0-4b6a-9929-1707e5c981ac/files/e0a8b1fa-faed-4809-9dc7-b06f0d1e2e0f",
+  },
+  voiesMoyens2026: {
+    titre: "PLF 2026, Évaluation des voies et moyens, tome II, Dépenses fiscales : 89,4 Md€ en 2024, montant définitif",
+    url: "https://www.assemblee-nationale.fr/dyn/dyn/contenu/visualisation/1087933/file/Voies_et_moyens_Tome_2_2026.pdf",
+  },
 };
 
 export const FRANCE = {
@@ -66,18 +140,18 @@ export const FRANCE = {
   depensesPubliquesMd: 1672,
   depensesPctPib: 57.0,
   recettesPctPib: 51.2,
-  // Dépenses publiques 2024 par fonction (nomenclature COFOG), Md€, Insee Première n° 2093.
+  // Dépenses publiques 2024 par fonction COFOG, Md€, Insee tableau 3.301 (data/themes.js).
   fonctions: [
-    { nom: "Protection sociale", detail: "retraites, famille, chômage, pauvreté", md: 693 },
-    { nom: "Santé", detail: "hôpital, soins, médicaments", md: 261 },
-    { nom: "Services généraux", detail: "fonctionnement de l'État, intérêts de la dette", md: 181 },
-    { nom: "Affaires économiques", detail: "aides aux entreprises, transports, énergie", md: 166 },
-    { nom: "Enseignement", detail: "écoles, universités", md: 149 },
-    { nom: "Défense", detail: "armées", md: 54 },
-    { nom: "Ordre et sécurité", detail: "police, justice, prisons", md: 52 },
-    { nom: "Loisirs et culture", detail: "culture, sport, cultes", md: 43 },
-    { nom: "Logement", detail: "logement et équipements collectifs", md: 42 },
-    { nom: "Environnement", detail: "déchets, eau, pollution", md: 30 },
+    { nom: "Protection sociale", detail: "retraites, famille, chômage, pauvreté", md: COFOG_2024.fonctions["10"] },
+    { nom: "Santé", detail: "hôpital, soins, médicaments", md: COFOG_2024.fonctions["07"] },
+    { nom: "Services généraux", detail: "fonctionnement de l'État, intérêts de la dette", md: COFOG_2024.fonctions["01"] },
+    { nom: "Affaires économiques", detail: "aides aux entreprises, transports, énergie", md: COFOG_2024.fonctions["04"] },
+    { nom: "Enseignement", detail: "écoles, universités", md: COFOG_2024.fonctions["09"] },
+    { nom: "Défense", detail: "armées", md: COFOG_2024.fonctions["02"] },
+    { nom: "Ordre et sécurité", detail: "police, justice, prisons", md: COFOG_2024.fonctions["03"] },
+    { nom: "Loisirs et culture", detail: "culture, sport, cultes", md: COFOG_2024.fonctions["08"] },
+    { nom: "Logement", detail: "logement et équipements collectifs", md: COFOG_2024.fonctions["06"] },
+    { nom: "Environnement", detail: "déchets, eau, pollution", md: COFOG_2024.fonctions["05"] },
   ],
 };
 
