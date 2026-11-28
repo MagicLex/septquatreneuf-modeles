@@ -384,6 +384,7 @@ test("ukraine : comparaison Kiel sur les 20 plus gros PIB, rang et médiane", as
   proche(e.ratio, 1.4923, 0.0005);
   // Le coût officiel ne lit aucune valeur Kiel.
   assert.doesNotMatch(readFileSync(new URL("../models/ukraine.js", import.meta.url), "utf8").match(/export function coutBudgetaire[\s\S]*?\n}/)[0], /KIEL|kiel/);
+});
 
 test("immigration : la mission et l'AME font le cœur du poste transversal (article et page Budget d'accord)", async () => {
   const { DEPENSE } = await import("../data/immigration.js");
