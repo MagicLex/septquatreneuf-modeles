@@ -1,0 +1,8 @@
+{
+  "name": "septquatreneuf-modeles",
+  "version": "0.1.0",
+  "description": "Modèles ouverts de 749 : chiffrage des programmes, budget de l'État, simulations.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}
