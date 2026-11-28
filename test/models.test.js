@@ -6,6 +6,7 @@ import { simuler, multiplicateurNeutre } from "../models/uniforme.js";
 import * as mc from "../models/montecarlo.js";
 import { INSTRUMENTS, HORIZONS, BANDE_PIB, TAUX_VIEILLESSE } from "../data/multiplicateurs.js";
 import { gainMensuel } from "../models/tva.js";
+import * as fp from "../models/fonctionpublique.js";
 
 const { RN, NFP } = PROGRAMMES;
 const proche = (a, b, tol = 0.05) => assert.ok(Math.abs(a - b) <= tol, `${a} ≠ ${b}`);
@@ -17,9 +18,9 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 71, NFP 178,5", () => {
+test("solde statique : RN 71, NFP 181,7", () => {
   assert.equal(soldeStatique(RN), 71);
-  assert.equal(soldeStatique(NFP), 178.5);
+  assert.equal(soldeStatique(NFP), 181.7);
 });
 
 test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 27,6", () => {
@@ -28,10 +29,10 @@ test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 27,6", () => {
   proche(r.deficit, 27.6);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 32,8, NFP 79,5", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 32,8, NFP 81,1", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
   proche(simuler(RN, h).deficit, 32.8);
-  proche(simuler(NFP, h).deficit, 79.5);
+  proche(simuler(NFP, h).deficit, 81.08);
 });
 
 test("le multiplicateur neutre annule bien le déficit", () => {
@@ -93,10 +94,10 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 28,6, NFP 66,0, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 28,6, NFP 67,3, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
   proche(r.RN.mediane, 28.6, 0.01);
-  proche(r.NFP.mediane, 66.03, 0.01);
+  proche(r.NFP.mediane, 67.31, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
 
@@ -123,4 +124,60 @@ test("budget à 1 000 € : fonctions Insee 2024, recettes 898 €", async () =>
   proche(p[0].euros, 414.7, 0.1);
   proche(b.recettes(), 898.2, 0.1);
   proche(b.versMois(71), 42.5, 0.1);
+});
+
+test("point d'indice : +1 % coûte 2,171 Md€ en 2023 (fiche d'impact), versants compris", () => {
+  const c = fp.cout2023();
+  proche(c.E + c.T + c.H, 7.6 / 3.5, 1e-9);
+  proche(c.E, 1.0286, 1e-4);
+});
+
+test("point d'indice en 2027 : +1 % = 2,449 Md€ (2,405 à 2,475), +10 % NFP = 24,5 Md€", () => {
+  const [bas, central, haut] = fp.HYPOTHESES.map((h) => fp.pointIndice2027(h));
+  proche(central.total, 2.4493, 1e-4);
+  proche(bas.total, 2.4052, 1e-4);
+  proche(haut.total, 2.4749, 1e-4);
+  proche(central.E + central.T + central.H, central.total, 1e-12);
+  assert.ok(bas.total <= central.total && central.total <= haut.total);
+  proche(fp.haussePoint(10), 24.49, 0.01);
+  assert.equal(NFP.depenses.find((x) => x.poste.startsWith("Point d'indice")).md, 24.5);
+});
+
+test("point d'indice : facteurs 2023 à 2027 tirés des données", () => {
+  const g = fp.croissance2023a2025();
+  proche(g.T, 1.0329 * 1.018, 1e-12);
+  proche(fp.assietteCNRACL(), 60, 1e-9);
+  proche(fp.mesuresPonctuelles(), 1.0204, 1e-4);
+  proche(fp.volume2025a2027().E, (111.4 + 52.8) / (107.0 + 49.2), 1e-12);
+  proche(fp.pointIndice2027().r, 1.0287, 1e-4);
+});
+
+test("la fiche d'impact inclut les cotisations employeur : elle dépasse 1 % des traitements bruts indexés", () => {
+  const p = fp.pointIndice2027("bas");
+  assert.ok(p.T + p.H > fp.borneBrutTH(), `${p.T + p.H} ≤ ${fp.borneBrutTH()}`);
+  proche(fp.borneBrutTH(), 0.824, 0.001);
+});
+
+test("classes sous 19 élèves : 67 967 postes et 5,51 Md€ (3,68 à 10,70)", () => {
+  const [bas, central, haut] = fp.HYPOTHESES.map((h) => fp.classes(h));
+  assert.equal(Math.round(central.postes.elementaire), 14337);
+  assert.equal(Math.round(central.postes.college), 53630);
+  assert.equal(Math.round(central.total), 67967);
+  proche(central.md, 5.51, 0.005);
+  proche(bas.md, 3.68, 0.005);
+  proche(haut.md, 10.7, 0.005);
+  assert.equal(Math.round(haut.postes.preelementaire), 11046);
+  assert.equal(Math.round(haut.postes.lyceeGT), 52875);
+  assert.equal(NFP.depenses.find((x) => x.poste.startsWith("Classes")).md, 5.5);
+});
+
+test("coûts unitaires 2027 : enseignant 77 222 € et 82 022 €, +1 % enseignants 0,637 Md€, 10 000 soignants 0,521 Md€", () => {
+  proche(fp.coutEnseignant("premier"), 77222, 1);
+  proche(fp.coutEnseignant("second"), 82022, 1);
+  proche(fp.unPourCentEnseignants(), 0.637, 0.001);
+  proche(fp.dixMilleSoignants(), 0.521, 0.001);
+});
+
+test("le résidu NFP garde la valeur Montaigne (R1)", () => {
+  assert.equal(NFP.depenses.find((x) => x.residuel).md, 29);
 });
