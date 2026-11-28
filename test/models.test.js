@@ -34,10 +34,10 @@ test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 19,7", () => {
   proche(r.deficit, 19.65, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 23,8, NFP 70,9", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 23,8, NFP 70,7", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
   proche(simuler(RN, h).deficit, 23.79, 0.005);
-  proche(simuler(NFP, h).deficit, 70.87, 0.005);
+  proche(simuler(NFP, h).deficit, 70.70, 0.005);
 });
 
 test("le multiplicateur neutre annule bien le déficit", () => {
@@ -114,10 +114,10 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 21,1, NFP 59,5, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 21,1, NFP 59,6, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
   proche(r.RN.mediane, 21.13, 0.01);
-  proche(r.NFP.mediane, 59.48, 0.01);
+  proche(r.NFP.mediane, 59.57, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
 
@@ -223,11 +223,22 @@ test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, flat tax 11,1, IR 14 tranch
   assert.ok(pin.includes(`openfisca-france==${FISCALITE.openfiscaFrance}`), "data/fiscalite.json vient de la version épinglée");
 });
 
+test("un coût net n'est jamais un financement : la part encaissée ρ ne le réduit pas", () => {
+  for (const p of [RN, NFP]) assert.ok(p.financements.every((f) => f.md >= 0), p.court);
+  const succ = NFP.depenses.find((x) => x.fiscalite === "successionsNfp");
+  assert.ok(succ?.coutNet && succ.md > 0);
+  const sansRho = mc.simuler(PROGRAMMES, { realisationMin: 1 });
+  const avecRho = mc.simuler(PROGRAMMES, { realisationMin: 0 });
+  const seulement = { ...PROGRAMMES, NFP: { ...NFP, financements: [] } };
+  assert.equal(mc.simuler(seulement, { realisationMin: 1 }).NFP.mediane, mc.simuler(seulement, { realisationMin: 0 }).NFP.mediane);
+  assert.ok(avecRho.NFP.mediane > sansRho.NFP.mediane);
+});
+
 test("fiscalité : les postes chiffrés par 749 portent le chiffre du modèle", async () => {
   const { MESURES } = await import("../models/fiscalite.js");
   const postes = [...RN.depenses, ...RN.financements, ...NFP.depenses, ...NFP.financements].filter((x) => x.fiscalite);
   assert.equal(postes.length, 11);
-  for (const x of postes) assert.equal(x.md, MESURES[x.fiscalite].central);
+  for (const x of postes) assert.equal(x.md, x.coutNet ? -MESURES[x.fiscalite].central : MESURES[x.fiscalite].central);
   for (const x of postes) assert.equal(x.modele, "fiscalite");
 });
 

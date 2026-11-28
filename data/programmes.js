@@ -295,12 +295,20 @@ export const PROGRAMMES = {
       { poste: "Fin de la flat tax", md: FISCALITE.finFlatTax.central, modele: "fiscalite", fiscalite: "finFlatTax", mdMontaigne: MONTAIGNE.finFlatTax.md, cat: "impotRevenu" },
       // Sans paramètre dans aucun texte du parti : chiffre Institut Montaigne, affiché comme tel (docs/PHILOSOPHY.md).
       { poste: "Rétablissement de l'exit tax", md: MONTAIGNE.exitTax.md, cat: "impotRevenu", chiffreMontaigne: true },
+      // Paramètres déposés (I-2395), assiette non mesurée par les données officielles : chiffre Institut Montaigne, affiché comme tel.
       { poste: "Taxe sur les transactions financières", md: MONTAIGNE.ttf.md, cat: "impotRevenu", chiffreMontaigne: true },
       { poste: "Surcotisation des hauts salaires", md: 2.5, cat: "cotisationsSalaries" },
       { poste: "Taxe kilométrique sur produits importés", md: 1, cat: "tva" },
     ],
   },
 };
+
+// Un financement dont la valeur centrale est un coût net passe en dépense, en coût positif : la part encaissée ρ
+// (models/montecarlo.js) ne s'applique qu'aux recettes. Même règle pour chaque ligne des deux programmes.
+for (const p of Object.values(PROGRAMMES)) {
+  for (const f of p.financements.filter((x) => x.md < 0)) p.depenses.push({ ...f, md: -f.md, coutNet: true });
+  p.financements = p.financements.filter((x) => x.md >= 0);
+}
 
 // Totaux : somme des postes (principe 1).
 for (const p of Object.values(PROGRAMMES)) {
