@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PROGRAMMES } from "../data/programmes.js";
@@ -180,4 +181,21 @@ test("coûts unitaires 2027 : enseignant 77 222 € et 82 022 €, +1 % enseigna
 
 test("le résidu NFP garde la valeur Montaigne (R1)", () => {
   assert.equal(NFP.depenses.find((x) => x.residuel).md, 29);
+});
+test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, fin de la flat tax 11,1 Md€, fourchettes ordonnées", async () => {
+  const { MESURES, FISCALITE } = await import("../models/fiscalite.js");
+  proche(MESURES.tvaEnergie.central, 14.89, 1e-9);
+  proche(MESURES.aahSmicNfp.central, 10.15, 1e-9);
+  proche(MESURES.finFlatTax.central, 11.1, 1e-9);
+  for (const [k, m] of Object.entries(MESURES)) assert.ok(m.bas <= m.central && m.central <= m.haut, k);
+  proche(MESURES.aahSmicNfp.aah2027 + MESURES.aahSmicNfp.gainMensuel, 1600, 0.011);
+  const pin = readFileSync(new URL("../openfisca/requirements.txt", import.meta.url), "utf8");
+  assert.ok(pin.includes(`openfisca-france==${FISCALITE.openfiscaFrance}`), "data/fiscalite.json vient de la version épinglée");
+});
+
+test("fiscalité : les postes chiffrés par 749 portent le chiffre du modèle", async () => {
+  const { MESURES } = await import("../models/fiscalite.js");
+  const postes = [...RN.depenses, ...NFP.depenses, ...NFP.financements].filter((x) => x.fiscalite);
+  assert.equal(postes.length, 3);
+  for (const x of postes) assert.equal(x.md, MESURES[x.fiscalite].central);
 });

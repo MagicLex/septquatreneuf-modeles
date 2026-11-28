@@ -14,9 +14,22 @@ node --test
 | `models/statique.js` | Solde sans effet sur l'activité, ramené par habitant | Insee |
 | `models/uniforme.js` | Multiplicateur unique | |
 | `models/montecarlo.js` | Effet de chaque mesure sur le solde public par instrument Mésange, 10 000 tirages, graine 749 | Mésange 2017 |
-| `models/tva.js` | Gain d'un foyer à une baisse de TVA sur l'énergie | |
+| `models/tva.js` | Gain d'un foyer à une baisse de TVA sur l'énergie | Taux : `data/fiscalite.json` |
+| `models/fiscalite.js` | Coût 2027 de la TVA sur l'énergie (RN), de l'AAH au Smic du NFP, de la fin de la flat tax (NFP), en fourchette | `data/fiscalite.json`, produit par `openfisca/chiffrer.py` |
+| `data/fiscalite-entrees.json` | Entrées du chiffrage fiscal : cellules DGFiP, AAH DREES, TVA SDES, revalorisations RESF 2027, chiffres Montaigne pour comparaison | Voir `sources` dans le fichier |
 | `models/fonctionpublique.js` | Coût du point d'indice en 2027 par versant, classes sous 19 élèves, coûts unitaires enseignant et soignant | Fiche d'impact 2023 portée en 2027 |
 | `models/budget.js` | La dépense publique ramenée à 1 000 € par mois | Insee Première n° 2093 |
+
+## Régénérer `data/fiscalite.json`
+
+Le chiffrage fiscal tourne sur OpenFisca-France, épinglé dans `openfisca/requirements.txt`. Le site ne lit que le JSON écrit ; Python sert seulement à le régénérer.
+
+```sh
+uv venv -p 3.12 .venv
+uv pip install -p .venv/bin/python -r openfisca/requirements.txt
+.venv/bin/python openfisca/chiffrer.py
+.venv/bin/python -m pytest -q openfisca   # le JSON livré est celui que produit la version épinglée
+```
 
 Les chiffrages par mesure sont en cours de remplacement par des modèles fondés sur les données et modèles publics (Insee, DG Trésor, COR, DREES, OpenFisca).
 

@@ -1,6 +1,13 @@
-// Programmes des législatives 2024, chiffrés par l'Institut Montaigne.
-// Montants en milliards d'euros par an, à horizon 2027.
-// residuel: total Montaigne moins les postes listés.
+import { readFileSync } from "node:fs";
+
+const lire = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
+const FISCALITE = lire("./fiscalite.json").mesures;
+const MONTAIGNE = lire("./fiscalite-entrees.json").montaigne;
+
+// Programmes des législatives 2024. Montants en milliards d'euros par an, à horizon 2027.
+// fiscalite: poste chiffré par le modèle 749 (data/fiscalite.json, openfisca/chiffrer.py).
+// Les autres postes portent le chiffre de l'Institut Montaigne.
+// residuel: reste Montaigne, moins le chiffre Montaigne de chaque poste sorti en ligne propre.
 // phare: le financement que le programme met en avant.
 // soldeMontaigne: manque total de la synthèse Montaigne, en comparaison (principe 9).
 // cat : instrument Mésange du poste (data/multiplicateurs.js).
@@ -12,6 +19,7 @@ import { MONTAIGNE as MONTAIGNE_FP } from "./fonctionpublique.js";
 const dixiemes = (x) => Math.round(x * 10) / 10;
 
 export const SOURCES = {
+  ...lire("./fiscalite-entrees.json").sources,
   montaigneRN: {
     titre: "Institut Montaigne, Législatives 2024, synthèse Rassemblement national",
     url: "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/synthese",
@@ -82,7 +90,7 @@ export const PROGRAMMES = {
     source: "montaigneRN",
     depenses: [
       { poste: "Abrogation de la réforme des retraites", md: 34.7, cat: "depensePublique" },
-      { poste: "TVA à 5,5 % sur l'énergie", md: 11.3, cat: "tva" },
+      { poste: "TVA à 5,5 % sur l'énergie", md: FISCALITE.tvaEnergie.central, cat: "tva", fiscalite: "tvaEnergie" },
       { poste: "TVA supprimée sur les produits essentiels (si forte inflation)", md: 6.7, cat: "tva" },
       { poste: "Autres mesures", md: 32.3, cat: "depensePublique", residuel: true },
     ],
@@ -106,7 +114,7 @@ export const PROGRAMMES = {
       { poste: "Garantie d'autonomie des jeunes", md: 12.3, cat: "depensePublique" },
       { poste: "Indexation des salaires sur l'inflation", md: 10.5, cat: "depensePublique" },
       { poste: "Blocage des prix des produits essentiels", md: 9, cat: "depensePublique" },
-      { poste: "AAH au niveau du Smic", md: 7.3, cat: "depensePublique" },
+      { poste: "AAH au niveau du Smic", md: FISCALITE.aahSmicNfp.central, cat: "depensePublique", fiscalite: "aahSmicNfp" },
       { poste: "Culture à 1 % du PIB, sport à 1 % du budget", md: 20.2, cat: "depensePublique" },
       { poste: "Point d'indice des fonctionnaires +10 %", md: dixiemes(haussePoint(10)), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_FP.pointNFP.md, cat: "depensePublique" },
       { poste: "Classes sous 19 élèves en moyenne (enseignants)", md: dixiemes(classes().md), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_FP.classesNFP.md, cat: "depensePublique" },
@@ -121,7 +129,9 @@ export const PROGRAMMES = {
       { poste: "Cotisations sur dividendes et participation", md: 6.3, cat: "csg" },
       { poste: "Impôt sur le revenu à 14 tranches", md: 4.7, cat: "impotRevenu" },
       { poste: "ISF avec volet climatique", md: 3.5, cat: "impotRevenu" },
-      { poste: "Fin de la flat tax, exit tax", md: 3.2, cat: "impotRevenu" },
+      { poste: "Fin de la flat tax", md: FISCALITE.finFlatTax.central, cat: "impotRevenu", fiscalite: "finFlatTax" },
+      // Sans paramètre dans le programme : chiffre Institut Montaigne, affiché comme tel (docs/PHILOSOPHY.md).
+      { poste: "Rétablissement de l'exit tax", md: MONTAIGNE.exitTax.md, cat: "impotRevenu", chiffreMontaigne: true },
       { poste: "Taxe sur les transactions financières", md: 3, cat: "impotRevenu" },
       { poste: "Surcotisation des hauts salaires", md: 2.5, cat: "cotisationsSalaries" },
       { poste: "Taxe kilométrique sur produits importés", md: 1, cat: "tva" },
@@ -131,7 +141,7 @@ export const PROGRAMMES = {
 
 // Totaux : somme des postes (principe 1).
 for (const p of Object.values(PROGRAMMES)) {
-  const somme = (postes) => Math.round(postes.reduce((t, x) => t + x.md, 0) * 10) / 10;
+  const somme = (postes) => postes.reduce((t, x) => t + x.md, 0);
   p.depensesMd = somme(p.depenses);
   p.financementsMd = somme(p.financements);
 }
