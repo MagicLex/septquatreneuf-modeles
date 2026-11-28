@@ -5,7 +5,9 @@ const FISCALITE = lire("./fiscalite.json").mesures;
 const MONTAIGNE = lire("./fiscalite-entrees.json").montaigne;
 
 // Programmes des législatives 2024. Montants en milliards d'euros par an, à horizon 2027.
-// fiscalite: poste chiffré par le modèle 749 (data/fiscalite.json, openfisca/chiffrer.py).
+// modele : poste chiffré par un modèle de 749 au lieu de Montaigne (models/<modele>.js).
+// fiscalite : clé de la mesure dans data/fiscalite.json, pour modele « fiscalite ».
+// mdMontaigne : chiffre Montaigne du poste remplacé, pour la comparaison (principe 9).
 // Les autres postes portent le chiffre de l'Institut Montaigne.
 // residuel: reste Montaigne, moins le chiffre Montaigne de chaque poste sorti en ligne propre.
 // phare: le financement que le programme met en avant.
@@ -90,7 +92,7 @@ export const PROGRAMMES = {
     source: "montaigneRN",
     depenses: [
       { poste: "Abrogation de la réforme des retraites", md: 34.7, cat: "depensePublique" },
-      { poste: "TVA à 5,5 % sur l'énergie", md: FISCALITE.tvaEnergie.central, cat: "tva", fiscalite: "tvaEnergie" },
+      { poste: "TVA à 5,5 % sur l'énergie", md: FISCALITE.tvaEnergie.central, modele: "fiscalite", fiscalite: "tvaEnergie", mdMontaigne: MONTAIGNE.tvaEnergie.md, cat: "tva" },
       { poste: "TVA supprimée sur les produits essentiels (si forte inflation)", md: 6.7, cat: "tva" },
       { poste: "Autres mesures", md: 32.3, cat: "depensePublique", residuel: true },
     ],
@@ -114,7 +116,7 @@ export const PROGRAMMES = {
       { poste: "Garantie d'autonomie des jeunes", md: 12.3, cat: "depensePublique" },
       { poste: "Indexation des salaires sur l'inflation", md: 10.5, cat: "depensePublique" },
       { poste: "Blocage des prix des produits essentiels", md: 9, cat: "depensePublique" },
-      { poste: "AAH au niveau du Smic", md: FISCALITE.aahSmicNfp.central, cat: "depensePublique", fiscalite: "aahSmicNfp" },
+      { poste: "AAH au niveau du Smic", md: FISCALITE.aahSmicNfp.central, modele: "fiscalite", fiscalite: "aahSmicNfp", mdMontaigne: MONTAIGNE.aahSmicNfp.md, cat: "depensePublique" },
       { poste: "Culture à 1 % du PIB, sport à 1 % du budget", md: 20.2, cat: "depensePublique" },
       { poste: "Point d'indice des fonctionnaires +10 %", md: dixiemes(haussePoint(10)), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_FP.pointNFP.md, cat: "depensePublique" },
       { poste: "Classes sous 19 élèves en moyenne (enseignants)", md: dixiemes(classes().md), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_FP.classesNFP.md, cat: "depensePublique" },
@@ -129,7 +131,7 @@ export const PROGRAMMES = {
       { poste: "Cotisations sur dividendes et participation", md: 6.3, cat: "csg" },
       { poste: "Impôt sur le revenu à 14 tranches", md: 4.7, cat: "impotRevenu" },
       { poste: "ISF avec volet climatique", md: 3.5, cat: "impotRevenu" },
-      { poste: "Fin de la flat tax", md: FISCALITE.finFlatTax.central, cat: "impotRevenu", fiscalite: "finFlatTax" },
+      { poste: "Fin de la flat tax", md: FISCALITE.finFlatTax.central, modele: "fiscalite", fiscalite: "finFlatTax", mdMontaigne: MONTAIGNE.finFlatTax.md, cat: "impotRevenu" },
       // Sans paramètre dans le programme : chiffre Institut Montaigne, affiché comme tel (docs/PHILOSOPHY.md).
       { poste: "Rétablissement de l'exit tax", md: MONTAIGNE.exitTax.md, cat: "impotRevenu", chiffreMontaigne: true },
       { poste: "Taxe sur les transactions financières", md: 3, cat: "impotRevenu" },
