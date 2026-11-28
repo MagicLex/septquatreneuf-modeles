@@ -82,7 +82,8 @@ export const PROGRAMMES = {
     ],
     financements: [
       { poste: "Restrictions liées à l'immigration", md: 8, cat: "depensePublique", phare: true },
-      { poste: "Privatisation de l'audiovisuel public", md: 1.6, cat: "depensePublique" },
+      // La synthèse Montaigne écrit 1,6 Md€ dans son texte et 2 Md€ dans son tableau.
+      { poste: "Privatisation de l'audiovisuel public", md: 1.6, mdTableauMontaigne: 2, cat: "depensePublique" },
       { poste: "Autres économies", md: 4.4, cat: "depensePublique" },
     ],
   },

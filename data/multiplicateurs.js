@@ -11,6 +11,14 @@
 
 export const HORIZONS = [1, 2, 3, 5, 10];
 
+// Multiplicateurs de dépense usuels de la DG Trésor sur les trois premières années (p. 106).
+export const MULTIPLICATEURS_USUELS = [0.75, 1, 1];
+
+// Taux de cotisation vieillesse 2026, en % du salaire : total de la circulaire Cnav 2026-23,
+// part salariale de service-public.fr F2302 (6,90 % plafonné + 0,40 % déplafonné).
+export const TAUX_VIEILLESSE = { total: 17.96, salarie: 6.9 + 0.4, sources: ["cnavTaux2026", "cotisationsSalariales"] };
+TAUX_VIEILLESSE.employeur = TAUX_VIEILLESSE.total - TAUX_VIEILLESSE.salarie;
+
 export const INSTRUMENTS = {
   investissementPublic: {
     label: "Investissement public",
@@ -23,6 +31,8 @@ export const INSTRUMENTS = {
     variante: "4.1.2, p. 105",
     solde: [0.53, 0.32, 0.35, 0.54, 0.68],
     pib: [0.78, 1.06, 1.03, 0.86, 0.53],
+    // Part des prestations sociales en espèces dans le choc composite (p. 105).
+    prestationsEspeces: 0.46,
   },
   cotisationsEmployeurs: {
     label: "Cotisations sociales employeurs",
@@ -60,12 +70,13 @@ export const INSTRUMENTS = {
     solde: [0.68, 0.15, 0.14, 0.24, 0.28],
     pib: [0.51, 0.80, 0.75, 0.87, 0.86],
   },
-  // Taux vieillesse 2026 : 17,96 % au total (circulaire Cnav 2026-23), dont 7,30 % salarié
-  // (6,90 % plafonné + 0,40 % déplafonné, service-public.fr F2302), donc 10,66 % employeur.
   cotisationsVieillesse: {
     label: "Cotisations vieillesse (employeur et salarié)",
-    variante: "4.1.3 et 4.1.4, pondérées 10,66 / 7,30",
-    mix: { cotisationsEmployeurs: 10.66 / 17.96, cotisationsSalaries: 7.30 / 17.96 },
+    variante: "4.1.3 et 4.1.4, pondérées par les taux vieillesse",
+    mix: {
+      cotisationsEmployeurs: TAUX_VIEILLESSE.employeur / TAUX_VIEILLESSE.total,
+      cotisationsSalaries: TAUX_VIEILLESSE.salarie / TAUX_VIEILLESSE.total,
+    },
   },
   // Mésange n'a pas de variante d'impôt sur les sociétés et le taux de marge n'y entre dans
   // aucun comportement (p. 105, note 77) : aucun effet sur l'activité, solde = 1. Le rendement

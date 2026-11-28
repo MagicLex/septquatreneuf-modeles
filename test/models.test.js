@@ -4,7 +4,7 @@ import { PROGRAMMES } from "../data/programmes.js";
 import { soldeStatique, sur1000 } from "../models/statique.js";
 import { simuler, multiplicateurNeutre } from "../models/uniforme.js";
 import * as mc from "../models/montecarlo.js";
-import { INSTRUMENTS, HORIZONS, BANDE_PIB } from "../data/multiplicateurs.js";
+import { INSTRUMENTS, HORIZONS, BANDE_PIB, TAUX_VIEILLESSE } from "../data/multiplicateurs.js";
 import { gainMensuel } from "../models/tva.js";
 
 const { RN, NFP } = PROGRAMMES;
@@ -70,6 +70,8 @@ test("Mésange : soldes et PIB des tableaux de la partie 4.1 (G2017/04)", () => 
 });
 
 test("cotisations vieillesse : 10,66 % employeur, 7,30 % salarié sur 17,96 %", () => {
+  proche(TAUX_VIEILLESSE.employeur, 10.66, 1e-9);
+  proche(TAUX_VIEILLESSE.salarie, 7.3, 1e-9);
   const { mix, solde } = INSTRUMENTS.cotisationsVieillesse;
   proche(mix.cotisationsEmployeurs + mix.cotisationsSalaries, 1, 1e-12);
   proche(solde[2], (10.66 * 0.27 + 7.30 * 0.39) / 17.96, 1e-12);
