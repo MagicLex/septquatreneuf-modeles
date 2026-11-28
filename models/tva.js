@@ -1,4 +1,4 @@
-// Modèle 4 : gain d'un foyer à la baisse de TVA sur l'énergie (taux normal vers taux réduit, data/fiscalite.json).
+// Modèle 4 : gain d'un foyer à la baisse de TVA sur l'énergie (taux normal vers taux réduit, data/fiscalite.js).
 // Les budgets saisis sont TTC au taux de 20 %. La répercussion mesure la part
 // de la baisse de taxe qui atteint vraiment le prix payé.
 

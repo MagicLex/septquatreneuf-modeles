@@ -1,7 +1,7 @@
 """Costs of the RN and NFP tax and benefit measures, in Md€ of 2027.
 
 Reads data/fiscalite-entrees.json, runs OpenFisca-France on representative
-households, writes data/fiscalite.json. Run from modeles/:
+households, writes data/fiscalite.js, a plain ES module the browser can import. Run from modeles/:
     .venv/bin/python openfisca/chiffrer.py
 """
 import json
@@ -14,7 +14,7 @@ from openfisca_france import FranceTaxBenefitSystem
 
 RACINE = Path(__file__).resolve().parent.parent
 ENTREES = RACINE / "data" / "fiscalite-entrees.json"
-SORTIE = RACINE / "data" / "fiscalite.json"
+SORTIE = RACINE / "data" / "fiscalite.js"
 AN = "2025"
 INSTANT = "2025-12-01"
 AAH_MONTANT = "prestations_sociales.prestations_etat_de_sante.invalidite.aah.montant"
@@ -159,7 +159,11 @@ def main():
             "finFlatTax": borne(flat),
         },
     }
-    SORTIE.write_text(json.dumps(sortie, ensure_ascii=False, indent=2) + "\n")
+    js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)
+    SORTIE.write_text(
+        "// Généré par openfisca/chiffrer.py depuis data/fiscalite-entrees.json. Ne pas éditer à la main.\n"
+        f"export const FISCALITE = {js(sortie)};\n\nexport const ENTREES = {js(e)};\n"
+    )
     print(json.dumps(sortie["mesures"], ensure_ascii=False))
 
 

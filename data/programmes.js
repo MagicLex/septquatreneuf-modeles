@@ -1,11 +1,10 @@
-import { readFileSync } from "node:fs";
+import { FISCALITE as FISC, ENTREES } from "./fiscalite.js";
 
-const lire = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
-const FISCALITE = lire("./fiscalite.json").mesures;
-const MONTAIGNE = lire("./fiscalite-entrees.json").montaigne;
+const FISCALITE = FISC.mesures;
+const MONTAIGNE = ENTREES.montaigne;
 
 // Programmes des législatives 2024. Montants en milliards d'euros par an, à horizon 2027.
-// fiscalite : clé de la mesure dans data/fiscalite.json, pour modele « fiscalite ».
+// fiscalite : clé de la mesure dans data/fiscalite.js, pour modele « fiscalite ».
 // Les autres postes portent le chiffre de l'Institut Montaigne.
 // residuel: reste Montaigne, moins le chiffre Montaigne de chaque poste sorti en ligne propre.
 // phare: le financement que le programme met en avant.
@@ -19,7 +18,7 @@ import { MONTAIGNE as MONTAIGNE_FP } from "./fonctionpublique.js";
 const dixiemes = (x) => Math.round(x * 10) / 10;
 
 export const SOURCES = {
-  ...lire("./fiscalite-entrees.json").sources,
+  ...ENTREES.sources,
   montaigneRN: {
     titre: "Institut Montaigne, Législatives 2024, synthèse Rassemblement national",
     url: "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/synthese",
