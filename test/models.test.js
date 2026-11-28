@@ -395,7 +395,7 @@ test("immigration : la mission et l'AME font le cœur du poste transversal (arti
   assert.ok(im.postesCoeur().every((x) => x.md > 0));
 });
 
-test("immigration : même fonction pour les deux partis, RN 5,88 Md€ d'économies (1,76 fois le cœur), NFP 1,43 Md€ de coûts", async () => {
+test("immigration : même fonction pour les deux partis, RN 5,88 Md€ d'économies (1,8 fois le cœur), NFP 1,43 Md€ de coûts", async () => {
   const im = await import("../models/immigration.js");
   const r = im.programmes();
   for (const k of ["RN", "NFP"]) proche(r[k].couverture.coeur, r[k].md / im.COEUR, 1e-12);
