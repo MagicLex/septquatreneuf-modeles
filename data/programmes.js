@@ -5,9 +5,7 @@ const FISCALITE = lire("./fiscalite.json").mesures;
 const MONTAIGNE = lire("./fiscalite-entrees.json").montaigne;
 
 // Programmes des législatives 2024. Montants en milliards d'euros par an, à horizon 2027.
-// modele : poste chiffré par un modèle de 749 au lieu de Montaigne (models/<modele>.js).
 // fiscalite : clé de la mesure dans data/fiscalite.json, pour modele « fiscalite ».
-// mdMontaigne : chiffre Montaigne du poste remplacé, pour la comparaison (principe 9).
 // Les autres postes portent le chiffre de l'Institut Montaigne.
 // residuel: reste Montaigne, moins le chiffre Montaigne de chaque poste sorti en ligne propre.
 // phare: le financement que le programme met en avant.

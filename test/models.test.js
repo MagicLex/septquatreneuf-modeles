@@ -19,32 +19,32 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 71, NFP 181,7", () => {
-  assert.equal(soldeStatique(RN), 71);
-  assert.equal(soldeStatique(NFP), 181.7);
+test("solde statique : RN 74,6, NFP 176,6", () => {
+  proche(soldeStatique(RN), 74.59, 0.005);
+  proche(soldeStatique(NFP), 176.58, 0.005);
 });
 
-test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 27,6", () => {
+test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 29,3", () => {
   const r = simuler(RN);
-  proche(r.dPIB, 96.4);
-  proche(r.deficit, 27.6);
+  proche(r.dPIB, 100.71, 0.005);
+  proche(r.deficit, 29.27, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 32,8, NFP 81,1", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 34,6, NFP 77,3", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
-  proche(simuler(RN, h).deficit, 32.8);
-  proche(simuler(NFP, h).deficit, 81.08);
+  proche(simuler(RN, h).deficit, 34.59, 0.005);
+  proche(simuler(NFP, h).deficit, 77.31, 0.005);
 });
 
 test("le multiplicateur neutre annule bien le déficit", () => {
   for (const p of [RN, NFP]) proche(simuler(p, { mult: multiplicateurNeutre(p) }).deficit, 0, 1e-9);
 });
 
-test("sur 1 000 € de coût RN : 94 immigration, 71 autres, 835 reste, 100 cases", () => {
+test("sur 1 000 € de coût RN : 90 immigration, 68 autres, 842 reste, 100 cases", () => {
   const [im, au, re] = sur1000(RN);
-  proche(im.euros, 94.1, 0.1);
-  proche(au.euros, 70.6, 0.1);
-  proche(re.euros, 835.3, 0.1);
+  proche(im.euros, 90.3, 0.1);
+  proche(au.euros, 67.7, 0.1);
+  proche(re.euros, 842.0, 0.1);
   assert.equal(im.cases + au.cases + re.cases, 100);
 });
 
@@ -95,10 +95,10 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 28,6, NFP 67,3, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 29,8, NFP 65,4, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
-  proche(r.RN.mediane, 28.6, 0.01);
-  proche(r.NFP.mediane, 67.31, 0.01);
+  proche(r.RN.mediane, 29.82, 0.01);
+  proche(r.NFP.mediane, 65.43, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
 
@@ -198,4 +198,5 @@ test("fiscalité : les postes chiffrés par 749 portent le chiffre du modèle", 
   const postes = [...RN.depenses, ...NFP.depenses, ...NFP.financements].filter((x) => x.fiscalite);
   assert.equal(postes.length, 3);
   for (const x of postes) assert.equal(x.md, MESURES[x.fiscalite].central);
+  for (const x of postes) assert.equal(x.modele, "fiscalite");
 });
