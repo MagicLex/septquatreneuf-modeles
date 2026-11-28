@@ -339,6 +339,7 @@ test("ukraine : cumuls officiels, prêts à part, FEP comptée une fois", async 
   proche(k.humanitaire, 0.4716, 1e-9);
   proche(k.prets, 0.4, 1e-9);
   assert.equal(k.militaire.md, 6.5);
+  assert.deepEqual(u.types().map((t) => t.md), [6.5, 1.2, 0.4716, 0.4]);
   assert.equal(REFUGIES.parAn[2024] / 1000, BUDGET_2024.refugies.md);
   proche(UE.facilite.dons + UE.facilite.prets, UE.facilite.total, 1e-9);
   proche(u.partUE().donsFacilite, 2.975, 1e-9);

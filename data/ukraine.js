@@ -58,6 +58,10 @@ export const SOURCES_UKRAINE = {
   },
 };
 
+// Début de l'invasion à grande échelle : point de départ des cumuls officiels.
+export const DEBUT = { date: "24 février 2022", annee: 2022 };
+export const ANNEE_BUDGET = 2024;
+
 // Dépense budgétaire de l'État pour l'Ukraine en 2024, crédits de paiement exécutés.
 // Les deux premières lignes forment le poste Ukraine de data/themes.js.
 export const BUDGET_2024 = {
@@ -98,6 +102,9 @@ export const HUMANITAIRE = {
   ],
 };
 
+// Recettes du fonds de soutien en 2024, hors loi de finances (fonds de concours), M€ : revenus des avoirs russes immobilisés versés par l'Union.
+export const AVOIRS_2024 = { m: 304, source: "rapDefense" };
+
 export const PRETS = [
   { m: 300, date: "mars 2022", source: "tresor2022a" },
   { m: 100, date: "novembre 2022", source: "tresor2022b" },
@@ -112,6 +119,11 @@ export const UE = {
   era: { pretUE: 18.1, source: "senat156" },
   pretSoutien: { md: 90, periode: "2026-2027", source: "senat156" },
 };
+
+// Kiel Institute, version 31, feuille « Data Transparency Index », ligne France, colonne H (note totale sur 5).
+export const KIEL_PERIODE = { debut: "24 janvier 2022", fin: "31 août 2026", anneePib: 2021 };
+
+export const KIEL_TRANSPARENCE_FRANCE = { note: 2.359112, sur: 5 };
 
 // Kiel Institute, version 31, feuille « Country Summary (€) », lignes 10 à 51 hors « EU (Commission and Council) » et « Total ».
 // Colonnes : C membre de l'UE, E financier, F humanitaire, G militaire, H total bilatéral (allocations, Md€),

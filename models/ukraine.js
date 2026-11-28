@@ -4,7 +4,7 @@
 
 import { FRANCE } from "../data/programmes.js";
 import { BUDGET_2024, REFUGIES, MILITAIRE, HUMANITAIRE, PRETS, UE, KIEL } from "../data/ukraine.js";
-import { sur1000 } from "./budget.js";
+import { eurosSur1000 } from "./budget.js";
 
 const somme = (xs) => xs.reduce((s, x) => s + x, 0);
 
@@ -16,7 +16,7 @@ export const parHabitant = (md, population = FRANCE.population) => (md * 1e9) / 
 export function coutBudgetaire() {
   const lignes = Object.values(BUDGET_2024);
   const md = somme(lignes.map((x) => x.md));
-  return { md, lignes, sur1000: sur1000(md), parHabitant: parHabitant(md) };
+  return { md, lignes, sur1000: eurosSur1000(md), parHabitant: parHabitant(md) };
 }
 
 // Le poste Ukraine de la page Budget : fonds de soutien et FEP, sans la protection temporaire,
@@ -29,6 +29,17 @@ export function cumuls() {
   const prets = somme(PRETS.map((p) => p.m)) / 1000;
   const militaire = MILITAIRE.editions.at(-1);
   return { militaire, refugies, humanitaire, prets, editions: MILITAIRE.editions };
+}
+
+// L'aide par type, chacune avec son périmètre : les barres ne s'additionnent pas.
+export function types() {
+  const k = cumuls();
+  return [
+    { nom: "Aide militaire", md: k.militaire.md, perimetre: `valeur brute des matériels et engagements FEP, au ${k.militaire.au}` },
+    { nom: "Accueil des réfugiés", md: k.refugies, perimetre: "crédits exécutés de la mission Immigration, 2022 à 2025" },
+    { nom: "Aide humanitaire", md: k.humanitaire, perimetre: `engagements du ministère des Affaires étrangères, au ${HUMANITAIRE.au}` },
+    { nom: "Prêts", md: k.prets, perimetre: "prêts budgétaires de 2022, à rembourser" },
+  ];
 }
 
 // Part française des dons de la facilité pour l'Ukraine, financés par le budget de l'Union.
