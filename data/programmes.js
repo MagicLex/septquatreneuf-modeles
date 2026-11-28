@@ -2,7 +2,8 @@
 // Montants en milliards d'euros par an, à horizon 2027.
 // residuel: total Montaigne moins les postes listés.
 // phare: le financement que le programme met en avant.
-// Chaque poste porte une catégorie de multiplicateur (voir data/multiplicateurs.js).
+// soldeMontaigne: manque total de la synthèse Montaigne, en comparaison (principe 9).
+// cat : instrument Mésange du poste (data/multiplicateurs.js).
 
 export const SOURCES = {
   montaigneRN: {
@@ -29,9 +30,21 @@ export const SOURCES = {
     titre: "Insee, dépenses et recettes publiques en % du PIB, 2024 : 57,0 % et 51,2 %",
     url: "https://www.insee.fr/fr/statistiques/2381414",
   },
-  cbo: {
-    titre: "CBO, Estimated Impact of the American Recovery and Reinvestment Act, février 2015, tableau 3",
-    url: "https://www.cbo.gov/sites/default/files/114th-congress-2015-2016/reports/49958-ARRA.pdf",
+  mesange2017: {
+    titre: "Insee et DG Trésor, Le modèle macroéconométrique Mésange : réestimation et nouveautés, document de travail G2017/04, mai 2017, partie 4.1",
+    url: "https://www.insee.fr/fr/statistiques/2848300",
+  },
+  mesangeIC2024: {
+    titre: "Insee, Construction d'intervalles de confiance et relecture du passé avec le modèle Mésange, document de travail 2024-07, avril 2024, tableau 2",
+    url: "https://www.insee.fr/fr/statistiques/8181884",
+  },
+  cnavTaux2026: {
+    titre: "Cnav, circulaire 2026-23, Plafond de la sécurité sociale, taux et assiettes de cotisations, 6 août 2026",
+    url: "https://legislation.lassuranceretraite.fr/Documents/Circulaires/Pdf/circulaire_cnav_2026_23_06082026.pdf",
+  },
+  cotisationsSalariales: {
+    titre: "Service-public.fr, Cotisations salariales, salarié du secteur privé (F2302), vérifié le 1er janvier 2026",
+    url: "https://entreprendre.service-public.gouv.fr/vosdroits/F2302",
   },
 };
 
@@ -59,54 +72,59 @@ export const PROGRAMMES = {
   RN: {
     nom: "Rassemblement national",
     court: "RN",
+    soldeMontaigne: 71,
     source: "montaigneRN",
-    depensesMd: 85,
-    financementsMd: 14,
     depenses: [
-      { poste: "Abrogation de la réforme des retraites", md: 34.7, cat: "transferts" },
-      { poste: "TVA à 5,5 % sur l'énergie", md: 11.3, cat: "baisseImpotsMenages" },
-      { poste: "TVA supprimée sur les produits essentiels (si forte inflation)", md: 6.7, cat: "baisseImpotsMenages" },
-      { poste: "Autres mesures", md: 32.3, cat: "panache", residuel: true },
+      { poste: "Abrogation de la réforme des retraites", md: 34.7, cat: "depensePublique" },
+      { poste: "TVA à 5,5 % sur l'énergie", md: 11.3, cat: "tva" },
+      { poste: "TVA supprimée sur les produits essentiels (si forte inflation)", md: 6.7, cat: "tva" },
+      { poste: "Autres mesures", md: 32.3, cat: "depensePublique", residuel: true },
     ],
     financements: [
-      { poste: "Restrictions liées à l'immigration", md: 8, cat: "transferts", phare: true },
-      { poste: "Privatisation de l'audiovisuel public", md: 1.6, cat: "achatsPublics" },
-      { poste: "Autres économies", md: 4.4, cat: "achatsPublics" },
+      { poste: "Restrictions liées à l'immigration", md: 8, cat: "depensePublique", phare: true },
+      { poste: "Privatisation de l'audiovisuel public", md: 1.6, cat: "depensePublique" },
+      { poste: "Autres économies", md: 4.4, cat: "depensePublique" },
     ],
   },
   NFP: {
     nom: "Nouveau Front populaire",
     court: "NFP",
+    soldeMontaigne: 179,
     source: "montaigneNFP",
-    depensesMd: 233,
-    financementsMd: 54,
     depenses: [
-      { poste: "Retraite à 60 ans et minimum contributif", md: 58, cat: "transferts" },
-      { poste: "Smic à 1 600 € net", md: 19, cat: "transferts" },
-      { poste: "Indexation des pensions sur les salaires", md: 13.4, cat: "transferts" },
-      { poste: "Gratuité intégrale à l'école", md: 13, cat: "transferts" },
-      { poste: "Garantie d'autonomie des jeunes", md: 12.3, cat: "transferts" },
-      { poste: "Indexation des salaires sur l'inflation", md: 10.5, cat: "transferts" },
-      { poste: "Blocage des prix des produits essentiels", md: 9, cat: "transferts" },
-      { poste: "AAH au niveau du Smic", md: 7.3, cat: "transferts" },
-      { poste: "Culture à 1 % du PIB, sport à 1 % du budget", md: 20.2, cat: "achatsPublics" },
-      { poste: "Point d'indice des fonctionnaires +10 %", md: 20, cat: "achatsPublics" },
-      { poste: "Recrutement d'enseignants", md: 6.8, cat: "achatsPublics" },
-      { poste: "500 000 places en crèche", md: 5.7, cat: "achatsPublics" },
-      { poste: "Suppression de la hausse de taxe sur l'énergie", md: 8.8, cat: "baisseImpotsMenages" },
-      { poste: "Autres mesures", md: 29, cat: "panache", residuel: true },
+      { poste: "Retraite à 60 ans et minimum contributif", md: 58, cat: "depensePublique" },
+      { poste: "Smic à 1 600 € net", md: 19, cat: "depensePublique" },
+      { poste: "Indexation des pensions sur les salaires", md: 13.4, cat: "depensePublique" },
+      { poste: "Gratuité intégrale à l'école", md: 13, cat: "depensePublique" },
+      { poste: "Garantie d'autonomie des jeunes", md: 12.3, cat: "depensePublique" },
+      { poste: "Indexation des salaires sur l'inflation", md: 10.5, cat: "depensePublique" },
+      { poste: "Blocage des prix des produits essentiels", md: 9, cat: "depensePublique" },
+      { poste: "AAH au niveau du Smic", md: 7.3, cat: "depensePublique" },
+      { poste: "Culture à 1 % du PIB, sport à 1 % du budget", md: 20.2, cat: "depensePublique" },
+      { poste: "Point d'indice des fonctionnaires +10 %", md: 20, cat: "depensePublique" },
+      { poste: "Recrutement d'enseignants", md: 6.8, cat: "depensePublique" },
+      { poste: "500 000 places en crèche", md: 5.7, cat: "depensePublique" },
+      { poste: "Suppression de la hausse de taxe sur l'énergie", md: 8.8, cat: "taxeCarbone" },
+      { poste: "Autres mesures", md: 29, cat: "depensePublique", residuel: true },
     ],
     financements: [
-      { poste: "Taxe sur les superprofits", md: 15, cat: "entreprises", phare: true },
-      { poste: "Impôt sur les successions élevées", md: 9, cat: "hautsRevenus" },
-      { poste: "Cotisations vieillesse +0,25 pt par an", md: 6.3, cat: "baisseImpotsMenages" },
-      { poste: "Cotisations sur dividendes et participation", md: 6.3, cat: "entreprises" },
-      { poste: "Impôt sur le revenu à 14 tranches", md: 4.7, cat: "hautsRevenus" },
-      { poste: "ISF avec volet climatique", md: 3.5, cat: "hautsRevenus" },
-      { poste: "Fin de la flat tax, exit tax", md: 3.2, cat: "hautsRevenus" },
-      { poste: "Taxe sur les transactions financières", md: 3, cat: "hautsRevenus" },
-      { poste: "Surcotisation des hauts salaires", md: 2.5, cat: "hautsRevenus" },
-      { poste: "Taxe kilométrique sur produits importés", md: 1, cat: "baisseImpotsMenages" },
+      { poste: "Taxe sur les superprofits", md: 15, cat: "impotSocietes", phare: true },
+      { poste: "Impôt sur les successions élevées", md: 9, cat: "impotRevenu" },
+      { poste: "Cotisations vieillesse +0,25 pt par an", md: 6.3, cat: "cotisationsVieillesse" },
+      { poste: "Cotisations sur dividendes et participation", md: 6.3, cat: "csg" },
+      { poste: "Impôt sur le revenu à 14 tranches", md: 4.7, cat: "impotRevenu" },
+      { poste: "ISF avec volet climatique", md: 3.5, cat: "impotRevenu" },
+      { poste: "Fin de la flat tax, exit tax", md: 3.2, cat: "impotRevenu" },
+      { poste: "Taxe sur les transactions financières", md: 3, cat: "impotRevenu" },
+      { poste: "Surcotisation des hauts salaires", md: 2.5, cat: "cotisationsSalaries" },
+      { poste: "Taxe kilométrique sur produits importés", md: 1, cat: "tva" },
     ],
   },
 };
+
+// Totaux : somme des postes (principe 1).
+for (const p of Object.values(PROGRAMMES)) {
+  const somme = (postes) => Math.round(postes.reduce((t, x) => t + x.md, 0) * 10) / 10;
+  p.depensesMd = somme(p.depenses);
+  p.financementsMd = somme(p.financements);
+}
