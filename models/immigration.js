@@ -9,6 +9,8 @@ import { PROGRAMMES } from "../data/programmes.js";
 import { TRANSVERSAUX } from "../data/themes.js";
 import { ASILE_UE, DEPENSE, OCDE, ETUDES_FR, PIB_2024, MONTAIGNE_RN } from "../data/immigration.js";
 
+export const POUR = 100_000;
+
 const somme = (xs, f = (x) => x) => xs.reduce((s, x) => s + f(x), 0);
 
 const POSTE = TRANSVERSAUX.find((t) => t.nom === "Immigration et asile");
@@ -57,7 +59,7 @@ export function ocde(o = OCDE) {
 export const etudesFr = (e = ETUDES_FR) => ({ bas: versMd(e.bas), haut: versMd(e.haut), pctBas: e.bas, pctHaut: e.haut });
 
 export function asileUE(a = ASILE_UE) {
-  const taux = (x) => (x.demandeurs / x.population) * 1e5;
-  const pays = a.pays.map((x) => ({ ...x, parHabitant: taux(x), premieresParHabitant: (x.premieres / x.population) * 1e5 })).sort((x, y) => y.parHabitant - x.parHabitant);
+  const taux = (x) => (x.demandeurs / x.population) * POUR;
+  const pays = a.pays.map((x) => ({ ...x, parHabitant: taux(x), premieresParHabitant: (x.premieres / x.population) * POUR })).sort((x, y) => y.parHabitant - x.parHabitant);
   return { pays, ue27: { ...a.ue27, parHabitant: taux(a.ue27) }, rangFrance: pays.findIndex((x) => x.code === "FR") + 1 };
 }

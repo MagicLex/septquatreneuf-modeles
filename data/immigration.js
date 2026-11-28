@@ -134,6 +134,7 @@ export const DEPENSE = {
 export const EMPLOI = {
   annee: 2025,
   source: "inseeEmploiImmigres",
+  ages: [15, 64],
   immigres: { emploi: 61.9, chomage: 12.4, inactivite: 29.3 },
   sansAscendance: { emploi: 71.9, chomage: 6.5, inactivite: 23.1 },
 };
@@ -147,7 +148,7 @@ export const OCDE = { source: "ocdeIMO2021", periode: "2006-2018", A: 1.02, B: 0
 export const ETUDES_FR = { source: ["caeFocus72", "cepii2018"], bas: -0.5, haut: 0.5 };
 
 // PIB 2024 aux prix courants, Md€, pour passer des % du PIB aux Md€ (ordre de grandeur).
-export const PIB_2024 = { md: 2935.2362, source: "eurostatPib" };
+export const PIB_2024 = { annee: 2024, md: 2935.2362, source: "eurostatPib" };
 
 // Institut Montaigne, détail des économies du RN sur l'immigration, Md€ par an. Une lecture, jamais une entrée.
 // droitCommun : prestations versées à tous les résidents, que la mesure retire aux étrangers.
