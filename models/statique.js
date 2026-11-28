@@ -30,6 +30,7 @@ export function sur1000(p, filtre = (f) => f.phare) {
   const brut = parts.map((x) => x.euros / 10);
   const cases = brut.map(Math.floor);
   const ordre = brut.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]);
-  for (let k = 0; k < 100 - cases.reduce((s, c) => s + c, 0); k++) cases[ordre[k][1]]++;
+  const manque = 100 - cases.reduce((s, c) => s + c, 0);
+  for (let k = 0; k < manque; k++) cases[ordre[k][1]]++;
   return parts.map((x, i) => ({ ...x, cases: cases[i] }));
 }
