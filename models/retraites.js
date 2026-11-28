@@ -1,0 +1,161 @@
+// Modèle 6 : coût des mesures de retraite en 2027, Md€ de 2027, contre la loi en vigueur
+// (réforme de 2023 suspendue par la LFSS 2026). Données et sources : data/retraites.js.
+//
+// Coût pour le système de retraite (tous régimes obligatoires, prestations moins cotisations retraite) :
+//   R23  = rendement des mesures d'âge 2023 − mesures d'accompagnement − suspension
+//   R10  = (g62 + g67) · PIB · (1 + h)        effets Drees de 2010, h : régimes hors du champ Drees
+//   RN   = s · (R23 + (g62 + gD) · PIB · (1 + h)) + (1 − s) · R23
+//   MiCo = N · max(0, cible − pension) · 12   cible : Smic NFP de 1 600 € net, en brut
+//   Aspa = Σ bénéficiaires · max(0, seuil · uc − plafond) · 12
+//   RSA  = nouveaux retraités · part passée au RSA · trimestres · (Mico / 172) · 12
+//   Indexation = M · [Π(1 + w_t) / Π(r_t) − 1], r_t revalorisation légale
+// Coût pour les finances publiques, mesures d'âge seulement :
+//   F = A − ω · A + Δemploi · salaire · taux de prélèvements hors retraite
+//
+// Une entrée incertaine est un triplet { bas, central, haut }. La fourchette d'une mesure est le
+// minimum et le maximum de la formule sur tous les coins de ses entrées.
+
+import { DONNEES as D } from "../data/retraites.js";
+
+const v = (x, k) => (typeof x === "number" ? x : x[k]);
+
+export function fourchette(f, entrees) {
+  const cles = Object.keys(entrees).filter((k) => typeof entrees[k] !== "number");
+  const pick = (choix) => Object.fromEntries(Object.entries(entrees).map(([k, x]) => [k, v(x, choix[k] ?? "central")]));
+  const central = f(pick({}));
+  let bas = central;
+  let haut = central;
+  for (let m = 0; m < 1 << cles.length; m++) {
+    const r = f(pick(Object.fromEntries(cles.map((k, i) => [k, m & (1 << i) ? "haut" : "bas"]))));
+    bas = Math.min(bas, r);
+    haut = Math.max(haut, r);
+  }
+  return { bas, central, haut };
+}
+
+const PIB = D.pib.md2027;
+const interp2027 = (p) => p[2020] + ((p[2030] - p[2020]) * (D.annee - 2020)) / 10;
+// Euros de 2025 portés en 2027 par la revalorisation légale.
+const revalo25a27 = (r27) => D.revalorisation[2026] * r27;
+
+// Réforme de 2023 : coût de son abrogation en 2027, au-delà de la suspension déjà votée.
+export function accompagnement2027() {
+  const { accompagnement2026: a26, accompagnement2030: a30 } = D.reforme2023;
+  const c = a26 + (a30 - a26) / 4;
+  return { bas: a26, central: c, haut: c };
+}
+export const r23 = () =>
+  fourchette(({ rendement, accomp }) => rendement - accomp - D.suspension.md, {
+    rendement: D.reforme2023.rendement2027,
+    accomp: accompagnement2027(),
+  });
+
+// Réforme de 2010 : effets Drees interpolés en 2027, étendus aux régimes hors champ.
+export const r10 = (mesures = ["age62", "age67"]) =>
+  fourchette(({ h }) => mesures.reduce((s, m) => s + interp2027(D.reforme2010[m]), 0) * (PIB / 100) * (1 + h), {
+    h: D.reforme2010.horsChamp,
+  });
+
+// RN : 60 ans et 40 annuités pour qui a commencé avant 20 ans ; 62 ans et 42 annuités pour les autres
+// (sans date dans le programme : appliqué en 2027, borne haute ; « autres = false » donne la borne basse).
+export const abrogationRN = (autres = true) =>
+  fourchette(({ s, a23, h }) => s * (a23 + r10(["age62", "duree2014"]).central / (1 + D.reforme2010.horsChamp.central) * (1 + h)) + (autres ? (1 - s) * a23 : 0), {
+    s: D.carrieresLongues.partAvant20,
+    a23: r23(),
+    h: D.reforme2010.horsChamp,
+  });
+
+// Minimum contributif porté au Smic NFP (règle R3 : le Smic du programme, 1 600 € nets).
+export const cibleMico = (taux = D.prelevementsRetraites.taux.central) => D.smicNFP.net / (1 - taux);
+export const mico = () =>
+  fourchette(({ pension, taux, r27 }) => (D.mico.beneficiairesCarriereComplete * Math.max(0, cibleMico(taux) - pension * revalo25a27(r27)) * 12) / 1e9, {
+    pension: D.mico.pensionTotale2025,
+    taux: D.prelevementsRetraites.taux,
+    r27: D.revalorisation[2027],
+  });
+
+// Minimum vieillesse porté au seuil de pauvreté.
+export const aspa = () =>
+  fourchette(({ seuil, r27 }) => (D.aspa.groupes.reduce((s, g) => s + g.n * Math.max(0, seuil * g.uc - g.plafond2026 * r27), 0) * 12) / 1e9, {
+    seuil: D.aspa.seuilPauvrete2027,
+    r27: D.revalorisation[2027],
+  });
+
+// Périodes de RSA comptées comme trimestres, pour les pensions liquidées en 2027.
+export const rsa = () =>
+  fourchette(({ trimestres, r27 }) => (D.rsa.nouveauxRetraites * D.rsa.partPasseeAuRSA * trimestres * ((D.mico.base2025 * revalo25a27(r27)) / 172) * 12) / 1e9, {
+    trimestres: D.rsa.trimestres,
+    r27: D.revalorisation[2027],
+  });
+
+// Indexation sur les salaires au lieu de la revalorisation légale, de 2025 à 2027.
+export const effetSmicNFP = () => D.salaires.elasticiteSmic * (D.smicNFP.net / D.salaires.smicLoi2027 - 1);
+export function ecartIndexation(salaires, revalo) {
+  return salaires.reduce((p, x) => p * (1 + x), 1) / revalo.reduce((p, x) => p * x, 1) - 1;
+}
+const salaires = (w27) => [D.salaires.smpt2025, D.salaires.smpt2026, w27 + effetSmicNFP()];
+const revalos = (r27) => [D.revalorisation[2025], D.revalorisation[2026], r27];
+export const indexation = () =>
+  fourchette(({ masse, w27, r27 }) => masse * ecartIndexation(salaires(w27), revalos(r27)), {
+    masse: D.indexation.masse2027,
+    w27: D.salaires.smpt2027,
+    r27: D.revalorisation[2027],
+  });
+// Somme des coûts annuels 2025, 2026 et 2027 : la forme du chiffre Montaigne.
+export function cumulIndexation() {
+  const w = salaires(D.salaires.smpt2027.central);
+  const r = revalos(D.revalorisation[2027].central);
+  return [2025, 2026, 2027].reduce((t, an, i) => t + D.indexation.masseParAnnee[an] * ecartIndexation(w.slice(0, i + 1), r.slice(0, i + 1)), 0);
+}
+
+// Du coût pour le système de retraite au coût pour les finances publiques (mesures d'âge).
+export const financesPubliques = (age, emploi) =>
+  fourchette(({ a, omega, e, taux }) => a - omega * a + (e * D.salaires.smptNiveau2027 * taux) / 1e9, {
+    a: age,
+    omega: D.autresDepenses.part,
+    e: emploi,
+    taux: D.prelevementsHorsRetraite.taux,
+  });
+
+const somme = (...xs) => ({ bas: xs.reduce((t, x) => t + x.bas, 0), central: xs.reduce((t, x) => t + x.central, 0), haut: xs.reduce((t, x) => t + x.haut, 0) });
+const fois = (x, k) => ({ bas: x.bas * k, central: x.central * k, haut: x.haut * k });
+
+// Emploi perdu en 2027 : étude d'impact pour 2023, au prorata du coût restant après suspension.
+const emploi23 = () => fois(D.emploi.reforme2023, r23().central / D.reforme2023.rendement2027.central);
+
+// Les trois lignes de data/programmes.js. md = coût pour les finances publiques.
+export function mesures() {
+  const s = D.carrieresLongues.partAvant20.central;
+  const e23 = emploi23();
+  const e10 = D.emploi.reforme2010age62;
+
+  const rn = abrogationRN();
+  const rnBas = abrogationRN(false);
+  const fpRN = financesPubliques(rn, somme(e23, fois(e10, s)));
+  const fpRNbas = financesPubliques(rnBas, somme(fois(e23, s), fois(e10, s)));
+
+  const age = somme(r23(), r10());
+  const fpAge = financesPubliques(age, somme(e23, e10));
+  const t = { mico: mico(), aspa: aspa(), rsa: rsa() };
+
+  return {
+    RN: {
+      poste: "Abrogation de la réforme des retraites",
+      systeme: { ...rn, bas: rnBas.bas },
+      financesPubliques: { ...fpRN, bas: fpRNbas.bas },
+      composantes: { r23: r23(), r10: r10(["age62", "duree2014"]) },
+    },
+    NFP: {
+      poste: "Retraite à 60 ans et minimum contributif",
+      systeme: somme(age, t.mico, t.aspa, t.rsa),
+      financesPubliques: somme(fpAge, t.mico, t.aspa, t.rsa),
+      composantes: { r23: r23(), r10: r10(), age, fpAge, ...t },
+    },
+    NFPindexation: {
+      poste: "Indexation des pensions sur les salaires",
+      systeme: indexation(),
+      financesPubliques: indexation(),
+      cumul2025a2027: cumulIndexation(),
+    },
+  };
+}

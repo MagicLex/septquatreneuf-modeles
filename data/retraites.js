@@ -1,0 +1,248 @@
+// Données du modèle de retraites (models/retraites.js). Md€ courants sauf mention.
+// Chaque valeur porte sa source dans SOURCES_RETRAITES. Un triplet { bas, central, haut }
+// marque une valeur incertaine ; la page du modèle publie la fourchette.
+
+export const SOURCES_RETRAITES = {
+  cor2026: {
+    titre: "COR, Évolutions et perspectives des retraites en France, rapport annuel, juin 2026",
+    url: "https://www.cor-retraites.fr/sites/default/files/2026-07/RA_2026_def.pdf",
+  },
+  cor2026Donnees: {
+    titre: "COR, rapport annuel 2026, données de la partie 2, figure 2.6 (dépenses par régime en % du PIB, 2025)",
+    url: "https://www.cor-retraites.fr/sites/default/files/2026-06/Donn%C3%A9es_RA2026_P2.xlsx",
+  },
+  etudeImpact2023: {
+    titre: "Étude d'impact du PLFRSS 2023, articles 7 à 13, janvier 2023 (modèle Prisme de la Cnav)",
+    url: "https://www.assemblee-nationale.fr/dyn/16/textes/l16b0760_etude-impact",
+  },
+  rendement2030: {
+    titre: "Comité de suivi des retraites, dixième avis, 13 juillet 2023, p. 34, citant le rapport « Pour nos retraites », tableau 29",
+    url: "https://www.vie-publique.fr/files/rapport/pdf/292480.pdf",
+  },
+  lfss2026: {
+    titre: "Loi n° 2025-1403 du 30 décembre 2025 de financement de la sécurité sociale pour 2026, article 105 (suspension de la réforme de 2023)",
+    url: "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000053265456",
+  },
+  drees2016: {
+    titre: "Drees, Les réformes des retraites de 2010 à 2015, Dossiers de la Drees n° 9, décembre 2016, figure 7 p. 181 (modèle Trajectoire)",
+    url: "https://drees.solidarites-sante.gouv.fr/sites/default/files/2020-08/dd9.pdf",
+  },
+  drees2025: {
+    titre: "Drees, Les retraités et les retraites, édition 2025, fiches 02, 08 et 17, 31 juillet 2025",
+    url: "https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse-documents-de-reference/250731_PANORAMAS-retraites",
+  },
+  ccomptes2026: {
+    titre: "Cour des comptes, Rapport sur l'application des lois de financement de la sécurité sociale, mai 2026, chapitre IX, tableau 29",
+    url: "https://www.ccomptes.fr/fr/publications/rapport-sur-lapplication-des-lois-de-financement-de-la-securite-sociale-2026",
+  },
+  minimaSociaux2025: {
+    titre: "Drees, Minima sociaux et prestations sociales, édition 2025, fiches 23 (RSA) et 28 (minimum vieillesse)",
+    url: "https://drees.solidarites-sante.gouv.fr/publications-documents-de-reference/panoramas-de-la-drees/minima-sociaux-et-prestations-sociales",
+  },
+  aspa2026: {
+    titre: "Ministère des Solidarités, Allocation de solidarité aux personnes âgées, montants au 1er janvier 2026",
+    url: "https://solidarites.gouv.fr/allocation-de-solidarite-aux-personnes-agees-aspa",
+  },
+  inseePauvrete: {
+    titre: "Insee, L'essentiel sur la pauvreté, 9 juillet 2026 : seuil de pauvreté à 60 % du niveau de vie médian, 2024",
+    url: "https://www.insee.fr/fr/statistiques/5759045",
+  },
+  er1328: {
+    titre: "Drees, Études et résultats n° 1328, février 2025, passage des minima sociaux à la retraite",
+    url: "https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse/etudes-et-resultats",
+  },
+  resf2027: {
+    titre: "Rapport économique, social et financier, PLF 2027, octobre 2026, tableaux 1 et 2 (PIB, SMPT, prix hors tabac)",
+    url: "https://www.budget.gouv.fr/documentation/documents-budgetaires-lois/exercice-2027/plf-2027",
+  },
+  raa2026: {
+    titre: "Rapport d'avancement annuel, avril 2026, annexe 3 (prix hors tabac 2026)",
+    url: "https://www.tresor.economie.gouv.fr/Articles/2026/04/22/rapport-d-avancement-annuel-2026",
+  },
+  inseePib2025: {
+    titre: "Insee Première n° 2105, 29 mai 2026 : PIB 2025, 2 991,1 Md€",
+    url: "https://www.insee.fr/fr/statistiques/fichier/version-html/9004289/ip2105.pdf",
+  },
+  revalo2025: {
+    titre: "Cnav, circulaire 2024-39 du 23 décembre 2024 : revalorisation de 2,2 % au 1er janvier 2025 (art. L161-25 CSS)",
+    url: "https://legislation.lassuranceretraite.fr/Pdf/circulaire_cnav_2024_39_23122024.pdf",
+  },
+  revalo2026: {
+    titre: "Cnav, circulaire 2025-29 du 22 décembre 2025 : revalorisation de 0,9 % au 1er janvier 2026",
+    url: "https://legislation.lassuranceretraite.fr/Pdf/circulaire_cnav_2025_29_22122025.pdf",
+  },
+  smicExperts: {
+    titre: "Groupe d'experts sur le Smic, rapport 2024, note 30 : 1 % de Smic rehausse les salaires de base de 0,08 % en moyenne",
+    url: "https://www.strategie-plan.gouv.fr/files/2025-02/smic-rapport-2024-11decembre15h45_vdef_complet.pdf",
+  },
+  smicNet: {
+    titre: "Service-public.fr, Smic (F2300) : 1 477,93 € net au 1er juin 2026, décret n° 2026-1082 : +1,6 % au 1er décembre 2026",
+    url: "https://entreprendre.service-public.gouv.fr/vosdroits/F2300",
+  },
+  inseeSalaires: {
+    titre: "Insee Première n° 2079, octobre 2025 : salaire moyen brut en EQTP dans le privé en 2024, 3 602 € par mois",
+    url: "https://www.insee.fr/fr/statistiques/8657156",
+  },
+  inseePop: {
+    titre: "Insee, POP3, population au 1er janvier 2026 par âge détaillé, France métropolitaine",
+    url: "https://www.insee.fr/fr/statistiques/fichier/8999013/3_Pop1janv_age.xlsx",
+  },
+  insee2017: {
+    titre: "Insee Analyses n° 30, janvier 2017 (Dubois, Koubi) : effet de la réforme de 2010 sur l'emploi à 60 ans, figure 3",
+    url: "https://www.insee.fr/fr/statistiques/2554948",
+  },
+  cor2022: {
+    titre: "COR, séance plénière du 27 janvier 2022, documents 10 et 11 (Drees, Dares), cités dans le rapport 2026 p. 119 à 120",
+    url: "https://www.cor-retraites.fr/node/595",
+  },
+  cor2015: {
+    titre: "COR, séance plénière du 27 mai 2015, document 13 : l'âge légal à 62 ans recule l'âge de départ de 11 mois (femmes) et 6 mois (hommes), génération 1980",
+    url: "https://www.cor-retraites.fr/sites/default/files/2019-06/doc-2795.pdf",
+  },
+  urssaf2026: {
+    titre: "Urssaf, taux de cotisations du secteur privé au 1er janvier 2026 ; service-public.fr F2302 (CSG, CRDS)",
+    url: "https://www.urssaf.fr/accueil/outils-documentation/taux-baremes/taux-cotisations-secteur-prive.html",
+  },
+  csgRetraites: {
+    titre: "Service-public.fr, CSG, CRDS et Casa sur les pensions de retraite (taux plein 8,3 %, 0,5 %, 0,3 % ; taux médian 6,6 %)",
+    url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F2971",
+  },
+  montaigneRN: {
+    titre: "Institut Montaigne, Législatives 2024, RN : abroger la réforme des retraites, 40 annuités avant 20 ans",
+    url: "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/abroger-la-reforme-des-retraites-et-pour-ceux-ayant-commence-a-travailler-avant-20-ans-partir-a-40-annuites-de-cotisations",
+  },
+  montaigneNFP: {
+    titre: "Institut Montaigne, Législatives 2024, NFP : abroger la réforme, retraite à 60 ans, minimum contributif au Smic",
+    url: "https://www.institutmontaigne.org/legislatives-2024/nouveau-front-populaire/abroger-la-reforme-des-retraites-restaurer-la-retraite-a-60-ans-en-prenant-en-compte-le-rsa-en-portant-le-minimum-contributif-au-smic",
+  },
+  montaigneIndexation: {
+    titre: "Institut Montaigne, Législatives 2024, NFP : indexer les pensions de retraites sur les salaires",
+    url: "https://www.institutmontaigne.org/legislatives-2024/nouveau-front-populaire/indexer-les-pensions-de-retraites-sur-les-salaires",
+  },
+};
+
+const PIB2027 = 3135;
+const smpt = { 2025: 0.02, 2026: 0.02, 2027: 0.027 };
+const croissanceSalaires = (1 + smpt[2025]) * (1 + smpt[2026]) * (1 + smpt[2027]);
+
+export const DONNEES = {
+  // Année chiffrée : l'horizon de data/programmes.js.
+  annee: 2027,
+  // PIB nominal, Md€ : 2025 observé (inseePib2025), 2026 et 2027 prévus (resf2027, tableau 1 p. 188).
+  pib: { md2025: 2991.1, md2026: 3051, md2027: PIB2027 },
+
+  // Réforme de 2023, tout le système de retraite (etudeImpact2023, art. 7 « Impact financier global ») :
+  // 3,3 Md€ en 2024, 5,3 en 2025, 7,5 en 2026 ; 17,7 en 2030 (rendement2030).
+  // 2027 : de la tendance 2024 à 2026 (+2,1 par an) à l'interpolation vers 2030.
+  reforme2023: {
+    rendements: { 2024: 3.3, 2025: 5.3, 2026: 7.5, 2030: 17.7 },
+    rendement2027: { bas: 9.6, central: 7.5 + (17.7 - 7.5) / 4, haut: 7.5 + (17.7 - 7.5) / 4 },
+    // Mesures d'accompagnement en 2026 (etudeImpact2023) : art. 8 départs anticipés 1,6 ;
+    // art. 10 minimum de pension +100 € et AVPF 1,56 ; art. 13 retraite progressive 0,16 et cumul 0,24 ;
+    // art. 11 stages 0,031 ; Aspa 0,01. 5,9 en 2030 (rendement2030).
+    accompagnement2026: 1.6 + 1.56 + 0.16 + 0.24 + 0.031 + 0.01,
+    accompagnement2030: 5.9,
+  },
+  // Suspension votée en LFSS 2026 (lfss2026, art. 105) : 1,8 Md€ par an en moyenne jusqu'en 2032 (cor2026, synthèse p. 11).
+  suspension: { md: 1.8 },
+
+  // Réforme de 2010, solde des régimes hors fonction publique et régimes spéciaux, points de PIB (drees2016, figure 7).
+  // horsChamp : FPE, CNRACL et régimes spéciaux, 3,763 % du PIB sur 10,315 % pour les autres régimes en 2025
+  // (cor2026Donnees) ; hypothèse 749 : même effet relatif (haut), moitié (bas).
+  reforme2010: {
+    age62: { 2020: 0.62, 2030: 0.52 },
+    age67: { 2020: 0.11, 2030: 0.14 },
+    duree2014: { 2020: 0, 2030: 0.14 },
+    horsChamp: { bas: 0.5 * (3.763 / 10.315), central: 3.763 / 10.315, haut: 3.763 / 10.315 },
+  },
+
+  // Part d'une génération qui partirait par la voie RN (commencé avant 20 ans, 40 annuités).
+  // Proxy : part des départs en carrière longue (drees2025, fiche 17) : environ 1 sur 5 en 2023 au régime général,
+  // 19 % à 23 % selon les régimes, 26 % pour la génération 1956.
+  carrieresLongues: { partAvant20: { bas: 0.19, central: 0.23, haut: 0.26 } },
+
+  // Minimum contributif (Cnav) : 4 686 000 bénéficiaires en 2023 (ccomptes2026) ; 42 % ont une carrière complète
+  // (drees2025, fiche 08, tableau 3, génération 1953). Pension totale d'un bénéficiaire à carrière complète, € bruts
+  // par mois au 1er janvier 2025 : au moins le Mico majoré (893,65 €), au plus le seuil d'écrêtement (1 394,86 €)
+  // (drees2025, fiche 08 p. 75) ; centre de l'intervalle en valeur centrale (hypothèse 749).
+  mico: {
+    beneficiairesCarriereComplete: 4_686_000 * 0.42,
+    pensionTotale2025: { bas: 893.65, central: (893.65 + 1394.86) / 2, haut: 1394.86 },
+    majore2025: 893.65,
+    base2025: 747.69,
+  },
+  // Prélèvements sur une pension, pour passer de 1 600 € nets à un montant brut (csgRetraites) :
+  // CSG 8,3 % + CRDS 0,5 % + Casa 0,3 % au taux plein ; 6,6 % + 0,5 % + 0,3 % au taux médian.
+  prelevementsRetraites: { taux: { bas: 0.074, central: 0.091, haut: 0.091 } },
+  // Smic du programme NFP, € nets par mois.
+  smicNFP: { net: 1600 },
+
+  // Minimum vieillesse : 752 800 bénéficiaires fin 2024, 77 % seuls (minimaSociaux2025, fiche 28) ;
+  // plafonds au 1er janvier 2026 : 1 043,59 € seul, 1 620,18 € en couple (aspa2026). Les couples sont comptés
+  // comme deux bénéficiaires (hypothèse 749). Seuil de pauvreté 2024 : 1 337 € par mois (inseePauvrete),
+  // porté en 2027 avec le SMPT (resf2027) ; bas : sans actualisation.
+  aspa: {
+    groupes: [
+      { nom: "seul", n: 752_800 * 0.77, uc: 1, plafond2026: 1043.59 },
+      { nom: "couple", n: (752_800 * 0.23) / 2, uc: 1.5, plafond2026: 1620.18 },
+    ],
+    seuilPauvrete2024: 1337,
+    seuilPauvrete2027: { bas: 1337 * (1 + smpt[2025]), central: 1337 * croissanceSalaires, haut: 1337 * croissanceSalaires },
+  },
+
+  // RSA compté en trimestres, pour les pensions liquidées en 2027 : 781 000 nouveaux retraités par an
+  // (drees2025, fiche 02, 2023) ; 5,2 % des personnes de 61 ans ont perçu le RSA après 50 ans (er1328) ;
+  // trimestres validés en plus : aucune série publique, hypothèse 749 de 4 à 16 ; un trimestre vaut 1/172 du Mico.
+  rsa: {
+    nouveauxRetraites: 781_000,
+    partPasseeAuRSA: 0.052,
+    trimestres: { bas: 4, central: 8, haut: 16 },
+  },
+
+  // Revalorisation légale des pensions de base (loi en vigueur) : 1,022 (revalo2025), 1,009 (revalo2026) ;
+  // 2027 : règle de l'article L161-25, prix hors tabac moyens 2026 : +2,1 % (resf2027), +1,9 % (raa2026).
+  revalorisation: { 2025: 1.022, 2026: 1.009, 2027: { bas: 1.019, central: 1.021, haut: 1.021 } },
+
+  // Salaire moyen par tête (resf2027) ; 2027 ± 0,5 point (hypothèse 749).
+  // Smic NFP : 1 600 € contre 1 477,93 × 1,016 € nets en loi actuelle (smicNet), élasticité 0,08 (smicExperts).
+  salaires: {
+    smpt2025: smpt[2025],
+    smpt2026: smpt[2026],
+    smpt2027: { bas: smpt[2027] - 0.005, central: smpt[2027], haut: smpt[2027] + 0.005 },
+    smicLoi2027: 1477.93 * 1.016,
+    elasticiteSmic: 0.08,
+    // Salaire brut annuel moyen en 2027 : 3 602 € par mois en 2024 (inseeSalaires) porté avec le SMPT.
+    smptNiveau2027: 3602 * 12 * croissanceSalaires,
+  },
+
+  // Pensions des régimes de base : 10,091 % du PIB en 2025, tous régimes moins complémentaires (cor2026Donnees, fig. 2.6),
+  // part du PIB tenue constante (hypothèse 749) ; bas : masse 2025 sans croissance.
+  indexation: {
+    partPib: 0.10091,
+    masseParAnnee: { 2025: 0.10091 * 2991.1, 2026: 0.10091 * 3051, 2027: 0.10091 * PIB2027 },
+    masse2027: { bas: 0.10091 * 2991.1, central: 0.10091 * PIB2027, haut: 0.10091 * PIB2027 },
+  },
+
+  // Autres dépenses sociales (chômage, invalidité, maladie, minima) : un tiers des économies d'un recul de l'âge (cor2022).
+  autresDepenses: { part: { bas: 0.25, central: 1 / 3, haut: 0.5 } },
+
+  // Emploi perdu en 2027 par l'abrogation.
+  // 2023 : +100 000 emplois de 55-64 ans en 2025, +300 000 en 2030 (etudeImpact2023, art. 7, impacts économiques) ;
+  // 2027 interpolé. 2010 : probabilité d'emploi à 60 ans +17 points (hommes), +16 (femmes) (insee2017),
+  // appliquée aux 60 et 61 ans : 859 589 et 865 613 personnes au 1er janvier 2026 (inseePop).
+  emploi: {
+    reforme2023: { bas: 100_000, central: 100_000 + (2 / 5) * 200_000, haut: 100_000 + (2 / 5) * 200_000 },
+    reforme2010age62: { bas: 0.16 * (859_589 + 865_613), central: 0.165 * (859_589 + 865_613), haut: 0.17 * (859_589 + 865_613) },
+  },
+  // Prélèvements hors retraite sur un salaire, taux légaux 2026 (urssaf2026) : maladie 13 %, famille 5,25 %,
+  // chômage 4 %, AGS 0,25 %, CSA 0,3 %, Fnal 0,1 %, CSG 9,2 % et CRDS 0,5 % sur 98,25 % du brut : 32,4 %.
+  // La réduction générale dégressive baisse ce taux sous 3 Smic : bas 25 %, central 30 % (hypothèse 749).
+  prelevementsHorsRetraite: { taux: { bas: 0.25, central: 0.3, haut: 0.13 + 0.0525 + 0.04 + 0.0025 + 0.003 + 0.001 + 0.9825 * (0.092 + 0.005) } },
+
+  // Chiffres Montaigne, en comparaison seulement (principe 9), Md€ par an à horizon 2027.
+  montaigne: {
+    RN: { total: 34.7, composantes: { "Réformes 2003 à 2014, avant 20 ans et partielle pour les autres": 26.5, "Réforme de 2023": 8.2 }, bas: 31.5, haut: 44.7 },
+    NFP: { total: 58, composantes: { "Réforme de 2023": 8.2, "Âge de 2010": 27, "Minimum vieillesse": 0.7, "Minimum contributif": 13.9, "Années de RSA": 8.4 }, bas: 49, haut: 67 },
+    indexation: { total: 13.4, parAnnee: { 2025: 6.6, 2026: 3.4, 2027: 3.4 } },
+  },
+};

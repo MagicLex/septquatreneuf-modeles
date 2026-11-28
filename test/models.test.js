@@ -20,32 +20,32 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 74,6, NFP 176,6", () => {
-  proche(soldeStatique(RN), 74.59, 0.005);
-  proche(soldeStatique(NFP), 176.58, 0.005);
+test("solde statique : RN 48,8, NFP 155,4", () => {
+  proche(soldeStatique(RN), 48.79, 0.005);
+  proche(soldeStatique(NFP), 155.38, 0.005);
 });
 
-test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 29,3", () => {
+test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 17,4", () => {
   const r = simuler(RN);
-  proche(r.dPIB, 100.71, 0.005);
-  proche(r.deficit, 29.27, 0.005);
+  proche(r.dPIB, 69.75, 0.005);
+  proche(r.deficit, 17.40, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 34,6, NFP 77,3", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 21,9, NFP 66,9", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
-  proche(simuler(RN, h).deficit, 34.59, 0.005);
-  proche(simuler(NFP, h).deficit, 77.31, 0.005);
+  proche(simuler(RN, h).deficit, 21.87, 0.005);
+  proche(simuler(NFP, h).deficit, 66.86, 0.005);
 });
 
 test("le multiplicateur neutre annule bien le déficit", () => {
   for (const p of [RN, NFP]) proche(simuler(p, { mult: multiplicateurNeutre(p) }).deficit, 0, 1e-9);
 });
 
-test("sur 1 000 € de coût RN : 90 immigration, 68 autres, 842 reste, 100 cases", () => {
+test("sur 1 000 € de coût RN : 127 immigration, 96 autres, 777 reste, 100 cases", () => {
   const [im, au, re] = sur1000(RN);
-  proche(im.euros, 90.3, 0.1);
-  proche(au.euros, 67.7, 0.1);
-  proche(re.euros, 842.0, 0.1);
+  proche(im.euros, 127.4, 0.1);
+  proche(au.euros, 95.6, 0.1);
+  proche(re.euros, 777.0, 0.1);
   assert.equal(im.cases + au.cases + re.cases, 100);
 });
 
@@ -96,10 +96,10 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 29,8, NFP 65,4, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 19,4, NFP 56,9, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
-  proche(r.RN.mediane, 29.82, 0.01);
-  proche(r.NFP.mediane, 65.43, 0.01);
+  proche(r.RN.mediane, 19.39, 0.01);
+  proche(r.NFP.mediane, 56.89, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
 
@@ -246,4 +246,56 @@ test("budget par thème : chaque chiffre cité a sa source (principe 2)", () => 
     DEPENSES_FISCALES.source,
   ].flat().filter(Boolean);
   for (const k of cles) assert.ok(SOURCES[k]?.titre && SOURCES[k]?.url, `source manquante : ${k}`);
+});
+
+test("retraites : revalorisation égale aux salaires, écart d'indexation nul", async () => {
+  const r = await import("../models/retraites.js");
+  proche(r.ecartIndexation([0.02, 0.01, 0.03], [1.02, 1.01, 1.03]), 0, 1e-12);
+  proche(r.ecartIndexation([0.03], [1.01]), 0.0198, 0.0001);
+});
+
+test("retraites : cible du minimum contributif = 1 600 € nets du Smic NFP, bruts au taux plein 9,1 %", async () => {
+  const r = await import("../models/retraites.js");
+  proche(r.cibleMico(), 1600 / 0.909, 1e-9);
+  proche(r.cibleMico(), 1760.2, 0.05);
+});
+
+test("retraites : données de la réforme de 2023 (étude d'impact 3,3 / 5,3 / 7,5, 17,7 en 2030) et 2027 entre tendance et interpolation", async () => {
+  const { DONNEES: D } = await import("../data/retraites.js");
+  assert.deepEqual(D.reforme2023.rendements, { 2024: 3.3, 2025: 5.3, 2026: 7.5, 2030: 17.7 });
+  const r27 = D.reforme2023.rendement2027;
+  assert.ok(r27.bas >= 7.5 + (7.5 - 3.3) / 2 - 1e-9 && r27.central <= 7.5 + (17.7 - 7.5) / 4 + 1e-9);
+});
+
+test("retraites : abaque du COR, 0,2 point de PIB pour 0,3 an d'âge moyen, cohérent avec la Drees à 15 % près", async () => {
+  // Drees : 60 à 62 ans vaut 0,52 point de PIB en 2030 ; COR 2015 (doc. 13, 27 mai 2015) : +11 mois femmes, +6 mois hommes.
+  const { DONNEES: D } = await import("../data/retraites.js");
+  const parAnDrees = D.reforme2010.age62[2030] / ((11 + 6) / 2 / 12);
+  const parAnCOR = 0.2 / 0.3;
+  assert.ok(Math.abs(parAnDrees / parAnCOR - 1) < 0.15, `${parAnDrees} contre ${parAnCOR}`);
+});
+
+test("retraites 2027, Md€ pour les finances publiques : RN 8,9, NFP 43,9, indexation 6,3", async () => {
+  const r = (await import("../models/retraites.js")).mesures();
+  proche(r.RN.financesPubliques.central, 8.89, 0.01);
+  proche(r.RN.financesPubliques.bas, 3.47, 0.01);
+  proche(r.RN.systeme.central, 10.45, 0.01);
+  proche(r.NFP.financesPubliques.central, 43.88, 0.01);
+  proche(r.NFP.systeme.central, 49.99, 0.01);
+  proche(r.NFPindexation.financesPubliques.central, 6.34, 0.01);
+  proche(r.NFPindexation.cumul2025a2027, 8.49, 0.01);
+  for (const k of ["RN", "NFP", "NFPindexation"]) {
+    const x = r[k].financesPubliques;
+    assert.ok(x.bas <= x.central && x.central <= x.haut);
+  }
+});
+
+test("retraites : les trois lignes de programmes.js portent le coût pour les finances publiques du modèle", async () => {
+  const r = (await import("../models/retraites.js")).mesures();
+  const ligne = (p, poste) => PROGRAMMES[p].depenses.find((x) => x.poste === poste);
+  for (const [p, k] of [["RN", "RN"], ["NFP", "NFP"], ["NFP", "NFPindexation"]]) {
+    const l = ligne(p, r[k].poste);
+    assert.equal(l.modele, "retraites");
+    proche(l.md, r[k].financesPubliques.central, 0.05);
+  }
 });

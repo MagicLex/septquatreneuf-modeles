@@ -19,6 +19,18 @@ const dixiemes = (x) => Math.round(x * 10) / 10;
 
 import { COFOG_2024 } from "./themes.js";
 
+import { mesures as mesuresRetraites } from "../models/retraites.js";
+import { DONNEES as DONNEES_RETRAITES } from "./retraites.js";
+
+// Lignes de retraite : modèle 749 (models/retraites.js). md = coût pour les finances publiques en 2027 ;
+// systeme = coût pour le système de retraite ; bas et haut = fourchette du coût pour les finances publiques.
+const RETRAITES = mesuresRetraites();
+const MONTAIGNE_RETRAITES = { RN: DONNEES_RETRAITES.montaigne.RN.total, NFP: DONNEES_RETRAITES.montaigne.NFP.total, NFPindexation: DONNEES_RETRAITES.montaigne.indexation.total };
+const ligneRetraite = (k, cat) => {
+  const m = RETRAITES[k];
+  return { poste: m.poste, md: dixiemes(m.financesPubliques.central), bas: dixiemes(m.financesPubliques.bas), haut: dixiemes(m.financesPubliques.haut), systeme: dixiemes(m.systeme.central), mdMontaigne: MONTAIGNE_RETRAITES[k], modele: "retraites", cat };
+};
+
 export const SOURCES = {
   ...ENTREES.sources,
   montaigneRN: {
@@ -162,7 +174,7 @@ export const PROGRAMMES = {
     soldeMontaigne: 71,
     source: "montaigneRN",
     depenses: [
-      { poste: "Abrogation de la réforme des retraites", md: 34.7, cat: "depensePublique" },
+      ligneRetraite("RN", "depensePublique"),
       { poste: "TVA à 5,5 % sur l'énergie", md: FISCALITE.tvaEnergie.central, modele: "fiscalite", fiscalite: "tvaEnergie", mdMontaigne: MONTAIGNE.tvaEnergie.md, cat: "tva" },
       { poste: "TVA supprimée sur les produits essentiels (si forte inflation)", md: 6.7, cat: "tva" },
       { poste: "Autres mesures", md: 32.3, cat: "depensePublique", residuel: true },
@@ -180,9 +192,9 @@ export const PROGRAMMES = {
     soldeMontaigne: 179,
     source: "montaigneNFP",
     depenses: [
-      { poste: "Retraite à 60 ans et minimum contributif", md: 58, cat: "depensePublique" },
+      ligneRetraite("NFP", "depensePublique"),
       { poste: "Smic à 1 600 € net", md: 19, cat: "depensePublique" },
-      { poste: "Indexation des pensions sur les salaires", md: 13.4, cat: "depensePublique" },
+      ligneRetraite("NFPindexation", "depensePublique"),
       { poste: "Gratuité intégrale à l'école", md: 13, cat: "depensePublique" },
       { poste: "Garantie d'autonomie des jeunes", md: 12.3, cat: "depensePublique" },
       { poste: "Indexation des salaires sur l'inflation", md: 10.5, cat: "depensePublique" },

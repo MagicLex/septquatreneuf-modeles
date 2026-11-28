@@ -19,6 +19,7 @@ node --test
 | `models/fiscalite.js` | Coût 2027 de la TVA sur l'énergie (RN), de l'AAH au Smic du NFP, de la fin de la flat tax (NFP), en fourchette | `data/fiscalite.js`, produit par `openfisca/chiffrer.py` |
 | `data/fiscalite-entrees.json` | Entrées du chiffrage fiscal : cellules DGFiP, AAH DREES, TVA SDES, revalorisations RESF 2027, chiffres Montaigne pour comparaison | Voir `sources` dans le fichier |
 | `models/fonctionpublique.js` | Coût du point d'indice en 2027 par versant, classes sous 19 élèves, coûts unitaires enseignant et soignant | Fiche d'impact 2023 portée en 2027 |
+| `models/retraites.js`, `data/retraites.js` | Coût 2027 des mesures de retraite RN et NFP, pour le système de retraite et les finances publiques | COR, Drees, étude d'impact PLFRSS 2023, Insee, voir `SOURCES_RETRAITES` |
 | `models/budget.js` | La dépense publique ramenée à 1 000 € par mois, par fonction et par thème politique | Insee Première n° 2093, Insee tableau 3.301 |
 
 ## Régénérer `data/fiscalite.js`
