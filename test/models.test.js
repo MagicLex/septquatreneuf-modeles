@@ -395,15 +395,18 @@ test("immigration : la mission et l'AME font le cœur du poste transversal (arti
   assert.ok(im.postesCoeur().every((x) => x.md > 0));
 });
 
-test("immigration : même fonction pour les deux partis, RN 8 Md€ d'économies (2,39 fois le cœur), NFP 1,43 Md€ de coûts", async () => {
+test("immigration : même fonction pour les deux partis, RN 5,88 Md€ d'économies (1,76 fois le cœur), NFP 1,43 Md€ de coûts", async () => {
   const im = await import("../models/immigration.js");
   const r = im.programmes();
   for (const k of ["RN", "NFP"]) proche(r[k].couverture.coeur, r[k].md / im.COEUR, 1e-12);
   assert.equal(r.RN.sens, "economies");
   assert.equal(r.NFP.sens, "couts");
-  proche(r.RN.md, 8, 1e-9);
-  proche(r.RN.couverture.coeur, 2.39, 0.005);
-  proche(r.RN.couverture.large, 1.02, 0.005);
+  // RN : Montaigne 8 moins 3,8, plus les allocations familiales chiffrées par le modèle fiscalité.
+  proche(r.RN.md, RN.financements.find((x) => x.poste.startsWith("Restrictions")).md + RN.financements.find((x) => x.fiscalite === "afFrancais").md, 1e-9);
+  assert.deepEqual(r.RN.sources, ["Montaigne", "749"]);
+  proche(r.RN.md, 5.88, 0.005);
+  proche(r.RN.couverture.coeur, 1.76, 0.005);
+  proche(r.RN.couverture.large, 0.75, 0.005);
   proche(r.NFP.md, 1.43, 1e-9);
   proche(r.NFP.couverture.coeur, 0.43, 0.005);
 });
