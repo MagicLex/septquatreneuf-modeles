@@ -175,14 +175,14 @@ export function chargeChoc({ D0, B, h, n = 5, choc = 1 }) {
   return out;
 }
 
-// Calage des deux paramètres libres (emprunt net de l'État B et moment h) sur les trois points de l'AFT.
+// Calage : θ et l'emprunt net de l'État B viennent des données (AFT, PLF 2027). Seul le moment h est calé,
+// sur la 1re année du choc de l'AFT ; la 2e et la 5e année servent de contrôle.
 export const CALAGE = (() => {
-  const { annees, md } = ETAT.chocTaux, D0 = ETAT.detteNegociable.md;
+  const D0 = ETAT.detteNegociable.md, B = ETAT.deficit2027.md, cible = ETAT.chocTaux.md[0];
   let best;
-  for (let B = 80; B <= 200; B += 1) for (let h = 0.3; h <= 1.00001; h += 0.01) {
-    const c = chargeChoc({ D0, B, h, n: 5 });
-    const ecart = Math.max(...annees.map((a, k) => Math.abs(c[a - 1] - md[k])));
-    if (!best || ecart < best.ecart) best = { B, h: Math.round(h * 100) / 100, ecart, charges: c };
+  for (let k = 0; k <= 1000; k++) {
+    const h = k / 1000, c = chargeChoc({ D0, B, h, n: 5 });
+    if (!best || Math.abs(c[0] - cible) < Math.abs(best.charges[0] - cible)) best = { B, h, charges: c };
   }
   return best;
 })();
@@ -225,7 +225,9 @@ export const VOIES = {
   depense: { label: "Baisse de la dépense publique", instruments: ["depensePublique"] },
   prelevements: { label: "Hausse des prélèvements", instruments: PRELEVEMENTS },
 };
-const reponse = (voie, champ, h) => VOIES[voie].instruments.reduce((s, k) => s + interp(INSTRUMENTS[k][champ], h), 0) / VOIES[voie].instruments.length;
+// voie : une clé de VOIES, ou un instrument seul de Mésange (pour l'étendue des six prélèvements).
+const instrumentsDe = (voie) => VOIES[voie]?.instruments ?? [voie];
+const reponse = (voie, champ, h) => instrumentsDe(voie).reduce((s, k) => s + interp(INSTRUMENTS[k][champ], h), 0) / instrumentsDe(voie).length;
 
 // Un scénario donne, par année, le solde primaire et la croissance de référence.
 // a : trajectoire du PLF 2027, solde primaire tenu à son niveau de 2030 ensuite.
@@ -238,6 +240,7 @@ export function reference(scenario, X = 0) {
     const g = surPlf(PLF2027.croissance, a), fc = a <= dernierPlf ? surPlf(PLF2027.fluxCreances, a) : 0;
     if (scenario === "plf" || a === HYPOTHESES.depart) return { a, pb: soldePrimairePlf(a), g, fc };
     if (scenario === "constant") return { a, pb: pb0, g, fc };
+    if (!INSTRUMENTS[scenario] && !VOIES[scenario]) throw new Error(`scénario inconnu : ${scenario}`);
     const h = a - HYPOTHESES.depart, voie = scenario;
     const ecart = (k) => reponse(voie, "pib", k) * X; // points de PIB en moins, la relance de 1 point étant +pib
     const gC = ((1 + g / 100) * (1 - ecart(h) / 100)) / (1 - ecart(h - 1) / 100) * 100 - 100;
@@ -266,16 +269,22 @@ function trajectoire(ref, chocs) {
 
 export const deterministe = (scenario, X = 0) => trajectoire(reference(scenario, X));
 
-// Effort ex ante qui ramène le ratio de 2036 à son niveau de 2026, par dichotomie.
+// Effort ex ante qui ramène le ratio de 2036 à son niveau de 2026, par dichotomie entre 0 et MAX_EFFORT points de PIB.
+// null si aucun effort dans cet intervalle n'y parvient (le retour sur le solde est trop faible face à la perte de PIB).
+export const MAX_EFFORT = 50;
 export function effortStabilisant(voie) {
-  const cible = deterministe("plf")[0].d;
-  let bas = 0, haut = 15;
+  const cible = deterministe("plf")[0].d, fin = (x) => deterministe(voie, x).at(-1).d;
+  if (fin(MAX_EFFORT) > cible) return null;
+  let bas = 0, haut = MAX_EFFORT;
   for (let k = 0; k < 60; k++) {
     const m = (bas + haut) / 2;
-    (deterministe(voie, m).at(-1).d > cible ? (bas = m) : (haut = m));
+    (fin(m) > cible ? (bas = m) : (haut = m));
   }
   return (bas + haut) / 2;
 }
+
+// Moyenne à poids égaux des prélèvements : choix de 749. Effort de chacun des six, pour en montrer l'étendue.
+export const effortParPrelevement = () => PRELEVEMENTS.map((k) => ({ instrument: k, label: INSTRUMENTS[k].label, X: effortStabilisant(k) }));
 
 export const SCENARIOS = {
   plf: { label: "Trajectoire du gouvernement (PLF 2027)" },
@@ -325,7 +334,7 @@ export function reproductions() {
     a, publie: COUR.deficitPrimaireStabilisant[k + 1],
     calcule: -soldePrimaireStabilisant(COUR.dette[k], COUR.tauxApparent[k + 1], COUR.croissance[k + 1]),
   }));
-  const aft = ETAT.chocTaux.annees.map((n, k) => ({ annee: n, publie: ETAT.chocTaux.md[k], calcule: CALAGE.charges[n - 1] }));
+  const aft = ETAT.chocTaux.annees.map((n, k) => ({ annee: n, publie: ETAT.chocTaux.md[k], calcule: CALAGE.charges[n - 1], cale: n === 1 }));
   const wp = WP1019.resultats.map((x) => {
     const dDepart = COUR.dette[COUR.annees.indexOf(Number(x.fin.slice(0, 4)))];
     const e = eventailHistorique({ fin: x.fin, anneeFin: x.annee, dDepart });

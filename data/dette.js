@@ -25,6 +25,10 @@ export const SOURCES_DETTE = {
     titre: "Cour des comptes, La situation et les perspectives des finances publiques, juin 2026 : tableau 8 p. 46 et tableau 18 p. 81 (copie publiée par vie-publique.fr)",
     url: "https://www.vie-publique.fr/files/rapport/pdf/303867.pdf",
   },
+  plf2027: {
+    titre: "Projet de loi de finances pour 2027, n° 3210, Assemblée nationale, article d'équilibre : tableau de financement de l'État, déficit à financer 2027",
+    url: "https://www.assemblee-nationale.fr/dyn/17/textes/l17b3210_projet-loi.pdf",
+  },
   aftBulletin438: {
     titre: "Agence France Trésor, Bulletin mensuel n° 438, novembre 2026, p. 3 : dette négociable de l'État au 31 octobre 2026, durée de vie moyenne",
     url: "https://www.aft.gouv.fr/files/medias-aft/7_Publications/7.2_BM/438_Bulletin_mensuel_novembre_2026.pdf",
@@ -94,6 +98,8 @@ export const ETAT = {
   // Dette négociable de l'État au 31 octobre 2026 et sa durée de vie moyenne, 8 ans et 139 jours.
   detteNegociable: { md: 2921, source: "aftBulletin438" },
   dureeVie: { ans: 8 + 139 / 365, source: "aftBulletin438" },
+  // Déficit de l'État à financer en 2027 : emprunt net de l'année.
+  deficit2027: { md: 156.4, source: "plf2027" },
   // Choc pérenne de +1 point sur toute la courbe : hausse de la charge de l'État la 1re, la 2e et la 5e année.
   chocTaux: { annees: [1, 2, 5], md: [3.4, 8.1, 19.2], source: "rapportDette2027" },
   // Inflation ±0,1 point : charge d'indexation ±0,3 Md€.

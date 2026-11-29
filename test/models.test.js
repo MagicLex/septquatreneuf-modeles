@@ -715,14 +715,26 @@ test("dette : solde stabilisant du Rapport dette PLF 2027 (tableau 1) et défici
   for (const x of [...tresor, ...cour]) proche(x.calcule, x.publie, 0.1);
 });
 
-test("dette : la règle de passage reproduit le choc de taux de l'AFT à 0,5 Md€ près, θ = 1 / durée de vie moyenne", async () => {
+test("dette : règle de passage, θ = 1 / durée de vie (AFT) et B = déficit 2027 (PLF), h calé sur la 1re année du choc AFT", async () => {
   const dt = await import("../models/dette.js");
-  const { ETAT } = await import("../data/dette.js");
   proche(dt.THETA, 365 / (8 * 365 + 139), 1e-12);
-  for (const x of dt.reproductions().aft) proche(x.calcule, x.publie, 0.5);
-  assert.equal(dt.CALAGE.B, 131);
-  assert.equal(dt.CALAGE.h, 0.74);
-  assert.equal(ETAT.chocTaux.annees.length, 3);
+  assert.equal(dt.CALAGE.B, 156.4);
+  assert.equal(dt.CALAGE.h, 0.684);
+  const [a1, a2, a5] = dt.reproductions().aft;
+  assert.ok(a1.cale && !a2.cale && !a5.cale);
+  proche(a1.calcule, 3.4, 0.01);
+  // Contrôles hors calage : 2e année à 0,5 Md€ ; 5e année à 1,1 Md€ (le programme d'émission de l'AFT n'est pas public).
+  proche(a2.calcule, 8.1, 0.5);
+  proche(a5.calcule, 20.26, 0.01);
+  proche(a5.calcule, 19.2, 1.1);
+});
+
+test("dette : prélèvements à poids égaux (choix 749), étendue des six efforts", async () => {
+  const dt = await import("../models/dette.js");
+  const six = dt.effortParPrelevement(), moy = dt.effortStabilisant("prelevements");
+  assert.equal(six.length, 6);
+  const xs = six.map((x) => x.X ?? dt.MAX_EFFORT);
+  assert.ok(Math.min(...xs) <= moy && moy <= Math.max(...xs));
 });
 
 test("dette : reproduction de BdF WP 1019, VAR(4) sur 1990T1-2023T4 : 131 observations, cône 10-90 de 2028 et probabilité de hausse", async () => {
