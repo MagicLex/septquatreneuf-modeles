@@ -262,7 +262,7 @@ export const NATIONALITE = {
     { source: "cour2024", date: "mai 2025" },
     { source: "cour2025", date: "mai 2026" },
     { source: "cour2020", date: "septembre 2020" },
-    { source: "cour2025retraites", date: "mai 2025", echantillon: { pensions: 2000, cas: 16, annee: 2022, organisme: "Cnav", page: 272, note: 372 } },
+    { source: "cour2025retraites", date: "mai 2025", echantillon: { pensions: 2000, cas: 16, annee: 2022, organisme: "Cnav", page: 272, note: 372, citation: "En 2022, à partir d’un échantillon aléatoire de 2 000 pensions, la Cnav a évalué le préjudice annuel des fraudes ou fautes à 0,2 Md€ pour l’ensemble des pensions de retraite. Seize cas de fraude avaient été décelés sur les 2 000 pensions contrôlées, dont quatre concernaient des étrangers (une fraude à l’existence et trois pensions soumises à condition de résidence en France versées à l’étranger)." } },
     { source: "cnaf2026", date: "15 avril 2026" },
     { source: "cnam2025", date: "20 mars 2025" },
     { source: "cnam2026", date: "16 avril 2026" },
