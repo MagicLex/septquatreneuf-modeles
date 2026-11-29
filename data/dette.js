@@ -96,12 +96,12 @@ export const COUR = {
 // Dette de l'État et choc de taux.
 export const ETAT = {
   // Dette négociable de l'État au 31 octobre 2026 et sa durée de vie moyenne, 8 ans et 139 jours.
-  detteNegociable: { md: 2921, source: "aftBulletin438" },
+  detteNegociable: { md: 2921, au: "31 octobre 2026", source: "aftBulletin438" },
   dureeVie: { ans: 8 + 139 / 365, source: "aftBulletin438" },
   // Déficit de l'État à financer en 2027 : emprunt net de l'année.
   deficit2027: { md: 156.4, source: "plf2027" },
   // Choc pérenne de +1 point sur toute la courbe : hausse de la charge de l'État la 1re, la 2e et la 5e année.
-  chocTaux: { annees: [1, 2, 5], md: [3.4, 8.1, 19.2], source: "rapportDette2027" },
+  chocTaux: { points: 1, annees: [1, 2, 5], md: [3.4, 8.1, 19.2], source: "rapportDette2027" },
   // Inflation ±0,1 point : charge d'indexation ±0,3 Md€.
   chocInflation: { points: 0.1, md: 0.3, source: "rapportDette2027" },
   // Titres indexés dans la dette négociable de l'État au 31 octobre 2026.
@@ -113,6 +113,7 @@ export const HCFP = {
   source: "hcfp2026",
   taux: "trop optimiste",
   taux10Le24Septembre: 4.7,
+  dateTaux10: "24 septembre 2026",
   croissance2027: "optimiste",
 };
 
@@ -140,6 +141,7 @@ export const WP1019 = {
 export const COMMISSION = {
   source: "ceDsm2025",
   probHausse2030: 0.95,
+  annees: { depart: 2025, fin: 2030 },
   largeur5ans: 18,
 };
 
