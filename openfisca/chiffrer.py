@@ -349,12 +349,19 @@ def tva_energie(e, rev):
 # The programme ties the measure to "forte inflation": below that trigger it is 0 at low and central
 # (one rule for both parties: the NFP price freeze ends before 2027), so `siEnVigueur` holds the cost if it applied.
 
-def tva_essentiels(e, rev):
+def montants_essentiels(e, rev):
+    """2027 consumption including tax of an Insee 2023 post, in Md€."""
     t = e["tvaEssentiels"]
     postes, g = t["postes2023"], t["croissance2023a2025"]
     suite = rev["consommation2026"] * rev["consommation2027"]
     groupe = lambda p: "eau" if p == "44101" else "hygiene" if p.startswith("1213") else "alimentation"
-    montant = lambda p: (t["miel2023"] if p == "miel" else postes[p]["md2023"]) * g[groupe(p)] * suite / 1e3
+    return lambda p: (t["miel2023"] if p == "miel" else postes[p]["md2023"]) * g[groupe(p)] * suite / 1e3
+
+
+def tva_essentiels(e, rev):
+    t = e["tvaEssentiels"]
+    postes = t["postes2023"]
+    montant = montants_essentiels(e, rev)
     perte = lambda md, taux: md / (1 + taux) * taux
     categories = {c["nom"]: sum(perte(montant(p), c["taux"]) for p in c["postes"]) for c in t["categoriesAmdt16"]}
     h = t["hygiene"]
@@ -369,6 +376,19 @@ def tva_essentiels(e, rev):
     return {"siEnVigueur": {"bas": alimentaire, "central": alimentaire + hygiene, "haut": haut},
             "categories": categories, "hygiene": hygiene,
             "declencheurAtteint": False, "prevision2027": d["prevision2027"]}
+
+
+# MoDem reduced rate (design costing-taxes-partis r3): the posts at 5,5 % go to 2,1 %, same posts and bounds as the RN line.
+
+def tva_taux_reduit_modem(e, rev):
+    t, m = e["tvaEssentiels"], e["partis"]["modem"]["tvaTauxReduit"]
+    montant = montants_essentiels(e, rev)
+    perte = lambda md: md / (1 + m["avant"]) * (m["avant"] - m["apres"])
+    protections = perte(montant("121325") * t["hygiene"]["partProtectionsDans121325"])
+    bas = sum(perte(montant(p)) for c in t["categoriesAmdt16"] if c["taux"] == m["avant"] for p in c["postes"])
+    k = t["classesHaut"]
+    haut = sum(perte(montant(p)) for p in t["postes2023"] if p.startswith(k["alimentation"]) or p == k["eau"])
+    return {"bas": bas + protections, "haut": haut + protections}
 
 
 # Static measures on official aggregates (r5).
@@ -847,6 +867,7 @@ def main():
             "ecologistesCsgPoint": borne(csg_point(e, P["ecologistes"]["csgPoint"])),
             "ecologistesAah": aahs(aah_eco),
             "modemIrGel": borne({k: v * prix for k, v in gel.items()}),
+            "modemTvaTauxReduit": borne(tva_taux_reduit_modem(e, rev)),
         },
     }
     js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)

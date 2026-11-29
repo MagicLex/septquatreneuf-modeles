@@ -299,4 +299,7 @@ export const EXPOST = [
   { modele: "residuels", partie: "RN", poste: "30 000 places de prison", cle: "RN:cbRn2027:30 000 places de prison", statut: "aucune",
     texte: "Coût de construction, sans réaction de comportement : aucune évaluation ex post à chercher pour le chiffre. Le coût par place et le rythme de dépense viennent du bilan de la Cour des comptes sur le plan 15 000 (décembre 2025).",
     recherche: ["Cour des comptes plan 15 000 places de prison coût par place construite", "projet annuel de performances 2027 mission Justice programme 107 programme immobilier pénitentiaire crédits de paiement"] },
+  { modele: "fiscalite", cle: "MoDem:modem2027:tvaTauxReduit", partie: "MoDem", poste: "Taux réduit de TVA de 5,5 % à 2,1 % sur l'alimentation, l'eau et les protections hygiéniques", statut: "apparentée",
+    texte: 'Même instrument que la fiche RN « TVA supprimée sur les produits essentiels (si forte inflation) » (juin 2024) : même recherche, même résultat. La répercussion change le gain des ménages, pas la perte de recettes, statique.',
+    recherche: ['voir la fiche RN « TVA supprimée sur les produits essentiels (si forte inflation) »'] },
 ];

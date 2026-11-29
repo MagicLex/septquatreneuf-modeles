@@ -255,6 +255,24 @@ def test_gel_du_bareme_modem_pres_du_chiffre_du_gouvernement():
     assert abs(haut * 1e9 / e["partis"]["modem"]["coutIndexationGouvernement2027"] - 1) < 0.05
 
 
+def test_tva_taux_reduit_modem_egale_la_perte_rn_fois_34_sur_55():
+    """Per post, the 5,5 % to 2,1 % loss is the RN 5,5 % to 0 % loss × 3,4/5,5, so the low bound is the RN categories
+    plus the protections share, × 3,4/5,5. A 5,5 % target gives 0. bas < haut < RN haut."""
+    e = _entrees()
+    rev = e["revalorisation"]
+    m, t = e["partis"]["modem"]["tvaTauxReduit"], e["tvaEssentiels"]
+    rn = chiffrer.tva_essentiels(e, rev)
+    montant = chiffrer.montants_essentiels(e, rev)
+    protections = montant("121325") * t["hygiene"]["partProtectionsDans121325"] / (1 + m["avant"]) * m["avant"]
+    d = chiffrer.tva_taux_reduit_modem(e, rev)
+    ratio = (m["avant"] - m["apres"]) / m["avant"]
+    assert abs(d["bas"] - (sum(rn["categories"].values()) + protections) * ratio) < 1e-12
+    assert d["bas"] < d["haut"] < rn["siEnVigueur"]["haut"]
+    m["apres"] = m["avant"]
+    zero = chiffrer.tva_taux_reduit_modem(e, rev)
+    assert zero["bas"] == 0 and zero["haut"] == 0
+
+
 def test_lignes_partis_portent_une_mesure_ou_une_raison():
     e = _entrees()
     sortie = (chiffrer.RACINE / "data" / "fiscalite.js").read_text()

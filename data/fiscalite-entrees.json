@@ -1935,7 +1935,12 @@
     },
     "modem": {
       "indexationIr2027": 0.021,
-      "coutIndexationGouvernement2027": 4200000000
+      "coutIndexationGouvernement2027": 4200000000,
+      "tvaTauxReduit": {
+        "avant": 0.055,
+        "apres": 0.021,
+        "extrait": "En parallèle, abaisser les taux réduits de TVA de 5,5% à 2,1%."
+      }
     },
     "lignes": [
       {
@@ -2101,6 +2106,17 @@
         "mesure": "modemIrGel",
         "rang": 1,
         "source": "modem2027"
+      },
+      {
+        "cle": "MoDem:modem2027:tvaTauxReduit",
+        "poste": "Taux réduit de TVA de 5,5 % à 2,1 % sur l'alimentation, l'eau et les protections hygiéniques",
+        "mesure": "modemTvaTauxReduit",
+        "rang": 1,
+        "source": "modem2027"
+      },
+      {
+        "cle": "MoDem:modem2027:tvaTauxReduitAutres",
+        "hors": "le reste de l'assiette à 5,5 % (livres, billets de cinéma, travaux de rénovation énergétique, logement social, cantines, équipements pour personnes handicapées, réseaux de chaleur) n'est mesuré par aucune donnée du modèle"
       }
     ],
     "montaigne": {
