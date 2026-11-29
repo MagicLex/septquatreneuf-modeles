@@ -29,6 +29,18 @@ export const PARTIS = [
   { court: "Horizons", nom: "Horizons", entree: "Horizons", groupe: "HOR", groupe16: "HOR" },
 ];
 
+// Candidats déclarés dont la plateforme est texte de programme : déclaration lue sur le site du candidat.
+export const CANDIDATS = {
+  LFI: { nom: "Jean-Luc Mélenchon", url: "https://melenchon2027.fr", lu: "2026-11-29", citation: "Mélenchon 2027 : Soutenez ma candidature à l'élection présidentielle" },
+  Renaissance: { nom: "Gabriel Attal", url: "https://attalpresident.fr", lu: "2026-11-29", citation: "Je suis candidat à l'élection présidentielle pour débloquer l'avenir et faire en sorte que chaque génération vive mieux que la précédente." },
+  Horizons: { nom: "Édouard Philippe", url: "https://www.edouardphilippe.fr/edouard-philippe", lu: "2026-11-29", citation: "Depuis deux ans, je suis candidat à l'élection présidentielle" },
+};
+
+// Un contre-budget qui se décrit lui-même par rapport au budget du Gouvernement : la page cite sa description à côté du test.
+export const DESCRIPTIONS = {
+  modem2027: ["La copie du Gouvernement doit être un point de départ.", "Nous soutenons les mesures du Gouvernement et proposons même d'aller plus loin !"],
+};
+
 export const SUJETS = {
   retraites: "Retraites",
   smic: "Smic",
@@ -40,27 +52,27 @@ export const SUJETS = {
   ukraine: "Aide à l'Ukraine",
 };
 
-// type : plateforme, contreBudget, ppl, amendement, declaration. exclu : amendement « de repli » ou « d'appel », jamais une source.
+// type : plateforme, contreBudget, ppl, amendement, declaration. editeur (plateforme, contreBudget) : parti, candidat, ou groupe:<sigle>. exclu : amendement « de repli » ou « d'appel », jamais une source.
 export const TEXTES = [
-  {"id": "philippe-comptes", "parti": "Horizons", "type": "plateforme", "titre": "programme (edouardphilippe.fr)", "date": "2026-11-18", "url": "https://www.edouardphilippe.fr/programme/comptes-publics", "document": "Programme d'Édouard Philippe, edouardphilippe.fr"},
-  {"id": "philippe-defense", "parti": "Horizons", "type": "plateforme", "titre": "programme (edouardphilippe.fr)", "date": "2026-11-18", "url": "https://www.edouardphilippe.fr/programme/defense", "document": "Programme d'Édouard Philippe, edouardphilippe.fr"},
-  {"id": "philippe-retraites", "parti": "Horizons", "type": "plateforme", "titre": "programme (edouardphilippe.fr)", "date": "2026-11-18", "url": "https://www.edouardphilippe.fr/programme/retraites", "document": "Programme d'Édouard Philippe, edouardphilippe.fr"},
-  {"id": "philippe-programme", "parti": "Horizons", "type": "plateforme", "titre": "programme (edouardphilippe.fr)", "date": "2026-11-26", "url": "https://www.edouardphilippe.fr/programme", "document": "Programme d'Édouard Philippe, edouardphilippe.fr"},
+  {"id": "philippe-comptes", "parti": "Horizons", "type": "plateforme", "editeur": "candidat", "titre": "programme (edouardphilippe.fr)", "date": "2026-11-18", "url": "https://www.edouardphilippe.fr/programme/comptes-publics", "document": "Programme d'Édouard Philippe, edouardphilippe.fr"},
+  {"id": "philippe-defense", "parti": "Horizons", "type": "plateforme", "editeur": "candidat", "titre": "programme (edouardphilippe.fr)", "date": "2026-11-18", "url": "https://www.edouardphilippe.fr/programme/defense", "document": "Programme d'Édouard Philippe, edouardphilippe.fr"},
+  {"id": "philippe-retraites", "parti": "Horizons", "type": "plateforme", "editeur": "candidat", "titre": "programme (edouardphilippe.fr)", "date": "2026-11-18", "url": "https://www.edouardphilippe.fr/programme/retraites", "document": "Programme d'Édouard Philippe, edouardphilippe.fr"},
+  {"id": "philippe-programme", "parti": "Horizons", "type": "plateforme", "editeur": "candidat", "titre": "programme (edouardphilippe.fr)", "date": "2026-11-26", "url": "https://www.edouardphilippe.fr/programme", "document": "Programme d'Édouard Philippe, edouardphilippe.fr"},
   {"id": "am2217-43", "parti": "LFI", "type": "amendement", "titre": "amendement", "date": "2026-01-19", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/2217/AN/43.pdf", "exclu": "EXCLU: amendement d’appel (PPL 2217, n° 43)"},
   {"id": "am2790-4", "parti": "LFI", "type": "amendement", "titre": "amendement", "date": "2026-06-22", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/2790/AN/4.pdf", "exclu": "EXCLU: amendement d’appel (PPL 2790, n° 4)"},
   {"id": "ppl3176", "parti": "LFI", "type": "ppl", "titre": "PPL", "date": "2026-09-15", "url": "https://www.assemblee-nationale.fr/17/pdf/propositions/pion3176.pdf"},
-  {"id": "cbLfi2027", "parti": "LFI", "type": "contreBudget", "titre": "contre-budget 2027", "date": "2026-10-14", "url": "https://melenchon2027.fr/wp-content/uploads/2026/10/Comment-nous-allons-remettre-de-l-ordre-dans-les-comptes-publics.pdf", "anneeBudget": 2027, "depensesChiffrees": true, "recettesChiffrees": true},
-  {"id": "avc2026-economie-ch2", "parti": "LFI", "type": "plateforme", "titre": "programme", "date": "2026-11-06", "url": "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2", "document": "L'Avenir en commun, 5e édition"},
-  {"id": "avc2026-monde-ch1", "parti": "LFI", "type": "plateforme", "titre": "programme", "date": "2026-11-06", "url": "https://melenchon2027.fr/programme/livre/un-monde-ordonne/chapitre1", "document": "L'Avenir en commun, 5e édition"},
-  {"id": "avc2026-monde-ch2", "parti": "LFI", "type": "plateforme", "titre": "programme", "date": "2026-11-06", "url": "https://melenchon2027.fr/programme/livre/un-monde-ordonne/chapitre2", "document": "L'Avenir en commun, 5e édition"},
-  {"id": "avc2026-secu-ch1", "parti": "LFI", "type": "plateforme", "titre": "programme", "date": "2026-11-06", "url": "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre1", "document": "L'Avenir en commun, 5e édition"},
+  {"id": "cbLfi2027", "parti": "LFI", "type": "contreBudget", "editeur": "candidat", "titre": "contre-budget 2027", "date": "2026-10-14", "url": "https://melenchon2027.fr/wp-content/uploads/2026/10/Comment-nous-allons-remettre-de-l-ordre-dans-les-comptes-publics.pdf", "anneeBudget": 2027, "depensesChiffrees": true, "recettesChiffrees": true},
+  {"id": "avc2026-economie-ch2", "parti": "LFI", "type": "plateforme", "editeur": "candidat", "titre": "programme", "date": "2026-11-06", "url": "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2", "document": "L'Avenir en commun, 5e édition"},
+  {"id": "avc2026-monde-ch1", "parti": "LFI", "type": "plateforme", "editeur": "candidat", "titre": "programme", "date": "2026-11-06", "url": "https://melenchon2027.fr/programme/livre/un-monde-ordonne/chapitre1", "document": "L'Avenir en commun, 5e édition"},
+  {"id": "avc2026-monde-ch2", "parti": "LFI", "type": "plateforme", "editeur": "candidat", "titre": "programme", "date": "2026-11-06", "url": "https://melenchon2027.fr/programme/livre/un-monde-ordonne/chapitre2", "document": "L'Avenir en commun, 5e édition"},
+  {"id": "avc2026-secu-ch1", "parti": "LFI", "type": "plateforme", "editeur": "candidat", "titre": "programme", "date": "2026-11-06", "url": "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre1", "document": "L'Avenir en commun, 5e édition"},
   {"id": "lrCom-2025-10-15", "parti": "LR", "type": "declaration", "titre": "communiqué republicains.fr (Les Républicains)", "date": "2025-10-15", "url": "https://republicains.fr/actualites/2025/10/15/la-droite-ne-peut-pas-accepter-ce-budget/"},
   {"id": "i70", "parti": "LR", "type": "amendement", "titre": "amendement I-70 PLF 2026", "date": "2025-10-17", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/1906A/AN/70.pdf"},
   {"id": "i269", "parti": "LR", "type": "amendement", "titre": "amendement I-269 PLF 2026", "date": "2025-10-20", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/1906A/AN/269.pdf"},
   {"id": "lrRetailleau-succession", "parti": "LR", "type": "declaration", "titre": "entretien B. Retailleau, republicains.fr", "date": "2026-08-26", "url": "https://republicains.fr/actualites/2026/08/26/je-serai-le-president-qui-baissera-les-impots-de-succession/"},
   {"id": "i1-dr", "parti": "LR", "type": "amendement", "titre": "amendement I-1 PLF 2027", "date": "2026-10-02", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/1.pdf"},
-  {"id": "modem2026", "parti": "MoDem", "type": "contreBudget", "titre": "dossier de presse budget 2026", "date": "2025-10-29", "url": "https://www.mouvementdemocrate.fr/system/files/documents/Dossier%20de%20presse%20budget%202026%20%283%29.pdf", "anneeBudget": 2026},
-  {"id": "modem2027", "parti": "MoDem", "type": "contreBudget", "titre": "dossier de presse budget 2027", "date": "2026-10", "url": "https://www.mouvementdemocrate.fr/system/files/documents/VBQDossier_de_presse_%C2%B7_Budget_2027_%C2%B7_Le_pacte_des_ge%CC%81ne%CC%81rations.pdf", "anneeBudget": 2027, "depensesChiffrees": true, "recettesChiffrees": true},
+  {"id": "modem2026", "parti": "MoDem", "type": "contreBudget", "editeur": "groupe:DEM", "titre": "dossier de presse budget 2026", "date": "2025-10-29", "url": "https://www.mouvementdemocrate.fr/system/files/documents/Dossier%20de%20presse%20budget%202026%20%283%29.pdf", "anneeBudget": 2026},
+  {"id": "modem2027", "parti": "MoDem", "type": "contreBudget", "editeur": "groupe:DEM", "titre": "dossier de presse budget 2027", "date": "2026-10", "url": "https://www.mouvementdemocrate.fr/system/files/documents/VBQDossier_de_presse_%C2%B7_Budget_2027_%C2%B7_Le_pacte_des_ge%CC%81ne%CC%81rations.pdf", "anneeBudget": 2027, "depensesChiffrees": true, "recettesChiffrees": true},
   {"id": "mdm_barrot", "parti": "MoDem", "type": "declaration", "titre": "actualité mouvementdemocrate.fr", "date": "2026-11-26", "url": "https://www.mouvementdemocrate.fr/international/jean-noel-barrot-le-combat-des-ukrainiens-cest-aussi-le-notre-cest-un-combat-pour-la"},
   {"id": "ppl1343", "parti": "PCF", "type": "ppl", "titre": "PPL", "date": "2025-04-22", "url": "https://www.assemblee-nationale.fr/17/pdf/propositions/pion1343.pdf"},
   {"id": "i599", "parti": "PCF", "type": "amendement", "titre": "amendement I-599 PLF 2026", "date": "2025-10-20", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/1906A/AN/599.pdf"},
@@ -81,17 +93,17 @@ export const TEXTES = [
   {"id": "i471", "parti": "PS", "type": "amendement", "titre": "amendement I-471 PLF 2027", "date": "2026-10-08", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/471.pdf"},
   {"id": "i2116", "parti": "PS", "type": "amendement", "titre": "amendement I-2116 PLF 2027", "date": "2026-10-09", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/2116.pdf"},
   {"id": "ppl284", "parti": "RN", "type": "ppl", "titre": "PPL", "date": "2024-09-18", "url": "https://www.assemblee-nationale.fr/dyn/17/textes/l17b0284_proposition-loi.pdf"},
-  {"id": "cbRn2026", "parti": "RN", "type": "contreBudget", "titre": "contre-budget PLF 2026", "date": "2025-10-23", "url": "https://rassemblementnational.fr/documents/GRN-CONTRE-BUDGET-2026.pdf", "anneeBudget": 2026, "depensesChiffrees": true, "recettesChiffrees": true},
+  {"id": "cbRn2026", "parti": "RN", "type": "contreBudget", "editeur": "parti", "titre": "contre-budget PLF 2026", "date": "2025-10-23", "url": "https://rassemblementnational.fr/documents/GRN-CONTRE-BUDGET-2026.pdf", "anneeBudget": 2026, "depensesChiffrees": true, "recettesChiffrees": true},
   {"id": "i748", "parti": "RN", "type": "amendement", "titre": "amendement I-748 PLF 2027", "date": "2026-10-08", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/748.pdf", "exclu": "EXCLU: repli"},
   {"id": "i749", "parti": "RN", "type": "amendement", "titre": "amendement I-749 PLF 2027", "date": "2026-10-08", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/749.pdf", "exclu": "EXCLU: repli"},
   {"id": "i3692", "parti": "RN", "type": "amendement", "titre": "amendement I-3692 PLF 2027", "date": "2026-10-10", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/3692.pdf", "exclu": "EXCLU: « Amendement de repli"},
   {"id": "rnUkraine20261119", "parti": "RN", "type": "declaration", "titre": "communiqué", "date": "2026-11-19", "url": "https://rassemblementnational.fr/communiques/rencontre-avec-lambassadeur-dukraine-en-france"},
   {"id": "ppl1625", "parti": "Renaissance", "type": "ppl", "titre": "PPL", "date": "2025-06-24", "url": "https://www.assemblee-nationale.fr/17/pdf/propositions/pion1625.pdf"},
-  {"id": "attalMesure-stabilite-prix-electricite", "parti": "Renaissance", "type": "plateforme", "titre": "mesure, attalpresident.fr", "date": "2026-06-17", "url": "https://attalpresident.fr/programme/mesures/stabilite-prix-electricite", "document": "Programme de Gabriel Attal, attalpresident.fr"},
-  {"id": "attalMesure-zero-deficit-2037", "parti": "Renaissance", "type": "plateforme", "titre": "mesure, attalpresident.fr", "date": "2026-07-03", "url": "https://attalpresident.fr/programme/mesures/zero-deficit-2037", "document": "Programme de Gabriel Attal, attalpresident.fr"},
-  {"id": "attalMesure-retraite-duree-cotisation", "parti": "Renaissance", "type": "plateforme", "titre": "mesure, attalpresident.fr", "date": "2026-08-27", "url": "https://attalpresident.fr/programme/mesures/retraite-duree-cotisation", "document": "Programme de Gabriel Attal, attalpresident.fr"},
+  {"id": "attalMesure-stabilite-prix-electricite", "parti": "Renaissance", "type": "plateforme", "editeur": "candidat", "titre": "mesure, attalpresident.fr", "date": "2026-06-17", "url": "https://attalpresident.fr/programme/mesures/stabilite-prix-electricite", "document": "Programme de Gabriel Attal, attalpresident.fr"},
+  {"id": "attalMesure-zero-deficit-2037", "parti": "Renaissance", "type": "plateforme", "editeur": "candidat", "titre": "mesure, attalpresident.fr", "date": "2026-07-03", "url": "https://attalpresident.fr/programme/mesures/zero-deficit-2037", "document": "Programme de Gabriel Attal, attalpresident.fr"},
+  {"id": "attalMesure-retraite-duree-cotisation", "parti": "Renaissance", "type": "plateforme", "editeur": "candidat", "titre": "mesure, attalpresident.fr", "date": "2026-08-27", "url": "https://attalpresident.fr/programme/mesures/retraite-duree-cotisation", "document": "Programme de Gabriel Attal, attalpresident.fr"},
   {"id": "attalActu-politico", "parti": "Renaissance", "type": "declaration", "titre": "actualité attalpresident.fr", "date": "2026-09-24", "url": "https://attalpresident.fr/actualites/gabriel-attal-dans-politico-europe-ukraine-ia-et-finances-publiques-quatre-priorites-pour-preparer-la-france-de-demain"},
-  {"id": "attalMesure-aucune-hausse-impot-heritage", "parti": "Renaissance", "type": "plateforme", "titre": "mesure, attalpresident.fr", "date": "2026-09-29", "url": "https://attalpresident.fr/programme/mesures/aucune-hausse-impot-heritage", "document": "Programme de Gabriel Attal, attalpresident.fr"},
+  {"id": "attalMesure-aucune-hausse-impot-heritage", "parti": "Renaissance", "type": "plateforme", "editeur": "candidat", "titre": "mesure, attalpresident.fr", "date": "2026-09-29", "url": "https://attalpresident.fr/programme/mesures/aucune-hausse-impot-heritage", "document": "Programme de Gabriel Attal, attalpresident.fr"},
   {"id": "attalActu-lettre", "parti": "Renaissance", "type": "declaration", "titre": "actualité attalpresident.fr", "date": "2026-10-15", "url": "https://attalpresident.fr/actualites/gabriel-attal-lettre-aux-francais-plan-finances-publiques"},
   {"id": "attalActu-smic", "parti": "Renaissance", "type": "declaration", "titre": "actualité attalpresident.fr", "date": "2026-11-10", "url": "https://attalpresident.fr/actualites/gabriel-attal-france-inter-smic-droit-au-brut-primaire-2027"},
   {"id": "i765", "parti": "UDR", "type": "amendement", "titre": "amendement I-765 PLF 2025", "date": "2024-10-17", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/AN/765.pdf"},
