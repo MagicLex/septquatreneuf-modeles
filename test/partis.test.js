@@ -56,9 +56,12 @@ test("contre-budget complet : dépenses et recettes chiffrées pour l'année dé
 test("texte de programme aujourd'hui : plateforme d'abord, sinon contre-budget complet 2027 ; le contre-budget 2026 du RN n'en est pas un ; sans désignation, la plateforme d'un candidat ne compte pas", () => {
   const programme = Object.fromEntries(PARTIS.map((p) => [p.court, texteProgramme(p.court, TEXTES, ANNEE_DEBAT, contexte(p))?.type ?? null]));
   assert.deepEqual(programme, {
-    LFI: "plateforme", PS: "plateforme", Écologistes: "plateforme", PCF: null, RN: null, UDR: null, LR: null,
+    LFI: "plateforme", PS: "plateforme", Écologistes: "plateforme", PCF: null, RN: "contreBudget", UDR: null, LR: null,
     Renaissance: "plateforme", MoDem: "contreBudget", Horizons: "plateforme",
   });
+  const rn = PARTIS.find((p) => p.court === "RN");
+  assert.equal(texteProgramme("RN", TEXTES, ANNEE_DEBAT, contexte(rn)).id, "cbRn2027");
+  assert.equal(contreBudgetComplet(TEXTES.find((t) => t.id === "cbRn2026"), ANNEE_DEBAT), false);
 });
 
 test("un total n'existe que pour un parti qui a un texte de programme, sur une seule année, avec ses mesures hors", () => {
