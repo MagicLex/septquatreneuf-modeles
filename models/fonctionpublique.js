@@ -4,7 +4,7 @@
 
 import {
   FICHE_2023, CROISSANCE_D1, D1_2025, TITRE2, CNRACL, CAS_CIVILS, ASSIETTE_CNRACL,
-  POINT, POINTS_2024, TRAITEMENT_MOYEN_2024, EFFECTIFS, ENSEIGNANTS, CLASSES, MOYENNE_UE,
+  POINT, POINTS_2024, TRAITEMENT_MOYEN_2024, EFFECTIFS, ENSEIGNANTS, CLASSES, MOYENNE_UE, INDEXATION,
 } from "../data/fonctionpublique.js";
 
 const VERSANTS = ["E", "T", "H"];
@@ -119,4 +119,75 @@ export function unPourCentEnseignants() {
 export function dixMilleSoignants() {
   const h = EFFECTIFS.H;
   return ((h.brut + CNRACL[2027] * h.traitement) * 12 * 10000) / 1e9;
+}
+
+// Indexation des salaires sur l'inflation (NFP). PPL n° 1774 : la rémunération monte au 1er mars et au 1er septembre
+// de la hausse de la moyenne des six derniers indices connus. Le point d'indice est gelé en loi en vigueur.
+//   coût = haussePoint(100 · (F − 1)) · m · 1,10 · s
+// F : niveau moyen 2027 de la rémunération indexée ; 1,10 : la hausse du point de 10 % du même programme ;
+// s : part de la masse sous deux fois le salaire médian ; m : 1, ou la masse totale sur la masse indiciaire (haut).
+
+const moisSuivant = (k, n = 1) => {
+  const [a, m] = k.split("-").map(Number);
+  const t = a * 12 + m - 1 + n;
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, "0")}`;
+};
+
+// IPC mensuel publié, puis prolongé au rythme annuel du RESF.
+export function ipc(k) {
+  const I = INDEXATION.ipc;
+  if (I[k] !== undefined) return I[k];
+  const dernier = Object.keys(I).sort().at(-1);
+  let v = I[dernier];
+  for (let m = moisSuivant(dernier); m <= k; m = moisSuivant(m)) v *= (1 + INDEXATION.prevision[Number(m.slice(0, 4))]) ** (1 / 12);
+  return v;
+}
+
+// Moyenne des six derniers indices connus au 1er du mois `k` (publiés jusqu'au mois k − 2).
+export const moyenneConnue = (k) => [2, 3, 4, 5, 6, 7].reduce((s, n) => s + ipc(moisSuivant(k, -n)), 0) / 6;
+
+// F : rémunération moyenne de 2027 relative à celle d'avant la première hausse.
+export function facteurIndexation(hyp = "central") {
+  if (hyp === "central") return (facteurIndexation("bas") + facteurIndexation("haut")) / 2;
+  const premiere = INDEXATION.premiereHausse[hyp];
+  const hausses = [];
+  for (let m = premiere; m <= "2027-12"; m = moisSuivant(m)) if (INDEXATION.moisHausse.includes(Number(m.slice(5)))) hausses.push(m);
+  const niveau = (mois) => {
+    const faites = hausses.filter((h) => h <= mois);
+    return faites.length ? moyenneConnue(faites.at(-1)) / moyenneConnue(moisSuivant(premiere, -6)) : 1;
+  };
+  let s = 0;
+  for (let m = "2027-01"; m <= "2027-12"; m = moisSuivant(m)) s += niveau(m);
+  return s / 12;
+}
+
+// s : part de la masse salariale publique sous deux fois le salaire médian. Queue de Pareto au-dessus du 9e décile,
+// calée sur le seuil du dernier centile (alpha bas) ou sur la moyenne du dernier décile (alpha haut).
+export function partSousPlafond(hyp = "central") {
+  const { d9, moyenneD10, p99, moyenne } = INDEXATION.fp2024;
+  const x = 2 * INDEXATION.medianNet2024;
+  const alpha = { bas: Math.log(10) / Math.log(p99 / d9), haut: 1 / (1 - d9 / moyenneD10) };
+  const s = (a) => 1 - (0.1 * (x / d9) ** -a * ((a * x) / (a - 1))) / moyenne;
+  if (hyp === "central") return (s(alpha.bas) + s(alpha.haut)) / 2;
+  return s(alpha[hyp]);
+}
+
+// m (haut) : masse totale (titre 2 de l'État, D.1 territoriale et hospitalière) sur la masse indiciaire de la fiche.
+export function masseTotaleSurIndiciaire() {
+  const c = cout2023();
+  const g = croissance2023a2025();
+  const indiciaire = c.E * g.E + c.T * g.T + c.H * g.H;
+  return (0.01 * (TITRE2[2025].horsCAS + TITRE2[2025].cas + D1_2025.T + D1_2025.H)) / indiciaire;
+}
+
+// Secteur privé : écart moyen entre l'IPC et le SMPT, quand le plancher de la PPL dépasse la hausse des salaires.
+export function ecartPrive() {
+  const p = INDEXATION.prevision, w = INDEXATION.smpt;
+  return { 2026: Math.max(0, p[2026] - w[2026]), 2027: Math.max(0, p[2027] - w[2027]) };
+}
+
+export function indexation(hyp = "central") {
+  const F = facteurIndexation(hyp);
+  const m = hyp === "haut" ? masseTotaleSurIndiciaire() : 1;
+  return haussePoint(100 * (F - 1), hyp) * m * 1.1 * partSousPlafond(hyp);
 }

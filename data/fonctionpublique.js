@@ -82,6 +82,30 @@ export const SOURCES = {
     titre: "Décret n° 2014-940 du 20 août 2014, article 2 : maximum de service de 18 heures hebdomadaires pour les professeurs certifiés",
     url: "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000029390906",
   },
+  lfiPpl1774: {
+    titre: "Assemblée nationale, proposition de loi n° 1774 rectifiée visant à indexer les salaires sur l'inflation, M. Dufour, M. Ruffin, Mme Panot et les députés du groupe LFI-NUPES, 17 octobre 2023 : art. 1 (hausse « deux fois par an », au 1er mars et au 1er septembre, « sur la base de la moyenne des six derniers indices mensuels connus », hors salaires « supérieurs à deux fois le salaire médian ») et art. 2 (fonctionnaires et contractuels)",
+    url: "https://www.assemblee-nationale.fr/dyn/16/textes/l16b1774_proposition-loi",
+  },
+  inseeIpcMensuel: {
+    titre: "Insee, indice des prix à la consommation, base 2025, ensemble des ménages, France, ensemble (série 011814630), janvier 2023 à novembre 2026",
+    url: "https://bdm.insee.fr/series/sdmx/data/SERIES_BDM/011814630",
+  },
+  resf2027: {
+    titre: "Rapport économique, social et financier, PLF 2027, 6 octobre 2026 : tableau 1 p. 88 (IPC 2026 +2,1 %, 2027 +1,8 %)",
+    url: "https://www.tresor.economie.gouv.fr/Articles/03454e04-445d-4ce6-832b-cff601a11485/files/56839f98-37fc-48d8-b502-81cac5a48cad",
+  },
+  inseeSalaires2024: {
+    titre: "Insee Première n° 2079, Salaires dans le secteur privé en 2024, octobre 2025 : salaire net médian en EQTP 2 190 euros",
+    url: "https://www.insee.fr/fr/statistiques/8657156",
+  },
+  bijnens2023: {
+    titre: "G. Bijnens, S. Karimov et J. Konings, « Does Automatic Wage Indexation Destroy Jobs? A Machine Learning Approach », De Economist 171, 2023 : élasticité de la demande de travail de −0,25 au coût salarial ajouté par l'indexation (cité, non reproduit)",
+    url: "https://doi.org/10.1007/s10645-023-09418-y",
+  },
+  montaigneIndexation: {
+    titre: "Institut Montaigne, Législatives 2024, NFP : indexer les salaires sur l'inflation (10,5 Md€ = 2 Md€ par point × 1,75 % × 3 ans)",
+    url: "https://www.institutmontaigne.org/legislatives-2024/nouveau-front-populaire/indexer-les-salaires-sur-linflation/",
+  },
   programmeNFP: {
     titre: "Nouveau Front populaire, Contrat de législature, juin 2024",
     url: "https://lafranceinsoumise.fr/wp-content/uploads/2024/06/PROGRAMME-FRONT-POPULAIRE.pdf",
@@ -160,3 +184,22 @@ export const MONTAIGNE = {
   soignantsNFP: { md: 4.6, methode: "210 000 postes en Ehpad et 183 € net de plus pour 500 000 agents", source: "montaigneNFPpdf" },
   enseignantsRN: { md: 5.8, methode: "aucune méthode publiée", source: "montaigneRNpdf" },
 };
+
+// Indexation des salaires sur l'inflation (NFP, lfiPpl1774). IPC mensuel publié (inseeIpcMensuel), prolongé par la
+// prévision annuelle du RESF (resf2027) au-delà du dernier mois.
+export const INDEXATION = {
+  ipc: {"2023-01":94.75,"2023-02":95.73,"2023-03":96.56,"2023-04":97.15,"2023-05":97.1,"2023-06":97.27,"2023-07":97.32,"2023-08":98.29,"2023-09":97.78,"2023-10":97.92,"2023-11":97.75,"2023-12":97.88,"2024-01":97.72,"2024-02":98.56,"2024-03":98.77,"2024-04":99.27,"2024-05":99.3,"2024-06":99.38,"2024-07":99.56,"2024-08":100.09,"2024-09":98.85,"2024-10":99.13,"2024-11":98.98,"2024-12":99.17,"2025-01":99.33,"2025-02":99.35,"2025-03":99.53,"2025-04":100.09,"2025-05":99.96,"2025-06":100.34,"2025-07":100.55,"2025-08":100.97,"2025-09":99.99,"2025-10":100.06,"2025-11":99.88,"2025-12":99.95,"2026-01":99.62,"2026-02":100.24,"2026-03":101.21,"2026-04":102.25,"2026-05":102.38,"2026-06":102.11,"2026-07":102.68,"2026-08":103.35,"2026-09":103.07,"2026-10":103.46,"2026-11":102.78},
+  prevision: { 2026: 0.021, 2027: 0.018 },
+  // Hausse au 1er mars et au 1er septembre ; moyenne des six derniers indices connus, publiés jusqu'au mois d-2.
+  moisHausse: [3, 9],
+  // bas : loi au 1er janvier 2025, première hausse au 1er mars 2025 ; haut : première hausse au 1er septembre 2024.
+  premiereHausse: { bas: "2025-03", haut: "2024-09" },
+  // Plafond : deux fois le salaire médian (inseeSalaires2024, 2 190 € nets), contre la distribution des agents
+  // (dgafpRA2026 : D9 3 952 €, moyenne du dernier décile 5 227 €, seuil du dernier centile 7 708 €, moyenne 2 742 €).
+  medianNet2024: 2190,
+  fp2024: { d9: 3952, moyenneD10: 5227, p99: 7708, moyenne: 2742 },
+  // Secteur privé (resf2027) : SMPT 2026 +2,0 %, 2027 +2,7 %, contre l'IPC.
+  smpt: { 2026: 0.02, 2027: 0.027 },
+  elasticiteEmploi: -0.25, // bijnens2023
+};
+export const MONTAIGNE_INDEXATION = { md: 10.5, methode: "2 Md€ par point × 1,75 % × 3 ans", source: "montaigneIndexation" };
