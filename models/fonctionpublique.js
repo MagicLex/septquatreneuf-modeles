@@ -147,9 +147,10 @@ export function ipc(k) {
 export const moyenneConnue = (k) => [2, 3, 4, 5, 6, 7].reduce((s, n) => s + ipc(moisSuivant(k, -n)), 0) / 6;
 
 // F : rémunération moyenne de 2027 relative à celle d'avant la première hausse.
-export function facteurIndexation(hyp = "central") {
-  if (hyp === "central") return (facteurIndexation("bas") + facteurIndexation("haut")) / 2;
-  const premiere = INDEXATION.premiereHausse[hyp];
+// premiere : mois de la première hausse ; par défaut celui de la ligne NFP 2024 (INDEXATION.premiereHausse).
+export function facteurIndexation(hyp = "central", premiere) {
+  if (hyp === "central") return (facteurIndexation("bas", premiere) + facteurIndexation("haut", premiere)) / 2;
+  premiere ??= INDEXATION.premiereHausse[hyp];
   const hausses = [];
   for (let m = premiere; m <= "2027-12"; m = moisSuivant(m)) if (INDEXATION.moisHausse.includes(Number(m.slice(5)))) hausses.push(m);
   const niveau = (mois) => {
@@ -186,8 +187,8 @@ export function ecartPrive() {
   return { 2026: Math.max(0, p[2026] - w[2026]), 2027: Math.max(0, p[2027] - w[2027]) };
 }
 
-export function indexation(hyp = "central") {
-  const F = facteurIndexation(hyp);
+export function indexation(hyp = "central", premiere) {
+  const F = facteurIndexation(hyp, premiere);
   const m = hyp === "haut" ? masseTotaleSurIndiciaire() : 1;
   return haussePoint(100 * (F - 1), hyp) * m * 1.1 * partSousPlafond(hyp);
 }

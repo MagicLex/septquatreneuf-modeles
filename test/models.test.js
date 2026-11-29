@@ -785,6 +785,17 @@ test("prix et salaires : indexation, règle de la PPL n° 1774, croisée avec le
   proche(fp.indexation("bas"), fp.haussePoint(100 * (fp.facteurIndexation("bas") - 1), "bas") * 1.1 * fp.partSousPlafond("bas"), 1e-9);
 });
 
+test("prix et salaires : indexation des partis d'aujourd'hui, première hausse au 1er mars 2027, lignes NFP inchangées", async () => {
+  const { INDEXATION } = await import("../data/fonctionpublique.js");
+  const p = INDEXATION.premiereHausse2027;
+  for (const h of ["bas", "central", "haut"]) proche(fp.facteurIndexation(h, p), 1.01245, 1e-5);
+  proche(fp.indexation("bas", p), 2.774, 0.001);
+  proche(fp.indexation("central", p), 2.857, 0.001);
+  proche(fp.indexation("haut", p), 4.309, 0.001);
+  proche(fp.indexation("central"), 10.64, 0.01);
+  assert.equal(fp.facteurIndexation("bas", "2028-03"), 1);
+});
+
 test("prix et salaires : Smic à 1 600 € nets, allègements 2025 reproduits à 5 % (groupe d'experts 76,8 Md€), fourchette ordonnée", async () => {
   const { SMIC, ENTREES } = await import("../data/smic.js");
   const f = SMIC.financesPubliques;

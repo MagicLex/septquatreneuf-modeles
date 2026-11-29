@@ -194,6 +194,9 @@ export const INDEXATION = {
   moisHausse: [3, 9],
   // bas : loi au 1er janvier 2025, première hausse au 1er mars 2025 ; haut : première hausse au 1er septembre 2024.
   premiereHausse: { bas: "2025-03", haut: "2024-09" },
+  // Partis d'aujourd'hui, texte sans date : loi en vigueur au 1er janvier 2027 (règle r1), première hausse à la
+  // première date de la PPL n° 1774 en 2027, le 1er mars, aux trois points (fonctionpublique-partis-r2).
+  premiereHausse2027: "2027-03",
   // Plafond : deux fois le salaire médian (inseeSalaires2024, 2 190 € nets), contre la distribution des agents
   // (dgafpRA2026 : D9 3 952 €, moyenne du dernier décile 5 227 €, seuil du dernier centile 7 708 €, moyenne 2 742 €).
   medianNet2024: 2190,
