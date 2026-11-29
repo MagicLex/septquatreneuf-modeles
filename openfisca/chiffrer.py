@@ -519,35 +519,57 @@ def surcotisation(e):
             "ratioInsee": ratio_insee, "ratioOpenfisca": ratio_of}
 
 
-def csg_progressive(e):
-    """NFP: CSG scale of n° 103 and n° 104 by slice of a person's gross income. Persons rebuilt from the DGFiP
-    cells: income per part over the 10 % deduction. Low (n° 104): scale on activity and capital income.
-    High (n° 103): scale on every base, replacement income measured against its normal rate."""
+def brut_depuis_net(nets, mois="2025-06"):
+    """Annual gross pay for each annual net pay, inverted on an OpenFisca grid of a private employee
+    (employee contributions, CSG and CRDS)."""
+    grille = [1000.0 * 1.25 ** i for i in range(30)]
+    def net(brut):
+        individu = {"salaire_de_base": {mois: brut / 12}, "categorie_salarie": {mois: "prive_non_cadre"},
+                    "effectif_entreprise": {mois: 250}, "contrat_de_travail": {mois: "temps_plein"}}
+        return 12 * float(simuler(TBS, individu).calculate("salaire_net", mois)[0])
+    points = [(net(g), g) for g in grille]
+    def inverse(x):
+        for (n0, g0), (n1, g1) in zip(points, points[1:]):
+            if x <= n1:
+                return g0 + (g1 - g0) * (x - n0) / (n1 - n0)
+        n0, g0 = points[-1]
+        return g0 * x / n0
+    return [inverse(x) for x in nets]
+
+
+def csg_progressive(e, alpha):
+    """NFP: CSG scale of n° 103 and n° 104 by slice of a person's gross income. Activity: the BTS 2023
+    distribution of total net pay per person, turned into gross pay, with a Pareto tail of index `alpha` above
+    the open bracket, carried to 2027 by the CCSS growth of the salaried CSG. Current law on it is checked against
+    the CCSS 2023 salaried yield. Replacement and capital income take the activity ratio. Low (n° 103): scale
+    on every base, replacement income measured against its normal rate. High (n° 104): reduced rates kept."""
     c = e["csgProgressive"]
-    ir = e["ir2025"]
-    cellules = [(x["part"], x["rfrParPart"]) for x in ir["cellules"]]
-    h = ir["haut"]
-    cellules += [(0.09, h["dixieme"]["rfrParPart"]), (0.009, h["centieme"]["rfrParPart"]), (0.001, h["millieme"]["rfrParPart"])]
-    actuel, reforme = 0.0, 0.0
-    modele = {}
-    for k, parts in e["partsParFoyer"].items():
-        a = r = 0.0
-        for part, rfr in cellules:
-            personnes = ir["foyers"] * part * parts
-            g = rfr / c["deductionRevenu"]
-            a += personnes * c["tauxActivite"] * (1 - c["abattementActivite"]) * g
-            r += personnes * bareme_progressif(g, c["bareme"])
-        modele[k] = a
-        actuel, reforme = a, r
-    ratio = reforme / actuel
-    y = c["rendement2027"]
-    perte_activite_capital = (1 - ratio) * (y["activite"] + y["capital"])
-    ratio_remplacement = ratio * c["tauxActivite"] * (1 - c["abattementActivite"]) / c["tauxRemplacement"]
-    perte_remplacement = (1 - ratio_remplacement) * y["remplacement"]
+    s = c["salaries2023"]
+    nets, poids = [], []
+    for i, n in enumerate(s["effectifs"]):
+        if i + 1 < len(s["bornesNet"]):
+            pts = [(s["bornesNet"][i] + s["bornesNet"][i + 1]) / 2]
+        else:
+            k = 200
+            pts = [s["bornesNet"][i] * (1 - (j + 0.5) / k) ** (-1 / alpha) for j in range(k)]
+        nets += pts
+        poids += [n / len(pts)] * len(pts)
+    bruts = brut_depuis_net(nets)
+    y = c["csgSalaries"]
+    ccss2023 = sum(y["2024"][k] / (1 + y["croissance2024"][k]) for k in ("prive", "public"))
+    evol = sum(y["2027"].values()) / ccss2023
+    flat = c["tauxActivite"] * (1 - c["abattementActivite"])
+    actuel = sum(w * flat * g for w, g in zip(poids, bruts))
+    reforme = sum(w * bareme_progressif(g * evol, c["bareme"]) for w, g in zip(poids, bruts))
+    ratio = reforme / (actuel * evol)
+    r = c["rendement2027"]
+    perte_activite_capital = (1 - ratio) * (r["activite"] + r["capital"])
+    ratio_remplacement = ratio * flat / c["tauxRemplacement"]
+    perte_remplacement = (1 - ratio_remplacement) * r["remplacement"]
     return {"bas": -(perte_activite_capital + perte_remplacement) / 1e9, "haut": -perte_activite_capital / 1e9,
-            "ratio": ratio, "modeleActuel": modele,
+            "ratio": ratio, "personnes2023": sum(poids), "modele2023": actuel, "ccss2023": ccss2023,
             "casType": bareme_progressif(c["casTypeBrut"], c["bareme"]),
-            "casTypeActuel": c["casTypeBrut"] * c["tauxActivite"] * (1 - c["abattementActivite"])}
+            "casTypeActuel": c["casTypeBrut"] * flat}
 
 
 def borne(d):
@@ -575,7 +597,7 @@ def main():
     hs = heures_sup(e)
     dc = dividendes_cotisations(e, rev)
     sc = surcotisation(e)
-    cp = csg_progressive(e)
+    cp = csg_progressive(e, sc["alpha"])
     sortie = {
         "openfiscaFrance": version("openfisca-france"),
         "annee": 2027,
@@ -606,8 +628,8 @@ def main():
                                       "base2027": round(dc["base2027"] / 1e9, 2)},
             "surcotisation": {**borne(sc), "alpha": round(sc["alpha"], 4), "d9Pareto": round(sc["d9Pareto"]),
                               "ratioInsee": round(sc["ratioInsee"], 4), "ratioOpenfisca": round(sc["ratioOpenfisca"], 4)},
-            "csgProgressive": {**borne(cp), "ratio": round(cp["ratio"], 4),
-                               "modeleActuel": {k: round(v / 1e9, 1) for k, v in cp["modeleActuel"].items()},
+            "csgProgressive": {**borne(cp), "ratio": round(cp["ratio"], 4), "personnes2023": round(cp["personnes2023"]),
+                               "modele2023": round(cp["modele2023"] / 1e9, 1), "ccss2023": round(cp["ccss2023"] / 1e9, 1),
                                "casType": round(cp["casType"]), "casTypeActuel": round(cp["casTypeActuel"])},
         },
     }

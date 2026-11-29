@@ -187,14 +187,24 @@ def test_surcotisation_pareto_retrouve_le_9e_decile_insee():
 
 
 def test_csg_progressive_cas_type_et_rendement_ccss():
-    """30 000 € of gross pay: 1 454 € under the scale against 2 712 € today. Current law on the cells brackets
-    the CCSS yield between the low and high counts of persons per foyer."""
+    """30 000 € of gross pay: 1 454 € under the scale against 2 712 € today. Current law on the BTS 2023
+    persons, turned from net to gross pay, reproduces the CCSS 2023 salaried CSG within 6 % (the CCSS base
+    also holds employee savings and employer health and provident contributions, outside BTS pay)."""
     e = _entrees()
-    c = chiffrer.csg_progressive(e)
+    c = chiffrer.csg_progressive(e, chiffrer.surcotisation(e)["alpha"])
     assert e["csgProgressive"]["casTypeBrut"] == 30000
     assert round(c["casType"]) == 1454 and round(c["casTypeActuel"]) == 2712
-    assert c["modeleActuel"]["bas"] < e["csgProgressive"]["rendement2026Total"] < c["modeleActuel"]["haut"]
+    assert -0.06 < c["modele2023"] / c["ccss2023"] - 1 < 0
     assert c["bas"] < c["haut"] < 0
+
+
+def test_brut_depuis_net_retrouve_le_net_openfisca():
+    """The inversion returns the gross pay whose OpenFisca net is the input, within 0,5 %."""
+    brut = chiffrer.brut_depuis_net([25000.0])[0]
+    individu = {"salaire_de_base": {"2025-06": brut / 12}, "categorie_salarie": {"2025-06": "prive_non_cadre"},
+                "effectif_entreprise": {"2025-06": 250}, "contrat_de_travail": {"2025-06": "temps_plein"}}
+    net = 12 * float(chiffrer.simuler(chiffrer.TBS, individu).calculate("salaire_net", "2025-06")[0])
+    assert abs(net / 25000 - 1) < 0.005
 
 
 def test_dividendes_bornes():

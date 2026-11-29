@@ -131,14 +131,13 @@ export const FISCALITE = {
       "ratioOpenfisca": 0.7989
     },
     "csgProgressive": {
-      "bas": -56.73,
-      "central": -52.07,
-      "haut": -47.41,
-      "ratio": 0.6382,
-      "modeleActuel": {
-        "bas": 141.2,
-        "haut": 207.1
-      },
+      "bas": -46.7,
+      "central": -43.06,
+      "haut": -39.41,
+      "ratio": 0.6993,
+      "personnes2023": 29688012,
+      "modele2023": 84.2,
+      "ccss2023": 88.5,
       "casType": 1454,
       "casTypeActuel": 2712
     }
@@ -398,6 +397,10 @@ export const ENTREES = {
     "douane2025": {
       "titre": "Direction générale des douanes, Résultats du commerce extérieur de la France pour l'année 2025, février 2026 : importations CAF",
       "url": "https://www.douane.gouv.fr/actualites/resultats-du-commerce-exterieur-de-la-france-pour-le-mois-de-decembre-et-pour-lannee"
+    },
+    "inseeBtsSalaries2023": {
+      "titre": "Insee, Base Tous salariés 2023, fichier détail salariés (FD_SALAAN_2023), mars 2026 : salaire net total de l'année par personne, en tranches (TRNNETO), pondéré (POND), postes annexes compris",
+      "url": "https://www.insee.fr/fr/statistiques/8730395"
     }
   },
   "ir2025": {
@@ -1177,7 +1180,7 @@ export const ENTREES = {
     }
   },
   "csgProgressive": {
-    "source": "nfpN103, ccss2026",
+    "source": "nfpN103, ccss2026, inseeBtsSalaries2023",
     "casTypeBrut": 30000,
     "bareme": [
       [
@@ -1212,13 +1215,79 @@ export const ENTREES = {
     "tauxActivite": 0.092,
     "abattementActivite": 0.0175,
     "tauxRemplacement": 0.083,
-    "deductionRevenu": 0.9,
     "rendement2027": {
       "activite": 111880000000.0,
       "remplacement": 30555000000.0,
       "capital": 19171000000.0,
       "total": 162329000000.0
     },
-    "rendement2026Total": 156087000000.0
+    "salaries2023": {
+      "bornesNet": [
+        0,
+        200,
+        500,
+        1000,
+        1500,
+        2000,
+        3000,
+        4000,
+        6000,
+        8000,
+        10000,
+        12000,
+        14000,
+        16000,
+        18000,
+        20000,
+        22000,
+        24000,
+        26000,
+        28000,
+        30000,
+        35000,
+        40000,
+        50000
+      ],
+      "effectifs": [
+        31416,
+        38772,
+        96708,
+        280644,
+        449976,
+        826980,
+        766596,
+        1303128,
+        1181916,
+        1206852,
+        1202616,
+        1170828,
+        1198332,
+        1512120,
+        1775520,
+        1974180,
+        1962720,
+        1790376,
+        1557996,
+        1343964,
+        2541516,
+        1649700,
+        1770228,
+        2054928
+      ]
+    },
+    "csgSalaries": {
+      "2024": {
+        "prive": 72183000000,
+        "public": 19833000000
+      },
+      "croissance2024": {
+        "prive": 0.038,
+        "public": 0.044
+      },
+      "2027": {
+        "prive": 76602000000,
+        "public": 20669000000
+      }
+    }
   }
 };
