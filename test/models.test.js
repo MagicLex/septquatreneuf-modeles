@@ -938,3 +938,64 @@ test("dette : la dichotomie vaut sur chaque voie montrée (ratio 2036 décroissa
     else grille.forEach((d, k) => k && assert.ok(d <= grille[k - 1] + 1e-9, `${v} : le ratio remonte à ${k / 4} point`));
   }
 });
+
+test("fraude fiscale : le tableau 1 de la Cour se reconstruit, 2025 rejoint le bilan de la DGFiP (design fraude-fiscale r1)", async () => {
+  const f = await import("../models/fraudefiscale.js");
+  assert.ok(f.controleTableau1() <= 0.011, "droits rectifiés et résultats totaux = somme de leurs postes, à l'arrondi près");
+  const c = f.controleParAn();
+  assert.deepEqual([c[0].annee, c.at(-1).annee], [2015, 2025]);
+  proche(c.at(-1).notifie, 17.1, 0.001);
+  proche(c.at(-1).encaisse, 11.4, 0.001);
+  proche(c.find((x) => x.annee === 2024).notifie, 16.68, 0.001);
+  for (const x of c) assert.ok(x.encaisse < x.notifie, `${x.annee} : l'encaissé reste sous le notifié`);
+});
+
+test("fraude fiscale : manques à gagner officiels de TVA et d'IS, fourchettes publiées", async () => {
+  const f = await import("../models/fraudefiscale.js");
+  const { TVA, IS } = await import("../data/fraudefiscale.js");
+  const t = f.tva(2019);
+  proche(t.centre, TVA.centre2019Publie, 0.005);
+  proche(t.bas, 6.90, 0.005);
+  proche(t.haut, 9.14, 0.005);
+  for (const x of f.tvaSerie()) assert.ok(x.centre >= TVA.fourchette.bas && x.centre <= TVA.fourchette.haut, `${x.annee} dans la fourchette de 6 à 10 Md€`);
+  const periode = Object.entries(IS.parAn).filter(([a]) => a >= IS.fourchette.de && a <= IS.fourchette.a).map(([, v]) => v);
+  proche(Math.min(...periode), IS.fourchette.bas, 0.05);
+  proche(Math.max(...periode), IS.fourchette.haut, 0.05);
+});
+
+test("fraude fiscale : DNVSF et STDR rebâtis depuis les données de la Cour (ODbL)", async () => {
+  const f = await import("../models/fraudefiscale.js");
+  const { STDR } = await import("../data/fraudefiscale.js");
+  for (const x of f.dnvsf()) proche(x.md, x.publie, 1e-6);
+  const s = f.stdr();
+  assert.equal(s.lignes, 27604, "les tranches du tableau 8 font 27 604 dossiers");
+  proche(s.avoirsMd, STDR.totalPublie.avoirs / 1e9, 1e-6);
+  proche(s.plusDe5M.partDossiers * 100, STDR.totalPublie.pctDossiersPlus5M, 0.005);
+  proche(s.plusDe5M.partAvoirs * 100, STDR.totalPublie.pctAvoirsPlus5M, 0.005);
+  proche(s.plusDuMillion.partAvoirs * 100, 74.60, 0.01);
+  proche(s.plusDuMillion.partDossiers * 100, 21.86, 0.01);
+  for (const a of s.parAn) proche(a.m, STDR.recettesPubliees[a.annee], 0.5);
+  proche(s.totalRecettes, STDR.recettesPubliees.total, 0.5);
+});
+
+test("fraude fiscale : richesse offshore en % du PIB rebâtie depuis l'Atlas et la Banque mondiale", async () => {
+  const f = await import("../models/fraudefiscale.js");
+  const o = f.offshore();
+  assert.deepEqual([o[0].annee, o.at(-1).annee], [2001, 2023]);
+  for (const x of o) {
+    proche(x.total, x.totalPublie, 0.03);
+    proche(x.pctPib, x.pctPibPublie, 0.05);
+  }
+});
+
+test("fraude fiscale : aucune classe additionnée, chaque ligne du graphique de tête nomme sa population", async () => {
+  const f = await import("../models/fraudefiscale.js");
+  const lignes = f.tete();
+  for (const l of lignes) {
+    assert.ok(l.population, `${l.nom} : population nommée`);
+    assert.ok(["detectee", "evaluee", "nonPublie"].includes(l.classe), `${l.nom} : classe connue`);
+    if (l.classe === "evaluee") assert.ok(l.bas <= l.valeur && l.valeur <= l.haut, `${l.nom} : centre dans la fourchette`);
+    if (l.classe === "nonPublie") assert.equal(l.valeur, null);
+  }
+  assert.equal(lignes.filter((l) => l.classe === "nonPublie").length, 3);
+});
