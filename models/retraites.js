@@ -289,7 +289,7 @@ export function cout(p) {
     // Recette : le coût est son opposé. Deux lectures d'un texte qui ne nomme ni payeur ni plafond : les deux en bornes,
     // le centre à leur milieu.
     const r = p.cotisations.toutes ? deuxLectures(cotisations(p.cotisations.points), cotisationsToutes(p.cotisations.points)) : cotisations(p.cotisations.points);
-    const x = { bas: -r.haut, central: -r.central, haut: -r.bas };
+    const x = { bas: 0 - r.haut, central: 0 - r.central, haut: 0 - r.bas };
     termes.push(["cotisations", { systeme: x, financesPubliques: x, recette: r }]);
   }
   const s = termes.map(([, t]) => t.sensibilites).find(Boolean) ?? { omega: 0, emploi2023: 0 };
@@ -382,6 +382,11 @@ export function lignesPartis() {
       age: { ageLegal: P.Horizons.ageLegal, ans: P.Horizons.ans },
       durees: [{ dq: progressif(L.trimestres - P.Horizons.trimestres, P.Horizons.ans, 1) }],
     }),
+    ligne("RN", P.RN.texte, "Réforme des retraites de Marine Le Pen", {
+      age: { ageLegal: P.RN.ageLegal },
+      durees: [{ dq: L.trimestres - P.RN.trimestres }],
+    }, { textes: [P.RN.texte, P.RN.texteParametres], chiffreParti: P.RN.chiffreParti }),
+    hors("RN", P.RN.texte, "Réparation du système de retraites actuel", "le texte ne donne aucun paramètre, et aucun texte du groupe RN lu ne le donne"),
     ligne("MoDem", P.MoDem.texte, "Année blanche sur les pensions en 2027", { indexation: { revalorisation2027: P.MoDem.revalorisation2027 } }),
     ligne("MoDem", P.MoDem.texte, "Fin de l'indexation automatique des pensions", {}, { textes: [P.MoDem.texte, P.MoDem.texteFinIndexation] }),
   ];

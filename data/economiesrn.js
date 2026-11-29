@@ -108,4 +108,11 @@ export const DONNEES = {
     autresEconomies: 4.4,
     ars: 3.6,
   },
+
+  // RN, contre-budget 2027 du groupe (data/partis.js, cbRn2027), rang 1 : « Remplacement de l'AME par l'AMU », « Réserver
+  // les prestations de solidarité aux étrangers ayant au moins 5 ans ETP travaillés en France », « Baisse de la dotation à
+  // l'audiovisuel public, puis privatisation (sauf FranceInfo, Arte, OM, etc) ». Arte France est une ligne du périmètre :
+  // hors de la base. « etc. » reste ouvert : les exceptions de l'amendement 5 au texte n° 3434 (9 novembre 2026) sont
+  // citées sur la page, jamais retirées de la base.
+  rn2027: { texte: "cbRn2027", audiovisuelSauf: ["arteFrance"] },
 };

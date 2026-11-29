@@ -109,6 +109,14 @@ export const chomage = () => ({ bas: 0, central: 0, haut: 0 });
 
 export const mesuresRN = () => ({ prisons: prisons(), carteVitale: carteVitale(), chomage: chomage() });
 
+// Partis d'aujourd'hui (data/partis.js), 2027. Clé « <parti>:<texte>:<mesure> » ; financesPubliques : coût pour les finances
+// publiques ; md : son centre. RN, contre-budget 2027 (cbRn2027) : « carte vitale biométrique », technique non précisée ;
+// carteVitale() porte déjà les deux techniques en bornes (règles de rn-today-design-r1).
+export function lignesPartis() {
+  const ligne = (mesure, x) => ({ cle: `RN:cbRn2027:${mesure}`, parti: "RN", texte: "cbRn2027", mesure, systeme: x, financesPubliques: x, md: x.central });
+  return [ligne("Carte Vitale biométrique", carteVitale())];
+}
+
 export const mesuresNFP = () => ({
   apl: apl(),
   logements: logements(),

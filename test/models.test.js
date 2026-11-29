@@ -522,6 +522,7 @@ test("retraites, partis d'aujourd'hui : une ligne par clé, textes de data/parti
     "Indexation différenciée des pensions",
     "Sous-indexer les hautes retraites",
     "Retraite à la durée de cotisation",
+    "Réparation du système de retraites actuel",
   ]);
 });
 
@@ -538,6 +539,8 @@ test("retraites, partis d'aujourd'hui 2027, Md€ pour les finances publiques (b
     "Écologistes:ecoProg2026:Cotisations vieillesse +0,2 point par an": [-5.71, -3.46, -1.17],
     "Renaissance:attalMesure-zero-deficit-2037:Année blanche en 2028": [0, 0, 0],
     "Horizons:philippe-retraites:Retraite à 65 ans et 45 ans de cotisation": [-3.06, -2.89, -2.47],
+    // RN : PPL n° 284, 62 ans et 168 trimestres (règle G1 de rn-today-design-r1) ; le 1,9 Md€ du parti n'entre pas.
+    "RN:cbRn2027:Réforme des retraites de Marine Le Pen": [4.96, 5.65, 6.37],
     "MoDem:modem2027:Année blanche sur les pensions en 2027": [-6.51, -6.51, -5.63],
     // Fin de l'indexation automatique : coefficient 1 sans vote (modem2769) ; en 2027, l'année blanche le fixe déjà.
     "MoDem:modem2027:Fin de l'indexation automatique des pensions": [0, 0, 0],
@@ -590,6 +593,23 @@ test("retraites, règles de pensions-partis-design : premier pas (G8), deux lect
   assert.deepEqual(r.progressif(170 - 180, 10, 1), { bas: -1, central: -1, haut: -1 });
   // MoDem : coefficient 1 en 2027 au lieu de la revalorisation légale.
   proche(l["Année blanche sur les pensions en 2027"].systeme.central, D.indexation.masse2027.central * (1 / D.revalorisation[2027].central - 1), 1e-9);
+});
+
+test("RN 2027 (cbRn2027) : AME, RSA et carte Vitale sur les fonctions de 2024 ; audiovisuel sans Arte, 0 au bas ; économies en négatif", async () => {
+  const e = await import("../models/economiesrn.js");
+  const { DONNEES: E } = await import("../data/economiesrn.js");
+  const l = Object.fromEntries(e.lignesPartis().map((x) => [x.mesure, x.financesPubliques]));
+  const neg = (x) => ({ bas: -x.haut, central: -x.central, haut: -x.bas });
+  assert.deepEqual(l["AME remplacée par l'AMU"], neg(e.ame()));
+  assert.deepEqual(l["Prestations de solidarité réservées après 5 ans de travail"], neg(e.rsa()));
+  const a = l["Privatisation de l'audiovisuel public"];
+  const sansArte = Object.values(E.audiovisuel.perimetre).reduce((t, x) => t + x, 0) - E.audiovisuel.perimetre.arteFrance;
+  proche(a.bas, -sansArte / 1000, 1e-12);
+  assert.equal(a.haut, 0);
+  proche(a.central, -3.21141, 1e-9);
+  // La ligne de 2024 ne bouge pas.
+  proche(e.audiovisuel().central, 3.50952, 1e-9);
+  assert.deepEqual(residuels.lignesPartis().map((x) => x.financesPubliques), [residuels.carteVitale()]);
 });
 
 test("économies RN : entrées citées (Drees 12 218, Cnaf 15,6 %, AME 1 340 et 1 137,3, hôpital 61,5 %, audiovisuel hors France Médias Monde 3 509,52)", async () => {
@@ -1001,7 +1021,9 @@ test("évaluations ex post (principe 11) : une fiche par ligne chiffrée par un 
   const lignes = ["RN", "NFP"].flatMap((partie) => [...PROGRAMMES[partie].depenses, ...PROGRAMMES[partie].financements].filter((x) => x.modele).map((x) => ({ partie, modele: x.modele, poste: x.poste })))
     .concat(ENTREES_FISC.partis.lignes.filter((l) => l.mesure).map((l) => ({ modele: "fiscalite", cle: l.cle })))
     .concat((await import("../models/retraites.js")).lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "retraites", cle: l.cle })))
-    .concat(fp.lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "fonctionpublique", cle: l.cle })));
+    .concat(fp.lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "fonctionpublique", cle: l.cle })))
+    .concat((await import("../models/economiesrn.js")).lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "economiesrn", cle: l.cle })))
+    .concat(residuels.lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "residuels", cle: l.cle })));
   assert.deepEqual(EXPOST.map(cle).sort(), lignes.map(cle).sort());
   for (const f of EXPOST.filter((f) => f.cle)) assert.ok(f.cle.startsWith(`${f.partie}:`), f.cle);
   for (const f of EXPOST) {

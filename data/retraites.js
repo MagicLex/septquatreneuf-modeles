@@ -458,6 +458,18 @@ export const DONNEES = {
       // décision (amendement n° 2769, PLFSS 2027, rang 2). En 2027, son effet est celui de l'année blanche : 0 de plus.
       texteFinIndexation: "modem2769",
     },
+    RN: {
+      // Contre-budget 2027 du groupe (rang 1) : « Mettre en œuvre la réforme des retraites de Marine Le Pen », sans âge ni
+      // durée. Paramètres du texte le plus proche en date qui les fixe (règle G1 de rn-today-design-r1) : PPL n° 284,
+      // 62 ans dès la génération 1955, 168 trimestres dès 1961. L'amendement 344 suspend la réforme de 2023 : position datée.
+      texte: "cbRn2027",
+      texteParametres: "ppl284",
+      ageLegal: 62,
+      trimestres: 168,
+      texteSuspension: "rn344",
+      // Chiffre du parti, cité sur la page, jamais une entrée (docs/PHILOSOPHY.md).
+      chiffreParti: 1.9,
+    },
     Renaissance: {
       texte: "attalMesure-zero-deficit-2037",
       // « année blanche en 2028 avec les petites retraites protégées » : aucun effet en 2027 (règle 5).

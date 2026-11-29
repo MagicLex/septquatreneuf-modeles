@@ -26,10 +26,32 @@ export const ame = () =>
     k: D.ame.partGardee,
   });
 
-export const audiovisuel = () => {
+// sauf : entités du périmètre gardées publiques ; basPrivatisee : part privatisée en 2027 au bas de fourchette.
+export const audiovisuel = (sauf = [], basPrivatisee = D.audiovisuel.partPrivatisee.bas) => {
   const a = D.audiovisuel;
-  const base = Object.values(a.perimetre).reduce((t, x) => t + x, 0) / 1000;
-  return { bas: base * a.partPrivatisee.bas, central: base * a.partPrivatisee.central, haut: base * a.partPrivatisee.haut };
+  const base = Object.entries(a.perimetre).filter(([k]) => !sauf.includes(k)).reduce((t, [, x]) => t + x, 0) / 1000;
+  return { bas: base * basPrivatisee, central: base * a.partPrivatisee.central, haut: base * a.partPrivatisee.haut };
 };
 
 export const mesures = () => ({ rsa: rsa(), ame: ame(), audiovisuel: audiovisuel() });
+
+// Partis d'aujourd'hui (data/partis.js), 2027. Clé « <parti>:<texte>:<mesure> » ; financesPubliques : coût pour les finances
+// publiques, une économie en négatif ; md : son centre. Règles de rn-today-design-r1.
+// 0 − x et non −x : une borne nulle reste 0, jamais −0.
+const cout = (x) => ({ bas: 0 - x.haut, central: 0 - x.central, haut: 0 - x.bas });
+export function lignesPartis() {
+  const R = D.rn2027;
+  const ligne = (mesure, x, extra = {}) => {
+    const f = cout(x);
+    return { cle: `RN:${R.texte}:${mesure}`, parti: "RN", texte: R.texte, mesure, systeme: f, financesPubliques: f, md: f.central, ...extra };
+  };
+  return [
+    // Même instrument et même règle que la ligne RN de 2024 : mêmes fonctions, mêmes fourchettes.
+    ligne("AME remplacée par l'AMU", ame()),
+    ligne("Prestations de solidarité réservées après 5 ans de travail", rsa()),
+    // G3 : Arte France gardée publique ; « baisse [...], puis privatisation » sans premier pas chiffré, 0 au bas (G8).
+    // FranceInfo et les chaînes d'outre-mer sont dans France Télévisions et Radio France, que les données ne séparent pas :
+    // le haut surestime l'économie.
+    ligne("Privatisation de l'audiovisuel public", audiovisuel(R.audiovisuelSauf, 0), { surestimeHaut: true }),
+  ];
+}
