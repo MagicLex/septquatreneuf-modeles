@@ -941,7 +941,11 @@ test("évaluations ex post (principe 11) : une fiche par ligne chiffrée par un 
   const { EXPOST } = await import("../data/expost.js");
   const lignes = ["RN", "NFP"].flatMap((partie) => [...PROGRAMMES[partie].depenses, ...PROGRAMMES[partie].financements].filter((x) => x.modele).map((x) => ({ partie, modele: x.modele, poste: x.poste })));
   const cle = (x) => `${x.partie}|${x.modele}|${x.poste}`;
-  assert.deepEqual(EXPOST.map(cle).sort(), lignes.map(cle).sort());
+  assert.deepEqual(EXPOST.filter((f) => !f.cle).map(cle).sort(), lignes.map(cle).sort());
+  // Partis d'aujourd'hui : une fiche par ligne chiffrée, sous la clé de la ligne.
+  const partis = (await import("../models/retraites.js")).lignesPartis().filter((l) => l.md != null);
+  assert.deepEqual(EXPOST.filter((f) => f.cle && f.modele === "retraites").map((f) => f.cle).sort(), partis.map((l) => l.cle).sort());
+  for (const f of EXPOST.filter((f) => f.cle)) assert.ok(f.cle.startsWith(`${f.partie}:`), f.cle);
   for (const f of EXPOST) {
     assert.ok(["utilisée", "apparentée", "aucune"].includes(f.statut), cle(f));
     assert.ok(f.texte.length > 0 && f.recherche.length > 0, cle(f));

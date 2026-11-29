@@ -195,6 +195,10 @@ export const SOURCES_RETRAITES = {
     titre: "MSA, Tableau de bord, les retraites du régime des non-salariés agricoles au 31 décembre 2025, septembre 2026, p. 4, 7, 8 et 9 (complément différentiel de RCO à 85 % du Smic net agricole, loi n° 2020-839)",
     url: "https://statistiques.msa.fr/wp-content/uploads/2026/09/TB-retraites-NSA-T4-2025-stock.pdf",
   },
+  montaigneReperes2027: {
+    titre: "Institut Montaigne, Les Repères de Montaigne, présidentielle 2027, lu le 29 novembre 2026 : aucun chiffrage d'un programme ou d'une mesure de parti ; chiffrage des candidats annoncé pour le premier trimestre 2027 (communiqué du 6 octobre 2026)",
+    url: "https://www.institutmontaigne.org/presidentielle-2027/les-reperes-de-montaigne/",
+  },
   plfss2027: {
     titre: "Projet de loi de financement de la sécurité sociale pour 2027, n° 3211, 1er octobre 2026, annexe : rapport décrivant les prévisions de recettes et les objectifs de dépenses par branche, 2027 à 2030, branche vieillesse",
     url: "https://www.assemblee-nationale.fr/dyn/17/textes/l17b3211_projet-loi",
@@ -466,5 +470,7 @@ export const DONNEES = {
     // La synthèse NFP met 6,3 Md€ sur la hausse de 0,25 point et 6,3 sur les cotisations sur dividendes et participation ;
     // la fiche p. 15 ne raisonne que sur l'assiette (heures supplémentaires 1,7 et exemptions 4,57 Md€) (montaigneCotisations).
     cotisations: { total: 6.3, heuresSup: 1.7, exemptions: 4.57, recettesSynthese: 54, sommeLignes: 54.5 },
+    // Partis d'aujourd'hui : aucune ligne chiffrée par Montaigne à la date de lecture (montaigneReperes2027).
+    partis2027: { chiffre: null, lu: "2026-11-29", source: "montaigneReperes2027" },
   },
 };
