@@ -174,7 +174,7 @@ test("candidats : chaque citation dit la candidature ; chaque personne a son gen
 
 test("texte de programme : ajouter des candidats sans texte publié par eux ne change aucun parti de rang 1", () => {
   const rang1 = Object.fromEntries(partisCompares(PARTIS, RATTACHEMENTS.groupes).map((p) => [p.court, texteProgramme(p.court, TEXTES, ANNEE_DEBAT, contexte(p))?.id ?? null]));
-  assert.deepEqual(rang1, { LFI: "avc2026-economie-ch2", PS: "psProjet2026", "Écologistes": "ecoProg2026", PCF: null, RN: null, UDR: null, LR: null, Renaissance: "attalMesure-aucune-hausse-impot-heritage", MoDem: "modem2027", Horizons: "philippe-programme" });
+  assert.deepEqual(rang1, { LFI: "avc2026-economie-ch2", PS: "psProjet2026", "Écologistes": "ecoProg2026", PCF: null, RN: "cbRn2027", UDR: null, LR: null, Renaissance: "attalMesure-aucune-hausse-impot-heritage", MoDem: "modem2027", Horizons: "philippe-programme" });
 });
 
 test("portraits : un par parti comparé, rang de la source 1 à 3, chaque source de rang supérieur écartée avec sa raison", () => {
