@@ -496,6 +496,101 @@ test("retraites : NFP 40 annuités, bas 0, centre un an · Δq / 4, haut un trim
   proche(r.effetDuree(1, { bas: 1 - s.haut, central: 1 - s.central, haut: 1 - s.bas }).systeme.central, r.dureeAutres().systeme.central, 1e-12);
 });
 
+test("retraites : mesures() écrit en quatre appels de cout() redonne exactement les résultats de 2024", async () => {
+  const r = await import("../models/retraites.js");
+  // Sortie de mesures() avant cout(), modèles 939d8ac, écrite par JSON (un double s'y relit à l'identique).
+  const avant = JSON.parse(readFileSync(new URL("./retraites-2024.json", import.meta.url), "utf8"));
+  assert.deepEqual(JSON.parse(JSON.stringify(r.mesures())), avant);
+});
+
+test("retraites, partis d'aujourd'hui : loi de 2027 (Cnav 2026-07), 62 ans 9 mois et 170 trimestres", () => {
+  assert.deepEqual(DONNEES_RETRAITES.loi2027, { ageLegal: 62.75, trimestres: 170 });
+  assert.deepEqual(DONNEES_RETRAITES.plfss2027Reforme2023, { initial: 1.8, suspension: 1.0, net: 0.8 });
+});
+
+test("retraites, partis d'aujourd'hui : une ligne par clé, textes de data/partis.js, fourchettes ordonnées, hors avec raison", async () => {
+  const { TEXTES } = await import("../data/partis.js");
+  const l = (await import("../models/retraites.js")).lignesPartis();
+  assert.equal(new Set(l.map((x) => x.cle)).size, l.length);
+  for (const x of l) {
+    for (const t of x.textes ?? [x.texte]) assert.ok(TEXTES.some((y) => y.id === t), `texte inconnu : ${t}`);
+    if (x.md == null) assert.ok(x.raison, x.cle);
+    else for (const k of ["systeme", "financesPubliques"]) assert.ok(x[k].bas <= x[k].central && x[k].central <= x[k].haut, x.cle);
+  }
+  assert.deepEqual(l.filter((x) => x.md == null).map((x) => x.mesure), [
+    "Retraites agricoles à 85 % du Smic",
+    "Indexation différenciée des pensions",
+    "Sous-indexer les hautes retraites",
+    "Retraite à la durée de cotisation",
+    "Fin de l'indexation automatique des pensions",
+  ]);
+});
+
+test("retraites, partis d'aujourd'hui 2027, Md€ pour les finances publiques (bas, centre, haut)", async () => {
+  const l = (await import("../models/retraites.js")).lignesPartis();
+  const attendu = {
+    "LFI:avc2026-secu-ch1:Retraite à 60 ans pour 40 annuités": [3.62, 37.28, 41.2],
+    "LFI:avc2026-secu-ch1:Pension d'une carrière complète au Smic": [9.42, 16.33, 22.47],
+    "LFI:avc2026-secu-ch1:Minimum vieillesse au seuil de pauvreté": [2.25, 2.25, 2.27],
+    "PS:psProjet2026:Âge légal à 62 ans": [3.62, 4.07, 4.65],
+    "PS:psProjet2026:Durée de 43 annuités": [-1.73, -0.79, 0],
+    "Écologistes:ecoProg2026:Retraite à 62 ans": [3.62, 4.07, 4.65],
+    "Écologistes:ecoProg2026:Minimum contributif et Aspa au seuil de pauvreté": [0, 12.31, 18.47],
+    "Écologistes:ecoProg2026:Cotisations vieillesse +0,2 point par an": [-5.71, -3.46, -1.17],
+    "Renaissance:attalMesure-zero-deficit-2037:Année blanche en 2028": [0, 0, 0],
+    "Horizons:philippe-retraites:Retraite à 65 ans et 45 ans de cotisation": [-3.06, -2.89, -2.47],
+    "MoDem:modem2027:Année blanche sur les pensions en 2027": [-6.51, -6.51, -5.63],
+  };
+  const chiffrees = l.filter((x) => x.md != null);
+  assert.deepEqual(chiffrees.map((x) => x.cle), Object.keys(attendu));
+  for (const x of chiffrees) {
+    const [b, c, h] = attendu[x.cle];
+    proche(x.financesPubliques.bas, b, 0.005);
+    proche(x.financesPubliques.central, c, 0.005);
+    proche(x.financesPubliques.haut, h, 0.005);
+    assert.equal(x.md, x.financesPubliques.central);
+  }
+});
+
+test("retraites, règles de pensions-partis-design : premier pas (G8), deux lectures (G9, G10), relèvement (G2), 10 trimestres (condition)", async () => {
+  const r = await import("../models/retraites.js");
+  const D = DONNEES_RETRAITES;
+  const l = Object.fromEntries(r.lignesPartis().map((x) => [x.mesure, x]));
+  const p = (r27) => D.revalorisation[2025] * D.revalorisation[2026] * r27;
+  // G8 : LFI, « puis abaisser » ; le bas est l'abrogation seule (R23), le centre 60 ans et 160 trimestres.
+  const lfi = l["Retraite à 60 ans pour 40 annuités"];
+  assert.equal(lfi.systeme.bas, r.r23().bas);
+  proche(lfi.systeme.central, r.r23().central + r.r10(["age62"]).central + 10 * r.trimestreSurUnAn() * p(D.revalorisation[2027].central), 1e-9);
+  // Condition : 10 trimestres, au-delà des simulations de la Cour (un trimestre, un an) ; par trimestre, le haut est
+  // la lecture d'un trimestre, le centre l'an ramené au trimestre : aucune droite prolongée.
+  proche(lfi.composantes.duree0.systeme.haut, 10 * D.courTrimestre.solde2027Md2024.haut * p(D.revalorisation[2027].haut), 1e-9);
+  assert.deepEqual(r.c27Plusieurs(), { bas: Math.min(D.courTrimestre.solde2027Md2024.bas, r.trimestreSurUnAn()), central: r.trimestreSurUnAn(), haut: D.courTrimestre.solde2027Md2024.haut });
+  // G8 sans premier pas énoncé : Écologistes, bas 0.
+  assert.equal(l["Minimum contributif et Aspa au seuil de pauvreté"].systeme.bas, 0);
+  // G9 : PS 43 annuités, 172 trimestres dès 2027 (Δq = −2) ou la trajectoire de la loi (Δq = 0).
+  const ps = l["Durée de 43 annuités"];
+  assert.equal(ps.systeme.haut, 0);
+  proche(ps.systeme.bas, r.effetDuree(-2, 1).systeme.bas, 1e-12);
+  // G10 : uniquement la patronale déplafonnée, ou toutes les cotisations vieillesse ; les deux lectures sont les bornes.
+  const a = r.cotisations(0.2);
+  const t = r.cotisationsToutes(0.2);
+  const eco = l["Cotisations vieillesse +0,2 point par an"].financesPubliques;
+  proche(eco.haut, -a.bas, 1e-12);
+  proche(eco.bas, -t.haut, 1e-12);
+  proche(eco.central, -(a.central + t.central) / 2, 1e-12);
+  // Toutes les cotisations, au centre (a = 1, θ = 0, θ lié = 1) : patronale + salariale déplafonnées, plus plafonnées
+  // au rapport 6,3 / 7,3, la patronale plafonnée nette des prélèvements perdus.
+  const m = (0.2 / 100) * D.cotisations.masse2025 * (1 + D.salaires.smpt2026) * (1 + D.salaires.smpt2027.central);
+  proche(t.central, m * (2 + (6.3 / 7.3) * (2 - D.prelevementsHorsRetraite.taux.central)), 1e-9);
+  // G2 et règle croisée : Horizons, 9 trimestres d'âge en dix ans ; bas 1/10, centre et haut un trimestre (loi de 2023).
+  const h = r.relevement(65, 10);
+  assert.deepEqual(h.trimestres, { bas: 0.9, central: 1, haut: 1 });
+  proche(h.systeme.central, -1 * (7.5 - 3.3) / 2, 1e-12);
+  assert.deepEqual(r.progressif(170 - 180, 10, 1), { bas: -1, central: -1, haut: -1 });
+  // MoDem : coefficient 1 en 2027 au lieu de la revalorisation légale.
+  proche(l["Année blanche sur les pensions en 2027"].systeme.central, D.indexation.masse2027.central * (1 / D.revalorisation[2027].central - 1), 1e-9);
+});
+
 test("économies RN : entrées citées (Drees 12 218, Cnaf 15,6 %, AME 1 340 et 1 137,3, hôpital 61,5 %, audiovisuel hors France Médias Monde 3 509,52)", async () => {
   const { DONNEES: E } = await import("../data/economiesrn.js");
   assert.equal(E.rsa.depenses2023, 12218);

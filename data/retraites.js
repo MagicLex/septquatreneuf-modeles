@@ -179,6 +179,26 @@ export const SOURCES_RETRAITES = {
     titre: "Bozio, Breda, Grenet, Does Tax-Benefit Linkage Matter for the Incidence of Social Security Contributions?, Review of Economic Studies, 2025 (IZA DP 12502, 2019)",
     url: "https://docs.iza.org/dp12502.pdf",
   },
+  cnav2026: {
+    titre: "Cnav, circulaire 2026-07 du 5 mars 2026 : âge légal et durée d'assurance des assurés nés à compter du 1er septembre 1961, retraites prenant effet à compter du 1er septembre 2026 (LFSS 2026, art. 105), p. 3 et 6",
+    url: "https://legislation.lassuranceretraite.fr/Pdf/circulaire_cnav_2026_07_05032026.pdf",
+  },
+  repss2025: {
+    titre: "DSS, Rapport d'évaluation des politiques de sécurité sociale, annexe 1 Financement, PLACSS 2025, fiche 1.4.1, p. 32 : point de cotisation vieillesse plafonnée 6,3 Md€, déplafonnée 7,3 Md€ en 2025 (régime général)",
+    url: "https://www.securite-sociale.fr/files/live/sites/SSFR/files/medias/PLACSS/2025/PLACSS%202025%20Annexe%201%20-%20REPSS%20Financement%202026.pdf",
+  },
+  bozio2019Lie: {
+    titre: "Bozio, Breda, Grenet, IZA DP 12502, juillet 2019, tableau 3 p. 44 et p. 24 : réforme 1 (cotisation Arrco, lien fort entre cotisation et droit), passage sur les salaires 1,06 (écart-type 0,335) à t0 + 9, 0,91 sans tendances individuelles",
+    url: "https://docs.iza.org/dp12502.pdf",
+  },
+  msaRetraites2025: {
+    titre: "MSA, Tableau de bord, les retraites du régime des non-salariés agricoles au 31 décembre 2025, septembre 2026, p. 4, 7, 8 et 9 (complément différentiel de RCO à 85 % du Smic net agricole, loi n° 2020-839)",
+    url: "https://statistiques.msa.fr/wp-content/uploads/2026/09/TB-retraites-NSA-T4-2025-stock.pdf",
+  },
+  plfss2027: {
+    titre: "Projet de loi de financement de la sécurité sociale pour 2027, n° 3211, 1er octobre 2026, annexe : rapport décrivant les prévisions de recettes et les objectifs de dépenses par branche, 2027 à 2030, branche vieillesse",
+    url: "https://www.assemblee-nationale.fr/dyn/17/textes/l17b3211_projet-loi",
+  },
 };
 
 const PIB2027 = 3135;
@@ -368,9 +388,74 @@ export const DONNEES = {
     // non différentes de zéro (bozio2025, p. 4) ; la cotisation déplafonnée n'ouvre pas de droit à pension.
     passageSalaires: { bas: 0.21, central: 0, haut: 0 },
     estimationsBozio: [0.06, 0.21],
+    // Cotisations vieillesse plafonnées : assiette = masse × 6,3 / 7,3, rapport des points plafonné et déplafonné en 2025
+    // (repss2025, hypothèse 749 : même rapport sur la masse Urssaf). θ lié : cotisation qui ouvre un droit, passage entier
+    // sur les salaires, 1,06 ramené à 1 ; 0,91 sans tendances individuelles (bozio2019Lie).
+    pointPlafonne2025: 6.3,
+    pointDeplafonne2025: 7.3,
+    passageSalairesLie: { bas: 1, central: 1, haut: 0.91 },
     // Chiffre du parti, cité sur la page, jamais une entrée (docs/PHILOSOPHY.md) : « rapportera précisément 13 milliards
     // d'euros par an une fois la montée en charge effectuée » (amendementAS1628).
     chiffreParti: { md: 13, source: "amendementAS1628" },
+  },
+
+  // Loi en vigueur pour les départs de 2027 (cnav2026, p. 3 et 6) : générations 1964 et 1er trimestre 1965, âge légal
+  // 62 ans et 9 mois, 170 trimestres. Base de toutes les lignes des partis d'aujourd'hui ; les lignes de 2024 gardent la leur.
+  loi2027: { ageLegal: 62.75, trimestres: 170 },
+  // Contrôle sur la page (règle G7) : réforme de 2023 en 2027, régimes obligatoires de base seulement, rendement initial
+  // 1,8 Md€ réduit de 1,0 par la suspension, 0,8 net (plfss2027, branche vieillesse). R23 porte sur tous les régimes.
+  plfss2027Reforme2023: { initial: 1.8, suspension: 1.0, net: 0.8 },
+
+  // Relèvement de l'âge légal au-delà de la loi : rendement d'un trimestre d'âge en plus, lu à rebours sur l'étude
+  // d'impact (etudeImpact2023) : la loi de 2023 ajoute un trimestre par génération, et son rendement passe de 3,3 Md€
+  // en 2024 à 5,3 en 2025 et 7,5 en 2026. Bas +2,0, haut +2,2, central la pente de 2024 à 2026.
+  // Emploi (sensibilité, ex ante) : +40 000 par an de 2025 à 2030 (300 000 − 100 000 sur 5 ans), par trimestre d'âge.
+  relevement: {
+    parTrimestre: { bas: 5.3 - 3.3, central: (7.5 - 3.3) / 2, haut: 7.5 - 5.3 },
+    emploiParTrimestre: (300_000 - 100_000) / 5,
+  },
+
+  // Partis d'aujourd'hui : paramètres lus dans leurs textes (data/partis.js, TEXTES et POSITIONS), rang 1 sauf mention.
+  partis2027: {
+    LFI: {
+      texte: "avc2026-secu-ch1",
+      // « puis abaisser l'âge de départ jusqu'à restaurer le droit à la retraite à 60 ans à taux plein pour 40 annuités »
+      ageLegal: 60,
+      trimestres: 160,
+      // « au niveau du SMIC revalorisé » : le Smic du programme, 1 700 € nets (même texte, ligne Smic).
+      micoNet: 1700,
+      // « 1 337 euros pour une personne seule » ; couple : 24 060 € par an au 1er janvier 2027 (ppl3176, art. 3, II, rang 2).
+      aspa: { seul: 1337, couple: 24_060 / 12, texteCouple: "ppl3176" },
+    },
+    PS: {
+      texte: "psProjet2026",
+      ageLegal: 62,
+      // « une durée de cotisation fixée à 43 annuités » : 172 trimestres dès 2027, ou la trajectoire de la loi vers 172.
+      trimestres: 172,
+    },
+    Ecologistes: {
+      texte: "ecoProg2026",
+      ageLegal: 62,
+      // « Augmenter les cotisations vieillesses de 0,2 point/an pendant le quinquennat » : +0,2 en 2027.
+      points2027: 0.2,
+    },
+    Horizons: {
+      texte: "philippe-retraites",
+      // « Porter progressivement l'âge de départ à 65 ans et la durée de cotisation à 45 ans, en moins de dix ans. »
+      ageLegal: 65,
+      trimestres: 180,
+      ans: 10,
+    },
+    MoDem: {
+      texte: "modem2027",
+      // « Ne pas augmenter [...] les pensions de retraite [...] en 2027 » : coefficient 1 (amendement 2769, MANQUANTS).
+      revalorisation2027: 1,
+    },
+    Renaissance: {
+      texte: "attalMesure-zero-deficit-2037",
+      // « année blanche en 2028 avec les petites retraites protégées » : aucun effet en 2027 (règle 5).
+      anneeBlanche: 2028,
+    },
   },
 
   // Chiffres Montaigne, en comparaison seulement (principe 9), Md€ par an à horizon 2027.

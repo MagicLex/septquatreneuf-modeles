@@ -1,0 +1,151 @@
+{
+ "RN": {
+  "poste": "Abrogation de la réforme des retraites",
+  "systeme": {
+   "bas": 2.7644556175472617,
+   "central": 7.917687614300653,
+   "haut": 13.749997177427154
+  },
+  "financesPubliques": {
+   "bas": 3.1628431135136643,
+   "central": 8.720608916298563,
+   "haut": 17.93657903293898
+  },
+  "composantes": {
+   "r23": {
+    "bas": 3.624249999999999,
+    "central": 4.07425,
+    "haut": 4.649
+   },
+   "r10": {
+    "bas": 24.020306175472616,
+    "central": 27.72581235094523,
+    "haut": 27.72581235094523
+   },
+   "dureeHaut": {
+    "systeme": 3.1848808029499995,
+    "financesPubliques": 6.472499696317741,
+    "sensibiliteOmega": 5.8355235357277415
+   },
+   "dureeAutres": {
+    "systeme": {
+     "bas": 0.29495696689339995,
+     "central": 0.3777110704324999,
+     "haut": 0.42640552898999995
+    },
+    "financesPubliques": {
+     "bas": 0.5369729397290102,
+     "central": 0.687627846171987,
+     "haut": 0.7762767322638461
+    },
+    "sensibiliteOmega": {
+     "bas": 0.4779815463503302,
+     "central": 0.612085632085487,
+     "haut": 0.6909956264658461
+    }
+   }
+  },
+  "sensibilites": {
+   "omega": -0.6931453087736308,
+   "emploi2023": 1.0110464623745492
+  }
+ },
+ "NFP": {
+  "poste": "Retraite à 60 ans et minimum contributif",
+  "systeme": {
+   "bas": 38.22775728551424,
+   "central": 52.82445638454577,
+   "haut": 61.48106667376617
+  },
+  "financesPubliques": {
+   "bas": 41.414857253245465,
+   "central": 59.091562143232515,
+   "haut": 69.76125855888192
+  },
+  "composantes": {
+   "r23": {
+    "bas": 3.624249999999999,
+    "central": 4.07425,
+    "haut": 4.649
+   },
+   "r10": {
+    "bas": 25.243562508482793,
+    "central": 29.137775016965588,
+    "haut": 29.137775016965588
+   },
+   "age": {
+    "bas": 28.867812508482793,
+    "central": 33.21202501696559,
+    "haut": 33.786775016965585
+   },
+   "fpAge": {
+    "bas": 32.054912476214014,
+    "central": 37.15606122703298,
+    "haut": 38.17950908792749
+   },
+   "mico": {
+    "bas": 6.870132445885769,
+    "central": 13.730638857082958,
+    "haut": 19.870556842961747
+   },
+   "aspa": {
+    "bas": 2.4810996044640015,
+    "central": 3.0330918436679344,
+    "haut": 3.0509762939399336
+   },
+   "rsa": {
+    "bas": 0.00871272668168201,
+    "central": 0.017459654449455023,
+    "haut": 0.03491930889891005
+   },
+   "duree": {
+    "systeme": {
+     "bas": 0,
+     "central": 2.831241012379838,
+     "haut": 4.737839211
+    },
+    "financesPubliques": {
+     "bas": 0,
+     "central": 5.154310560999192,
+     "haut": 8.625297025153845
+    },
+    "sensibiliteOmega": {
+     "bas": 0,
+     "central": 4.588062358523224,
+     "haut": 7.677729182953846
+    }
+   }
+  },
+  "sensibilites": {
+   "omega": -5.827555003393118,
+   "emploi2023": 1.0110464623745492
+  }
+ },
+ "NFPindexation": {
+  "poste": "Indexation des pensions sur les salaires",
+  "systeme": {
+   "bas": 4.555691128369132,
+   "central": 6.337917781176963,
+   "haut": 8.537388653960281
+  },
+  "financesPubliques": {
+   "bas": 4.555691128369132,
+   "central": 6.337917781176963,
+   "haut": 8.537388653960281
+  },
+  "cumul2025a2027": 8.49461508722494
+ },
+ "NFPcotisations": {
+  "poste": "Cotisation vieillesse patronale +0,25 pt par an",
+  "systeme": {
+   "bas": 2.9155400011909567,
+   "central": 5.814090553049999,
+   "haut": 6.0642406187999995
+  },
+  "financesPubliques": {
+   "bas": 2.9155400011909567,
+   "central": 5.814090553049999,
+   "haut": 6.0642406187999995
+  }
+ }
+}
