@@ -792,3 +792,14 @@ test("dette : chaque source citée existe", async () => {
     D.COMMISSION.source, D.MONTAIGNE.source, ...D.SEUILS.map((s) => s.source), ...Object.values(D.ETAT).map((x) => x.source)];
   for (const c of cles) assert.ok(D.SOURCES_DETTE[c], `source inconnue : ${c}`);
 });
+
+test("dette : la dichotomie vaut sur chaque voie montrée (ratio 2036 décroissant en l'effort), et un effort nul signifie qu'aucun point de la plage n'atteint la cible", async () => {
+  const dt = await import("../models/dette.js");
+  const cible = dt.deterministe("plf")[0].d, fin = (v, x) => dt.deterministe(v, x).at(-1).d;
+  for (const v of ["depense", "prelevements", ...dt.PRELEVEMENTS]) {
+    const X = v in dt.VOIES ? dt.effortStabilisant(v) : dt.effortParPrelevement().find((x) => x.instrument === v).X;
+    const grille = Array.from({ length: dt.MAX_EFFORT * 4 + 1 }, (_, k) => fin(v, k / 4));
+    if (X === null) assert.ok(Math.min(...Array.from({ length: dt.MAX_EFFORT * 20 + 1 }, (_, k) => fin(v, k / 20))) > cible, v);
+    else grille.forEach((d, k) => k && assert.ok(d <= grille[k - 1] + 1e-9, `${v} : le ratio remonte à ${k / 4} point`));
+  }
+});
