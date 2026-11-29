@@ -34,11 +34,11 @@ export const SOURCES_PRIX = {
     url: "https://www.ccomptes.fr/fr/publications/les-mesures-exceptionnelles-de-lutte-contre-la-hausse-des-prix-de-lenergie",
   },
   berezvaiHelfrich2024: {
-    titre: "Z. Berezvai et D. Helfrich, « The impact of a short-term fuel price cap on market prices after its removal: Evidence from Hungary », Energy Strategy Reviews 54, 2024, 101472 : prix de l'essence 21,5 % sous le contrôle synthétique pendant le plafond, 12 % au-dessus dans les dix mois qui suivent (cité, non reproduit)",
+    titre: "Z. Berezvai et D. Helfrich, « The impact of a short-term fuel price cap on market prices after its removal: Evidence from Hungary », Energy Strategy Reviews 54, 2024, 101472 : prix de l'essence 21,5 % sous le contrôle synthétique pendant le plafond, 12 % au-dessus dans les dix mois qui suivent",
     url: "https://doi.org/10.1016/j.esr.2024.101472",
   },
   imfHongrie2023: {
-    titre: "FMI, Hungary, Selected Issues Paper SIP/2023/004 : les plafonds de prix alimentaires n'ont pas ralenti l'inflation alimentaire (document de travail, non évalué par les pairs, cité seulement)",
+    titre: "FMI, Hungary, Selected Issues Paper SIP/2023/004 : les plafonds de prix alimentaires n'ont pas ralenti l'inflation alimentaire (document de travail, non évalué par les pairs)",
     url: "https://www.imf.org/-/media/files/publications/selected-issues-papers/2023/english/sipea2023004.pdf",
   },
   montaigneBlocage: {
