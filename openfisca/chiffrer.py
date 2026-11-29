@@ -434,18 +434,21 @@ def gain_demi_part(retraite):
 
 
 def demi_part_veuves(e, rev):
-    """RN: half part of art. 195-1 a, b, e for widowed persons not in a couple with a child (I-2563), the
-    five-year condition removed. Newly eligible times the mean gain per household."""
+    """RN: half part of art. 195-1 a, b, e for widowed persons with a child (I-2563), the five-year condition
+    removed (r9). Newly eligible net of current beneficiaries at both ends, times the mean gain per household.
+    Low: every 110102 and 110103 beneficiary counted as widowed. High: the pre-2009 scope less 110102, capped
+    by the widowed count with a child."""
     v = e["demiPartVeuves"]
     plaf = TBS.parameters.impot_revenu.calcul_impot_revenu.plaf_qf.plafond_avantages_procures_par_demi_part.celib
     avant = v["avant2009"]
     gain_bas = avant["cout2009"] / avant["menages2007"] * plaf(INSTANT) / plaf("2009-01-01") * rev["prix2026"] * rev["prix2027"]
     gain_haut = v["cout2027"] / v["beneficiaires2027"]
     avec_enfant = {k: v["veufsHorsCouple2022"] * (1 - s) for k, s in v["sansEnfant"].items()}
-    n_bas = min(avec_enfant.values()) - v["beneficiaires2027"] - v["anciensCombattants"]
-    n_haut = max(avec_enfant.values())
-    return {"bas": n_bas * gain_bas / 1e9, "haut": n_haut * gain_haut / 1e9,
-            "gainBas": gain_bas, "gainHaut": gain_haut, "nouveauxBas": n_bas, "nouveauxHaut": n_haut}
+    n_bas = avec_enfant["haut"] - v["beneficiaires2027"] - v["anciensCombattants"]
+    n_haut = min(avant["menages2007"] - v["beneficiaires2027"], avec_enfant["bas"])
+    return {"bas": n_bas * gain_bas / 1e9, "haut": n_haut * gain_haut / 1e9, "gainBas": gain_bas, "gainHaut": gain_haut,
+            "nouveauxBas": n_bas, "nouveauxHaut": n_haut, "avecEnfant": avec_enfant,
+            "nonIdentifies": v["beneficiaires2027"] + v["anciensCombattants"], "plafond": float(plaf(INSTANT))}
 
 
 def borne(d):
@@ -492,7 +495,7 @@ def main():
             "dutreil": {**borne(du), "ratiosDroits": [round(r, 4) for r in du["ratios"]]},
             "demiPartVeuves": {**borne(dv), "gainBas": round(dv["gainBas"]), "gainHaut": round(dv["gainHaut"]),
                                "nouveauxBas": round(dv["nouveauxBas"]), "nouveauxHaut": round(dv["nouveauxHaut"]),
-                               "gainCasType": round(gain_demi_part(40_000))},
+                               "nonIdentifies": round(dv["nonIdentifies"]), "gainCasType": round(gain_demi_part(40_000))},
         },
     }
     js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)

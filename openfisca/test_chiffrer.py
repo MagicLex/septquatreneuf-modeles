@@ -154,9 +154,12 @@ def test_demi_part_veuve_cas_type():
     assert chiffrer.gain_demi_part(15_000) == 0
 
 
-def test_demi_part_veuves_gain_haut_retrouve_la_depense_fiscale():
-    """The high gain per household is dépense fiscale 110102 over its households (772 M€, 1 352 028)."""
+def test_demi_part_veuves_nouveaux_beneficiaires_bornes():
+    """r9: both ends subtract current beneficiaries; the high end stays within the widowed with a child,
+    and the mean gains lie under the cap of the half part."""
     e = _entrees()
+    v = e["demiPartVeuves"]
     d = chiffrer.demi_part_veuves(e, e["revalorisation"])
-    assert abs(d["gainHaut"] * e["demiPartVeuves"]["beneficiaires2027"] - e["demiPartVeuves"]["cout2027"]) < 1
-    assert d["nouveauxBas"] < d["nouveauxHaut"] and d["gainBas"] < d["gainHaut"]
+    assert 0 < d["nouveauxBas"] < d["nouveauxHaut"] <= d["avecEnfant"]["bas"]
+    assert d["nouveauxHaut"] <= v["avant2009"]["menages2007"] - v["beneficiaires2027"]
+    assert 0 < d["gainBas"] < d["gainHaut"] < d["plafond"]

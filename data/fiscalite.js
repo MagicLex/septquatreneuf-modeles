@@ -93,12 +93,13 @@ export const FISCALITE = {
     },
     "demiPartVeuves": {
       "bas": 0.52,
-      "central": 1.21,
-      "haut": 1.9,
+      "central": 1.1,
+      "haut": 1.68,
       "gainBas": 502,
       "gainHaut": 571,
       "nouveauxBas": 1039439,
-      "nouveauxHaut": 3322080,
+      "nouveauxHaut": 2947972,
+      "nonIdentifies": 2134993,
       "gainCasType": 1079
     }
   }
