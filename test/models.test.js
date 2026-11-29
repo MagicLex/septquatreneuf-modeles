@@ -615,8 +615,22 @@ test("immigration : la mission et l'AME font le cœur du poste transversal (arti
   const im = await import("../models/immigration.js");
   assert.equal(DEPENSE.mission.p303 + DEPENSE.mission.p104, DEPENSE.mission.total);
   proche((DEPENSE.mission.total + DEPENSE.postes.find((x) => /AME/.test(x.nom)).euros) / 1e9, im.COEUR, 1e-9);
-  proche(im.postesCoeur().reduce((s, x) => s + x.md, 0), im.COEUR, 1e-9);
+  proche(im.postesCoeur(DEPENSE).reduce((s, x) => s + x.md, 0), im.COEUR, 1e-9);
+  assert.ok(im.postesCoeur(DEPENSE).every((x) => x.md > 0));
+});
+
+test("immigration : mission et AME chaque année de 2021 à 2025, 2025 détaillé, même total que la série", async () => {
+  const { DEPENSE, DEPENSE_2025 } = await import("../data/immigration.js");
+  const im = await import("../models/immigration.js");
+  const s = im.depenseParAn();
+  assert.deepEqual(s.map((x) => x.annee), [2021, 2022, 2023, 2024, 2025]);
+  [2.80074, 3.229442211, 3.414215865, 3.349904735, 3.266883586].forEach((v, i) => proche(s[i].md, v, 1e-9));
+  // 2024 de la série = cœur du poste transversal, base de la comparaison avec les programmes de juin 2024.
+  proche(s.find((x) => x.annee === DEPENSE.annee).md, im.COEUR, 1e-9);
+  assert.equal(DEPENSE_2025.mission.p303 + DEPENSE_2025.mission.p104, DEPENSE_2025.mission.total);
+  proche(im.postesCoeur().reduce((t, x) => t + x.md, 0), s.at(-1).md, 1e-9);
   assert.ok(im.postesCoeur().every((x) => x.md > 0));
+  proche(s.at(-1).sur1000, 1.906, 0.001);
 });
 
 test("immigration : même fonction pour les deux partis, RN 5,38 Md€ d'économies (1,6 fois le cœur), NFP 0,13 Md€ de coûts", async () => {
@@ -653,19 +667,19 @@ test("immigration : asile par habitant, France 220,2 pour 100 000, 8e de l'UE ; 
   assert.equal(a.rangFrance, 8);
 });
 
-test("immigration : OCDE en Md€ au PIB 2024, de -24,9 à +29,9 Md€", async () => {
+test("immigration : OCDE en Md€ au PIB 2025, de -25,4 à +30,5 Md€", async () => {
   const im = await import("../models/immigration.js");
   const o = Object.fromEntries(im.ocde().map((x) => [x.cle, x.md]));
-  proche(o.C2, -24.9, 0.05);
-  proche(o.A, 29.9, 0.05);
-  proche(im.etudesFr().haut, 14.7, 0.05);
+  proche(o.C2, -25.4, 0.05);
+  proche(o.A, 30.5, 0.05);
+  proche(im.etudesFr().haut, 15.0, 0.05);
 });
 
 test("immigration : séries cohérentes (titres, sources connues)", async () => {
   const D = await import("../data/immigration.js");
   D.TITRES.total.forEach((t, i) => assert.equal(D.TITRES.motifs.reduce((s, m) => s + m.n[i], 0), t));
-  const cles = [D.STOCK.source, D.TITRES.source, D.ELOIGNEMENTS.source, D.ELOIGNEMENTS.ecart.source, D.NATIONALITE.source, D.EMPLOI.source, D.OCDE.source, D.PIB_2024.source, D.MONTAIGNE_RN.source,
-    ...D.ASILE_UE.source, ...D.ETUDES_FR.source, ...D.DEPENSE.postes.map((x) => x.source), D.DEPENSE.ameBeneficiaires.source,
+  const cles = [D.STOCK.source, D.TITRES.source, D.ELOIGNEMENTS.source, D.ELOIGNEMENTS.ecart.source, D.NATIONALITE.source, D.EMPLOI.source, D.OCDE.source, D.PIB.source, D.MONTAIGNE_RN.source,
+    ...D.ASILE_UE.source, ...D.ETUDES_FR.source, ...D.DEPENSE.postes.map((x) => x.source), ...D.DEPENSE_2025.postes.map((x) => x.source), D.DEPENSE_2025.mission.source, ...Object.values(D.DEPENSE_PAR_AN).flatMap((x) => x.sources), D.DEPENSE.ameBeneficiaires.source,
     ...Object.values(D.ASILE).flatMap((x) => [x.source ?? []].flat()), "programmeRN2024", "programmeNFP2024", "montaigneNFPmicro"];
   for (const c of cles) assert.ok(SOURCES[c], `source inconnue : ${c}`);
 });

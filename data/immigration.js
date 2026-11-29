@@ -58,8 +58,8 @@ export const ELOIGNEMENTS = {
   ecart: { annee: 2024, forces: 21601, source: "rapImmigration", page: 24 },
 };
 
-// DGEF, acquisitions de la nationalité française, ensemble (p. 105). 2025 non publié.
-export const NATIONALITE = { source: "dgefRapport2025", annees: [2021, 2022, 2023, 2024], n: [128560, 114483, 97288, 103661] };
+// Insee, acquisitions de la nationalité française, ensemble des procédures. 2021 à 2024 égaux aux chiffres DGEF.
+export const NATIONALITE = { source: "inseeNationalite", annees: [2021, 2022, 2023, 2024, 2025], n: [128560, 114483, 97288, 103661, 98139] };
 
 // OFPRA, annexe 1 du rapport d'activité ; CNDA, rapport d'activité. Mineurs compris.
 export const ASILE = {
@@ -130,6 +130,31 @@ export const DEPENSE = {
   ameBeneficiaires: { n: 465744, date: "30 septembre 2024", source: "rapSante" },
 };
 
+// Même découpage en 2025 (RAP 2025 IAI, p. 17, 43, 45 et 47 ; RAP 2025 Santé, p. 79).
+export const DEPENSE_2025 = {
+  annee: 2025,
+  mission: { p303: 1712080311, p104: 346063275, total: 2058143586, source: "rapImmigration2025" },
+  postes: [
+    { nom: "Hébergement des demandeurs d'asile", detail: "CADA, HUDA, CAES, CPH", euros: 984996932, source: "rapImmigration2025" },
+    { nom: "Allocation pour demandeur d'asile (ADA)", detail: "dont 102 M€ pour les déplacés d'Ukraine", euros: 314975229, source: "rapImmigration2025" },
+    { nom: "OFPRA", detail: "subvention et investissement", euros: 100803328, source: "rapImmigration2025" },
+    { nom: "Lutte contre l'immigration irrégulière", detail: "rétention, éloignements", euros: 196202926, source: "rapImmigration2025" },
+    { nom: "Accueil et intégration des primo-arrivants", detail: "programme 104", euros: 346063275, source: "rapImmigration2025" },
+    { nom: "Aide médicale de l'État (AME)", detail: "programme 183, action 02", euros: 1208740000, source: "rapSante2025" },
+  ],
+};
+
+// Mission IAI et AME, crédits de paiement exécutés, euros, chaque année depuis 2021.
+// Un seul périmètre : en 2024, les centres provisoires d'hébergement passent du programme 104 au 303, dans la mission (RAP 2024 IAI).
+// 2021 : M€ à deux décimales, rapport du Sénat sur la loi de règlement (le RAP 2021 n'est publié que sur budget.gouv.fr).
+export const DEPENSE_PAR_AN = {
+  2021: { mission: 1806.44e6, ame: 994.3e6, sources: ["senat792IAI", "senat792Sante"] },
+  2022: { mission: 2215102383, ame: 1014339828, sources: ["rapImmigration2023", "rapSante2023"] },
+  2023: { mission: 2268229761, ame: 1145986104, sources: ["rapImmigration2023", "rapSante2023"] },
+  2024: { mission: 2190724735, ame: 1159180000, sources: ["rapImmigration", "rapSante"] },
+  2025: { mission: 2058143586, ame: 1208740000, sources: ["rapImmigration2025", "rapSante2025"] },
+};
+
 // Insee, Enquête Emploi 2025, 15 à 64 ans, logements ordinaires, France hors Mayotte.
 export const EMPLOI = {
   annee: 2025,
@@ -147,8 +172,11 @@ export const OCDE = { source: "ocdeIMO2021", periode: "2006-2018", A: 1.02, B: 0
 // Études françaises : contribution nette « généralement comprise entre ± 0,5 % du PIB ».
 export const ETUDES_FR = { source: ["caeFocus72", "cepii2018"], bas: -0.5, haut: 0.5 };
 
-// PIB 2024 aux prix courants, Md€, pour passer des % du PIB aux Md€ (ordre de grandeur).
+// PIB 2024 aux prix courants, Md€ : base des conversions vers 2027 (models/residuels.js, models/servicespublics.js).
 export const PIB_2024 = { annee: 2024, md: 2935.2362, source: "eurostatPib" };
+
+// PIB de la dernière année publiée, Md€, pour passer des % du PIB aux Md€ (ordre de grandeur).
+export const PIB = { annee: 2025, md: 2991.0559, source: "eurostatPib" };
 
 // Institut Montaigne, détail des économies du RN sur l'immigration, Md€ par an. Une lecture, jamais une entrée.
 // droitCommun : prestations versées à tous les résidents, que la mesure retire aux étrangers.

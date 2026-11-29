@@ -246,8 +246,36 @@ export const SOURCES = {
     url: "https://ec.europa.eu/eurostat/databrowser/view/demo_pjan/default/table",
   },
   eurostatPib: {
-    titre: "Eurostat, nama_10_gdp, PIB de la France aux prix courants, 2024 : 2 935 236,2 M€, mise à jour du 27 novembre 2026",
+    titre: "Eurostat, nama_10_gdp, PIB de la France aux prix courants : 2024, 2 935 236,2 M€ ; 2025, 2 991 055,9 M€ (provisoires), mise à jour du 27 novembre 2026",
     url: "https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table",
+  },
+  rapImmigration2023: {
+    titre: "Rapport annuel de performances 2023, mission Immigration, asile et intégration : crédits de paiement exécutés 2022 et 2023, p. 14 et 15",
+    url: "https://www.assemblee-nationale.fr/dyn/contenu/visualisation/826962/file/Immigration,%20asile%20et%20integration",
+  },
+  rapImmigration2025: {
+    titre: "Rapport annuel de performances 2025, mission Immigration, asile et intégration : crédits de paiement exécutés, p. 16 et 17 ; OFPRA, p. 43 ; ADA, p. 45 ; hébergement, p. 47",
+    url: "https://www.assemblee-nationale.fr/dyn/contenu/visualisation/1109864/file/Immigration_asile_integration_IA.pdf",
+  },
+  rapSante2023: {
+    titre: "Rapport annuel de performances 2023, mission Santé : programme 183 action 02 Aide médicale de l'État, crédits de paiement 2022 et 2023, p. 14",
+    url: "https://questions.assemblee-nationale.fr/dyn/contenu/visualisation/826995/file/Sant%C3%A9",
+  },
+  rapSante2025: {
+    titre: "Rapport annuel de performances 2025, mission Santé : programme 183 action 02 Aide médicale de l'État, p. 14 et 79",
+    url: "https://www.assemblee-nationale.fr/dyn/dyn/contenu/visualisation/1109934/file/Sante_SA.pdf",
+  },
+  senat792IAI: {
+    titre: "Sénat, rapport n° 792 (2021-2022) sur le projet de loi de règlement 2021, tome II, annexe 16, mission Immigration, asile et intégration : exécution 2021",
+    url: "https://www.senat.fr/rap/l21-792-216/l21-792-2161.pdf",
+  },
+  senat792Sante: {
+    titre: "Sénat, rapport n° 792 (2021-2022) sur le projet de loi de règlement 2021, tome II, annexe 28, mission Santé : exécution de l'aide médicale de l'État 2019 à 2021",
+    url: "https://www.senat.fr/rap/l21-792-228/l21-792-2281.pdf",
+  },
+  inseeNationalite: {
+    titre: "Insee, acquisitions de la nationalité française, 9 juillet 2026",
+    url: "https://www.insee.fr/fr/statistiques/2381644",
   },
   rapSante: {
     titre: "Rapport annuel de performances 2024, mission Santé : programme 183 action 02 Aide médicale de l'État, p. 14 et 83",
