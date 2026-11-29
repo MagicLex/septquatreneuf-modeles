@@ -1,6 +1,10 @@
 import { FISCALITE as FISC, ENTREES } from "./fiscalite.js";
-import { ENTREES as ENTREES_SMIC } from "./smic.js";
+import { ENTREES as ENTREES_SMIC, SMIC } from "./smic.js";
 import { SOURCES_TVA_MENAGE } from "./tva-menage.js";
+import { blocage } from "../models/prix.js";
+import { DONNEES as DONNEES_PRIX, SOURCES_PRIX } from "./prix.js";
+import { indexation } from "../models/fonctionpublique.js";
+import { MONTAIGNE_INDEXATION } from "./fonctionpublique.js";
 
 const FISCALITE = FISC.mesures;
 const MONTAIGNE = ENTREES.montaigne;
@@ -65,11 +69,19 @@ const ligneRetraite = (k, cat) => {
   return { poste: m.poste, md: dixiemes(m.financesPubliques.central), bas: dixiemes(m.financesPubliques.bas), haut: dixiemes(m.financesPubliques.haut), systeme: dixiemes(m.systeme.central), mdMontaigne: MONTAIGNE_RETRAITES[k], modele: "retraites", cat };
 };
 
+
+// Lignes prix et salaires (design prices-wages) : md = central, bas et haut = fourchette du coût.
+const fourchette = (f) => ({ md: dixiemes(f.central), bas: dixiemes(f.bas), haut: dixiemes(f.haut) });
+const SMIC_FP = SMIC.financesPubliques.hypotheses;
+const smicFP = { bas: SMIC_FP.bas.cout, central: SMIC_FP.central.cout, haut: SMIC_FP.haut.cout };
+const indexationFP = { bas: indexation("bas"), central: indexation("central"), haut: indexation("haut") };
+
 export const SOURCES = {
   ...ENTREES.sources,
   ...ENTREES_SMIC.sources,
   ...SOURCES_TVA_MENAGE,
   ...SOURCES_RESIDUELS,
+  ...SOURCES_PRIX,
   montaigneRN: {
     titre: "Institut Montaigne, Législatives 2024, synthèse Rassemblement national",
     url: "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/synthese",
@@ -301,7 +313,7 @@ export const PROGRAMMES = {
     depenses: [
       ligneRetraite("RN", "depensePublique"),
       { poste: "TVA à 5,5 % sur l'énergie", md: FISCALITE.tvaEnergie.central, modele: "fiscalite", fiscalite: "tvaEnergie", mdMontaigne: MONTAIGNE.tvaEnergie.md, cat: "tva" },
-      { poste: "TVA supprimée sur les produits essentiels (si forte inflation)", md: 6.7, cat: "tva" },
+      { poste: "TVA supprimée sur les produits essentiels (si forte inflation)", ...fourchette(FISCALITE.tvaEssentiels), modele: "fiscalite", fiscalite: "tvaEssentiels", mdMontaigne: MONTAIGNE.tvaEssentiels.mdSynthese, cat: "tva" },
       { poste: "Impôt sur le revenu supprimé avant 30 ans", md: FISCALITE.irMoins30.central, modele: "fiscalite", fiscalite: "irMoins30", mdMontaigne: MONTAIGNE.irMoins30.md, cat: "impotRevenu" },
       { poste: "Part fiscale complète dès le 2e enfant", md: FISCALITE.part2eEnfant.central, modele: "fiscalite", fiscalite: "part2eEnfant", mdMontaigne: MONTAIGNE.part2eEnfant.md, cat: "impotRevenu" },
       { poste: "Abattement de 120 000 € par enfant sur les successions", md: FISCALITE.successionsRn.central, modele: "fiscalite", fiscalite: "successionsRn", mdMontaigne: MONTAIGNE.successionsRn.md, cat: "impotRevenu" },
@@ -335,13 +347,13 @@ export const PROGRAMMES = {
     source: "montaigneNFP",
     depenses: [
       ligneRetraite("NFP", "depensePublique"),
-      { poste: "Smic à 1 600 € net", md: 19, cat: "depensePublique" },
+      { poste: "Smic à 1 600 € net", ...fourchette(smicFP), modele: "smic", mdMontaigne: ENTREES_SMIC.montaigne.coutMd, cat: "cotisationsEmployeurs" },
       ligneRetraite("NFPindexation", "depensePublique"),
       // Le périscolaire, sans base officielle, garde la composante Montaigne, affichée comme telle (docs/PHILOSOPHY.md).
       ligneService("ecole", "Gratuité intégrale à l'école", MONTAIGNE_SP.ecole, { partMontaigne: SERVICES.ecole.periscolaire.central, partMontaigneLibelle: "activités périscolaires" }),
       ligneService("autonomie", "Garantie d'autonomie des jeunes", MONTAIGNE_SP.autonomie),
-      { poste: "Indexation des salaires sur l'inflation", md: 10.5, cat: "depensePublique" },
-      { poste: "Blocage des prix des produits essentiels", md: 9, cat: "depensePublique" },
+      { poste: "Indexation des salaires sur l'inflation", ...fourchette(indexationFP), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_INDEXATION.md, cat: "depensePublique" },
+      { poste: "Blocage des prix des produits essentiels", ...fourchette(blocage()), modele: "prix", mdMontaigne: DONNEES_PRIX.montaigne.synthese, cat: "depensePublique" },
       { poste: "AAH au niveau du Smic", md: FISCALITE.aahSmicNfp.central, modele: "fiscalite", fiscalite: "aahSmicNfp", mdMontaigne: MONTAIGNE.aahSmicNfp.md, cat: "depensePublique" },
       ligneService("cultureSport", "Culture à 1 % du PIB, sport à 1 % du budget de l'État", MONTAIGNE_SP.cultureSport),
       { poste: "Point d'indice des fonctionnaires +10 %", md: dixiemes(haussePoint(10)), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_FP.pointNFP.md, cat: "depensePublique" },

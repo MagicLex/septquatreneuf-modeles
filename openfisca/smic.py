@@ -6,6 +6,7 @@ net, writes data/smic.js, a plain ES module the browser can import. Run from mod
     .venv/bin/python openfisca/smic.py
 """
 import json
+from bisect import bisect_left
 from importlib.metadata import version
 from pathlib import Path
 
@@ -108,6 +109,125 @@ def horaire_cible(net, mois, smic):
     return round(haut, 4)
 
 
+# Public-finance cost in 2027 (design prices-wages, r2). Cells: Insee 2025 net EQTP centiles, carried to 2027.
+# Levies per worker = labour cost after relief − net wage (OpenFisca). The relief keeps the Smic of
+# 1 January 2026 (décret n° 2026-509), so a higher Smic lowers each worker's relief rate.
+
+def travailleurs(tbs, bruts, mois, bandeaux=False):
+    n = len(bruts)
+    ind = {f"i{i}": {"date_naissance": {"ETERNITY": "1990-01-01"}, "salaire_de_base": {mois: b},
+                     "contrat_de_travail": {mois: "temps_plein"}, "heures_remunerees_volume": {mois: HEURES},
+                     "effectif_entreprise": {mois: 60}} for i, b in enumerate(bruts)}
+    case = {"individus": ind, "foyers_fiscaux": {f"f{i}": {"declarants": [f"i{i}"]} for i in range(n)},
+            "menages": {f"m{i}": {"personne_de_reference": [f"i{i}"]} for i in range(n)},
+            "familles": {f"x{i}": {"parents": [f"i{i}"]} for i in range(n)}}
+    s = SimulationBuilder().build_from_entities(tbs, case)
+    cout, net, alleg = (s.calculate(v, mois) for v in ("cout_du_travail", "salaire_net", "allegement_general"))
+    if bandeaux:
+        alleg = alleg + s.calculate("allegement_cotisation_maladie", mois) + s.calculate("allegement_cotisation_allocations_familiales", mois)
+    return [{"brut": b, "cout": float(c), "net": float(x), "prelevements": float(c - x), "allegement": float(a)}
+            for b, c, x, a in zip(bruts, cout, net, alleg)]
+
+
+def brut_depuis_net(tbs, nets, mois):
+    """Gross monthly wage paying each net, by interpolation on a 10 € grid."""
+    grille = [800 + 10 * i for i in range(2400)]
+    vus = [t["net"] for t in travailleurs(tbs, grille, mois)]
+    out = []
+    for x in nets:
+        j = min(max(bisect_left(vus, x), 1), len(vus) - 1)
+        out.append(grille[j - 1] + (grille[j] - grille[j - 1]) * (x - vus[j - 1]) / (vus[j] - vus[j - 1]))
+    return out
+
+
+def cellules(f):
+    """(net 2025, weight): c5 stands for the bottom 6 %, c6 to c99 for one percent each."""
+    c = f["centilesNet2025"]["valeurs"]
+    return [(v, (0.06 if k == "c5" else 0.01)) for k, v in c.items()]
+
+
+def diffusion(x, hyp, d):
+    if hyp == "bas":
+        return 0.0
+    for lo, hi, coef in d[hyp]:
+        if lo <= x < hi:
+            return coef
+    if hyp == "haut" and 1.2 <= x < d["hautNulleA"]:
+        return d["haut"][-1][2] * (d["hautNulleA"] - x) / (d["hautNulleA"] - 1.2)
+    return 0.0
+
+
+def are_mensuelle(tbs, brut, instant):
+    a = tbs.parameters(instant).chomage.allocations_assurance_chomage.are.allocation
+    sjr = brut * 12 / 365
+    jour = min(max(a.partie_prop * sjr + a.partie_fixe, a.pourcentage_sjr_seuil * sjr, a.minimum_hors_mayotte), a.pourcentage_sjr_plafond * sjr)
+    return jour * 30.42
+
+
+def finances_publiques(e, smic, cible, grille):
+    f = e["financesPubliques"]
+    mois, instant = "2027-06", "2027-06-01"
+    effectif = f["eqtp2025Milliers"]["valeur"] * 1000
+    s0 = smic * (1 + f["revalorisationSmic2027"]["valeur"])
+    s1 = cible
+    d_smic = s1 / s0 - 1
+    apres = avec_smic(s1)
+    cel = cellules(f)
+    bruts25 = brut_depuis_net(TBS, [v for v, _ in cel], "2025-06")
+    croissance = (1 + f["croissanceSalaires"]["2026"]) * (1 + f["croissanceSalaires"]["2027"])
+    smic25 = f["smicHoraire2025"]
+    multiples = [b / (smic25 * HEURES) for b in bruts25]
+    avant = [m * s0 * HEURES if m < 1 else max(b * croissance, s0 * HEURES) for m, b in zip(multiples, bruts25)]
+    x0 = [b / (s0 * HEURES) for b in avant]
+    t0 = travailleurs(TBS, avant, mois)
+
+    # R-a: total relief on the 2025 rule (general reduction plus the health and family bands) against the Groupe
+    # d'experts sur le Smic, 2025 report (76,8 Md€, all funds; the PLFSS figure covers the general regime only).
+    r = f["reproduction"]
+    t25 = travailleurs(TBS, bruts25, "2025-06", bandeaux=True)
+    reduction2025 = sum(w * effectif * 12 * t["allegement"] for (_, w), t in zip(cel, t25)) / 1e9
+
+    menages = {k: g["cas"][-1] for k, g in grille.items()}
+    transfert = {k: sum(c["apres"][p] - c["avant"][p] for p in ("primeActivite", "aideLogement", "prestationsFamiliales", "rsa"))
+                 - (c["apres"]["impotRevenu"] - c["avant"]["impotRevenu"]) for k, c in menages.items()}
+
+    # bas: within-quarter spillover, couple household; central: one-year spillover, mean household;
+    # haut (adverse): no spillover, single household, plus the Kramarz and Philippon job losses.
+    scenarios = {"bas": ("haut", "couple", False), "central": ("central", None, False), "haut": ("bas", "seul", True)}
+    res = {}
+    for hyp, (diff, menage, emplois_perdus) in scenarios.items():
+        nouveaux = []
+        for x, b in zip(x0, avant):
+            if x < 1:
+                nouveaux.append(x * s1 * HEURES)
+            else:
+                nouveaux.append(max(s1 * HEURES, b * (1 + diffusion(x, diff, f["diffusion"]) * d_smic)))
+        t1 = travailleurs(apres, nouveaux, mois)
+        poids = [w * effectif for _, w in cel]
+        prelev = sum(p * 12 * (b["prelevements"] - a["prelevements"]) for p, a, b in zip(poids, t0, t1)) / 1e9
+        allegement = sum(p * 12 * (b["allegement"] - a["allegement"]) for p, a, b in zip(poids, t0, t1)) / 1e9
+        releves = sum(p for p, x in zip(poids, x0) if x < s1 / s0)
+        tr = (transfert["couple"] + transfert["seul"]) / 2 if menage is None else transfert[menage]
+        transferts = releves * 12 * tr / 1e9
+        a = f["agentsPublics"]
+        ecart_public = max(0.0, s1 * HEURES - a["indiceMinimum2027"] * a["pointMensuel"] * (1 + a["haussePointNfp"]))
+        public = a["agentsPresMinimum"] * ecart_public * 12 * (1 + a["tauxEmployeur"]) / 1e9 if hyp == "haut" else 0.0
+        emplois, perte_emplois = 0.0, 0.0
+        if emplois_perdus:
+            k = f["kramarzPhilippon"]
+            for p, x, a0, a1 in zip(poids, x0, t0, t1):
+                if 0.95 <= x < s1 / s0:
+                    n = p * k["probaSortie"] * -k["elasticite"] * (a1["cout"] / a0["cout"] - 1)
+                    emplois += n
+                    perte_emplois += n * 12 * (a1["prelevements"] + are_mensuelle(apres, a1["brut"], instant)) / 1e9
+        cout = -prelev + transferts + public + perte_emplois
+        res[hyp] = {"cout": cout, "prelevements": prelev, "allegements": allegement, "transferts": transferts,
+                    "remunerationsPubliques": public, "emploisPerdus": emplois, "coutEmplois": perte_emplois, "releves": releves}
+    return {"smicHoraire2027": round(s0, 4), "smicHoraireCible": s1, "hausseSmic": round(d_smic, 4),
+            "allegements2025Md": round(reduction2025, 2), "allegements2025Experts": r["allegements2025Md"],
+            "hypotheses": {h: {k: round(v, 3) for k, v in d.items()} for h, d in res.items()}}
+
+
 def main():
     e = json.loads(ENTREES.read_text())
     mois, zone = e["mois"], e["zone"]
@@ -134,6 +254,7 @@ def main():
         "smicNetCible": e["smicNetCible"],
         "grille": grille,
     }
+    sortie["financesPubliques"] = finances_publiques(e, smic, cible, grille)
     js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)
     SORTIE.write_text(
         "// Généré par openfisca/smic.py depuis data/smic-entrees.json. Ne pas éditer à la main.\n"
