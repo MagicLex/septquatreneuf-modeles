@@ -33,8 +33,10 @@ export const PARTIS = [
 // ou où le candidat nomme le parti ; null quand aucune n'est trouvée (DESIGNATIONS.md). Sans désignation, sa plateforme ne compte pas.
 export const CANDIDATS = {
   LFI: { nom: "Jean-Luc Mélenchon", url: "https://melenchon2027.fr", lu: "2026-11-29", citation: "Mélenchon 2027 : Soutenez ma candidature à l'élection présidentielle", designation: null },
-  Renaissance: { nom: "Gabriel Attal", url: "https://attalpresident.fr", lu: "2026-11-29", citation: "Je suis candidat à l'élection présidentielle pour débloquer l'avenir et faire en sorte que chaque génération vive mieux que la précédente.", designation: null },
-  Horizons: { nom: "Édouard Philippe", url: "https://www.edouardphilippe.fr/edouard-philippe", lu: "2026-11-29", citation: "Depuis deux ans, je suis candidat à l'élection présidentielle", designation: null },
+  Renaissance: { nom: "Gabriel Attal", url: "https://attalpresident.fr", lu: "2026-11-29", citation: "Je suis candidat à l'élection présidentielle pour débloquer l'avenir et faire en sorte que chaque génération vive mieux que la précédente.",
+    designation: { url: "https://attalpresident.fr", lu: "2026-11-29", citation: "Vos données (prénom, code postal, adresse e-mail) sont transmises au parti Renaissance, responsable du traitement (association loi 1901, n° W943004354), pour vous tenir informé(e) de la campagne pour l'élection présidentielle de 2027" } },
+  Horizons: { nom: "Édouard Philippe", url: "https://www.edouardphilippe.fr/edouard-philippe", lu: "2026-11-29", citation: "Depuis deux ans, je suis candidat à l'élection présidentielle",
+    designation: { url: "https://horizonsleparti.fr/discours-dedouard-philippe-lors-de-son-grand-meeting-a-ladidas-arena-5-juillet-2026/", lu: "2026-11-29", citation: "Ici, avec vous tous, aujourd’hui, nous lançons cette campagne présidentielle !" } },
 };
 
 // Un contre-budget qui se décrit lui-même par rapport au budget du Gouvernement : la page cite sa description à côté du test.

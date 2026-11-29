@@ -57,7 +57,7 @@ test("texte de programme aujourd'hui : plateforme d'abord, sinon contre-budget c
   const programme = Object.fromEntries(PARTIS.map((p) => [p.court, texteProgramme(p.court, TEXTES, ANNEE_DEBAT, contexte(p))?.type ?? null]));
   assert.deepEqual(programme, {
     LFI: "plateforme", PS: "plateforme", Écologistes: "plateforme", PCF: null, RN: null, UDR: null, LR: null,
-    Renaissance: null, MoDem: "contreBudget", Horizons: null,
+    Renaissance: "plateforme", MoDem: "contreBudget", Horizons: "plateforme",
   });
 });
 
@@ -131,14 +131,13 @@ test("éditeur : chaque texte de programme a un éditeur valide ; une plateforme
   }
   for (const t of TEXTES.filter((t) => ["plateforme", "contreBudget"].includes(t.type))) assert.ok(t.editeur, t.id);
   // Sans déclaration de candidature, la plateforme ne compte pas ; un contre-budget d'un autre groupe non plus.
-  // Déclaration de candidature sans page de désignation : la plateforme ne compte pas (Attal, Philippe aujourd'hui).
+  // Sans page de désignation, la plateforme d'un candidat ne compte pas (même règle pour Attal et Philippe).
   for (const k of ["Renaissance", "Horizons"]) {
-    assert.ok(CANDIDATS[k].citation);
-    assert.equal(CANDIDATS[k].designation, null);
-    assert.equal(texteProgramme(k, TEXTES, ANNEE_DEBAT, contexte(PARTIS.find((p) => p.court === k))), null);
+    const p = PARTIS.find((x) => x.court === k);
+    assert.equal(texteProgramme(k, TEXTES, ANNEE_DEBAT, contexte(p)).type, "plateforme");
+    const sans = { ...CANDIDATS, [k]: { ...CANDIDATS[k], designation: null } };
+    assert.equal(texteProgramme(k, TEXTES, ANNEE_DEBAT, { candidats: sans, groupe: p.groupe }), null);
   }
-  const designe = { ...CANDIDATS, Renaissance: { ...CANDIDATS.Renaissance, designation: { url: "https://x", citation: "candidat de Renaissance", lu: "2026-11-29" } } };
-  assert.equal(texteProgramme("Renaissance", TEXTES, ANNEE_DEBAT, { candidats: designe, groupe: "EPR" }).type, "plateforme");
   assert.equal(editeurValide({ editeur: "groupe:DEM" }, "Renaissance", { groupe: "EPR" }), false);
   assert.equal(texteProgramme("MoDem", TEXTES, ANNEE_DEBAT, contexte(PARTIS.find((p) => p.court === "MoDem"))).id, "modem2027");
   assert.ok(DESCRIPTIONS.modem2027.length >= 1);
