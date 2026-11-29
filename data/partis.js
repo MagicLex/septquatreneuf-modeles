@@ -136,6 +136,9 @@ export const TEXTES = [
   {"id": "lfiCF748", "parti": "LFI", "type": "amendement", "titre": "amendement I-CF748 PLF 2025", "date": "2024-10-13", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/CION_FIN/CF748.pdf"},
   {"id": "lfiI1933", "parti": "LFI", "type": "amendement", "titre": "amendement I-1933 PLF 2025", "date": "2024-10-18", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/AN/1933.pdf"},
   {"id": "lfiI2677", "parti": "LFI", "type": "amendement", "titre": "amendement I-2677 PLF 2026", "date": "2025-10-22", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/1906A/AN/2677.pdf"},
+  {"id": "lfi1433", "parti": "LFI", "type": "amendement", "titre": "amendement 1433 PLF 2026, nouvelle lecture", "date": "2026-01-09", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/2247/AN/1433.pdf"},
+  {"id": "lfiI1069", "parti": "LFI", "type": "amendement", "titre": "amendement I-1069 PLF 2027", "date": "2026-10-08", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/1069.pdf"},
+  {"id": "lfiI1085", "parti": "LFI", "type": "amendement", "titre": "amendement I-1085 PLF 2027", "date": "2026-10-08", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/1085.pdf"},
 ];
 
 // Une position : un parti, un sujet, une année, le texte et son extrait mot pour mot ; url quand la page citée n'est pas celle du texte.
