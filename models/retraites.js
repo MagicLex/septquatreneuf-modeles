@@ -4,7 +4,8 @@
 // Coût pour le système de retraite (tous régimes obligatoires, prestations moins cotisations retraite) :
 //   R23  = rendement des mesures d'âge 2023 − mesures d'accompagnement − suspension
 //   R10  = (g62 + g67) · PIB · (1 + h)        effets Drees de 2010, h : régimes hors du champ Drees
-//   RN   = s · (R23 + (g62 + gD) · PIB · (1 + h)) + (1 − s) · R23, haut + D_haut (durée à 160 trimestres)
+//   RN   = s · (R23 + (g62 + gD) · PIB · (1 + h)) + (1 − s) · R23, haut + D_haut (durée à 160 trimestres),
+//          centre et haut + D_autres (168 trimestres pour les autres)
 //   MiCo = N · max(0, cible − pension) · 12   cible : Smic NFP de 1 600 € net, en brut
 //   Aspa = Σ bénéficiaires · max(0, seuil · uc − plafond) · 12
 //   RSA  = nouveaux retraités · part passée au RSA · trimestres · (Mico / 172) · 12
@@ -68,12 +69,33 @@ export const abrogationRN = (autres = true) =>
   });
 
 // Durée requise ramenée à 160 trimestres : haut de fourchette RN seulement (data/retraites.js, dureeRN).
-// D_haut = (Δq / 4) · c27 · p, dépenses seules ; F_D = D_haut · (1 − ω + C / A), ω à sa borne basse.
+// D_haut = (Δq / 4) · c27 · p, dépenses seules ; F_D = D_haut · (1 + C / A). ω = 0 : une durée n'est pas l'âge de 60 à 62 ans
+// qu'évalue le chiffre de 2010 (cor2022) ; avec ω à sa borne basse, il est publié en sensibilité.
 export function dureeRNHaut() {
   const d = D.dureeRN;
   const p = D.revalorisation[2025] * D.revalorisation[2026] * D.revalorisation[2027].haut;
   const systeme = ((d.trimestresLoi - d.trimestresRN) / 4) * d.depenses2027Md2024.haut * p;
-  return { systeme, financesPubliques: systeme * (1 - D.autresDepenses.part.bas + d.cour2035.C / d.cour2035.A) };
+  return { systeme, financesPubliques: systeme * (1 + d.cour2035.C / d.cour2035.A), sensibiliteOmega: systeme * (1 - D.autresDepenses.part.bas + d.cour2035.C / d.cour2035.A) };
+}
+
+// Durée requise réduite de Δq trimestres pour une part des départs (data/retraites.js, courTrimestre), pour chaque parti :
+// D = part · Δq · c27 · p, c27 solde du système ; finances publiques F = D · (1 + C / (A + B)), ω = 0 comme pour D_haut.
+// Sensibilité : F avec ω, les autres dépenses sociales évitées de la réforme de 2010.
+export function effetDuree(dq, part) {
+  const { A, B, C } = D.dureeRN.cour2035;
+  const entrees = { part, c: D.courTrimestre.solde2027Md2024, r27: D.revalorisation[2027] };
+  const sys = (x) => x.part * dq * x.c * D.revalorisation[2025] * D.revalorisation[2026] * x.r27;
+  return {
+    systeme: fourchette(sys, entrees),
+    financesPubliques: fourchette((x) => sys(x) * (1 + C / (A + B)), entrees),
+    sensibiliteOmega: fourchette((x) => sys(x) * (1 - x.omega + C / (A + B)), { ...entrees, omega: D.autresDepenses.part }),
+  };
+}
+
+// RN, « 42 annuités pour les autres » : de 169 à 168 trimestres pour la part 1 − s, au centre et au haut de fourchette.
+export function dureeAutres() {
+  const s = D.carrieresLongues.partAvant20;
+  return effetDuree(D.dureeAutres.trimestresLoi - D.dureeAutres.trimestresRN, { bas: 1 - s.haut, central: 1 - s.central, haut: 1 - s.bas });
 }
 
 // Minimum contributif porté au Smic NFP (règle R3 : le Smic du programme, 1 600 € nets).
@@ -159,6 +181,7 @@ export function mesures() {
   const fpRN = financesPubliques(rn, somme(e23, fois(e10, s)));
   const fpRNbas = financesPubliques(rnBas, somme(fois(e23, s), fois(e10, s)));
   const duree = dureeRNHaut();
+  const autres = dureeAutres();
 
   const age = somme(r23(), r10());
   const fpAge = financesPubliques(age, somme(e23, e10));
@@ -167,9 +190,9 @@ export function mesures() {
   return {
     RN: {
       poste: "Abrogation de la réforme des retraites",
-      systeme: { ...rn, bas: rnBas.bas, haut: rn.haut + duree.systeme },
-      financesPubliques: { ...fpRN, bas: fpRNbas.bas, haut: fpRN.haut + duree.financesPubliques },
-      composantes: { r23: r23(), r10: r10(["age62", "duree2014"]), dureeHaut: duree },
+      systeme: { bas: rnBas.bas, central: rn.central + autres.systeme.central, haut: rn.haut + duree.systeme + autres.systeme.haut },
+      financesPubliques: { bas: fpRNbas.bas, central: fpRN.central + autres.financesPubliques.central, haut: fpRN.haut + duree.financesPubliques + autres.financesPubliques.haut },
+      composantes: { r23: r23(), r10: r10(["age62", "duree2014"]), dureeHaut: duree, dureeAutres: autres },
     },
     NFP: {
       poste: "Retraite à 60 ans et minimum contributif",

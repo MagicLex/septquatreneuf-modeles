@@ -40,7 +40,7 @@ export const SOURCES_RETRAITES = {
     url: "https://www.cor-retraites.fr/sites/default/files/2024-03/Doc_11_RACL_FPE.pdf",
   },
   ccomptes2025: {
-    titre: "Cour des comptes, Situation financière et perspectives du système de retraites, février 2025, graphique 33 p. 74, tableau 7 p. 75 et note 132 (modèle Prisme de la Cnav)",
+    titre: "Cour des comptes, Situation financière et perspectives du système de retraites, février 2025, graphique 33 p. 74, tableau 7 p. 75, note 132, tableau 12 p. 93 et annexe 3, tableau 13 p. 94 et graphique 38 p. 95 (modèle Prisme de la Cnav)",
     url: "https://www.vie-publique.fr/files/rapport/pdf/297428.pdf",
   },
   ccomptes2026: {
@@ -222,6 +222,25 @@ export const DONNEES = {
     trimestresRN: 160,
     depenses2027Md2024: { bas: 0.8, central: 0.95, haut: 1.1 },
     cour2035: { A: 3.1, B: 0.8, C: 3.2 },
+  },
+
+  // Durée requise réduite d'un trimestre, effet de la Cour (ccomptes2025, annexe 3, modèle Prisme de la Cnav) : dès la
+  // génération 1964, « qui part en retraite en 2027 », solde tous régimes (cotisations comprises), lu sur le graphique 38
+  // p. 95 : 0,41 Md€ 2024 en 2027 (0,35 à 0,45), environ 1,0 en 2035. Sert à tout trimestre de durée, pour chaque parti.
+  courTrimestre: {
+    solde2027Md2024: { bas: 0.35, central: 0.41, haut: 0.45 },
+    solde2035Md2024: 1.0,
+  },
+
+  // « 42 annuités pour les autres » : 168 trimestres. Sans la réforme de 2023, la loi de 2014 requiert 169 trimestres
+  // pour les générations 1964 à 1966 (ccomptes2025, p. 73 et tableau 12 p. 93) ; en 2027, les autres partent à 62 ans
+  // (générations 1964 et 1965) : un trimestre.
+  dureeAutres: {
+    trimestresLoi: 169,
+    trimestresRN: 168,
+    generations2027: [1964, 1965],
+    // Loi de 2014 : 170 trimestres de la génération 1967 à 1969, qui a 62 ans en 2029.
+    generationSuivante: { generation: 1967, trimestres: 170 },
   },
 
   // Minimum contributif (Cnav) : 4 686 000 bénéficiaires en 2023 (ccomptes2026) ; 42 % ont une carrière complète

@@ -23,20 +23,20 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 48,9, NFP 159,9", () => {
-  proche(soldeStatique(RN), 48.92, 0.005);
+test("solde statique : RN 49,6, NFP 159,9", () => {
+  proche(soldeStatique(RN), 49.62, 0.005);
   proche(soldeStatique(NFP), 159.92, 0.005);
 });
 
-test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,0", () => {
+test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,3", () => {
   const r = simuler(RN);
-  proche(r.dPIB, 68.77, 0.005);
-  proche(r.deficit, 17.97, 0.005);
+  proche(r.dPIB, 69.61, 0.005);
+  proche(r.deficit, 18.30, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,2, NFP 70,4", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,5, NFP 70,4", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
-  proche(simuler(RN, h).deficit, 22.16, 0.005);
+  proche(simuler(RN, h).deficit, 22.50, 0.005);
   proche(simuler(NFP, h).deficit, 70.39, 0.005);
 });
 
@@ -44,11 +44,11 @@ test("le multiplicateur neutre annule bien le déficit", () => {
   for (const p of [RN, NFP]) proche(simuler(p, { mult: multiplicateurNeutre(p) }).deficit, 0, 1e-9);
 });
 
-test("sur 1 000 € de coût RN : 87 immigration, 117 autres, 795 reste, 100 cases", () => {
+test("sur 1 000 € de coût RN : 87 immigration, 116 autres, 798 reste, 100 cases", () => {
   const [im, au, re] = sur1000(RN);
-  proche(im.euros, 87.5, 0.1);
-  proche(au.euros, 117.1, 0.1);
-  proche(re.euros, 795.4, 0.1);
+  proche(im.euros, 86.5, 0.1);
+  proche(au.euros, 115.8, 0.1);
+  proche(re.euros, 797.7, 0.1);
   assert.equal(im.cases + au.cases + re.cases, 100);
 });
 
@@ -114,9 +114,9 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 19,9, NFP 59,2, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 20,2, NFP 59,2, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
-  proche(r.RN.mediane, 19.93, 0.01);
+  proche(r.RN.mediane, 20.21, 0.01);
   proche(r.NFP.mediane, 59.20, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
@@ -317,13 +317,13 @@ test("retraites : abaque du COR, 0,2 point de PIB pour 0,3 an d'âge moyen, coh�
   assert.ok(Math.abs(parAnDrees / parAnCOR - 1) < 0.15, `${parAnDrees} contre ${parAnCOR}`);
 });
 
-test("retraites 2027, Md€ pour les finances publiques : RN 6,5, NFP 43,9, indexation 6,3", async () => {
+test("retraites 2027, Md€ pour les finances publiques : RN 7,2, NFP 43,9, indexation 6,3", async () => {
   const r = (await import("../models/retraites.js")).mesures();
-  proche(r.RN.financesPubliques.central, 6.53, 0.01);
+  proche(r.RN.financesPubliques.central, 7.22, 0.01);
   proche(r.RN.financesPubliques.bas, 1.84, 0.01);
-  proche(r.RN.financesPubliques.haut, 14.92, 0.01);
-  proche(r.RN.systeme.central, 7.54, 0.01);
-  proche(r.RN.systeme.haut, 13.32, 0.01);
+  proche(r.RN.financesPubliques.haut, 16.49, 0.01);
+  proche(r.RN.systeme.central, 7.92, 0.01);
+  proche(r.RN.systeme.haut, 13.75, 0.01);
   proche(r.NFP.financesPubliques.central, 43.88, 0.01);
   proche(r.NFP.systeme.central, 49.99, 0.01);
   proche(r.NFPindexation.financesPubliques.central, 6.34, 0.01);
@@ -348,11 +348,43 @@ test("retraites : durée à 160 trimestres, terme de la Cour au haut de fourchet
   const d = r.dureeRNHaut();
   const p = D.revalorisation[2025] * D.revalorisation[2026] * D.revalorisation[2027].haut;
   proche(d.systeme, (11 / 4) * 1.1 * p, 1e-9);
-  proche(d.financesPubliques, d.systeme * (1 - D.autresDepenses.part.bas + 3.2 / 3.1), 1e-9);
+  proche(d.financesPubliques, d.systeme * (1 + 3.2 / 3.1), 1e-9);
+  proche(d.sensibiliteOmega, d.systeme * (1 - D.autresDepenses.part.bas + 3.2 / 3.1), 1e-9);
   const m = r.mesures().RN;
-  proche(m.systeme.central, r.abrogationRN().central, 1e-12);
+  const a = r.dureeAutres().systeme;
+  proche(m.systeme.central, r.abrogationRN().central + a.central, 1e-12);
   proche(m.systeme.bas, r.abrogationRN(false).bas, 1e-12);
-  proche(m.systeme.haut, r.abrogationRN().haut + d.systeme, 1e-12);
+  proche(m.systeme.haut, r.abrogationRN().haut + d.systeme + a.haut, 1e-12);
+});
+
+test("retraites : 42 annuités pour les autres, de 169 à 168 trimestres (Cour, graphique 38, DAR − 1 trimestre)", async () => {
+  const r = await import("../models/retraites.js");
+  const D = DONNEES_RETRAITES;
+  const d = D.dureeAutres;
+  const q = D.courTrimestre;
+  assert.equal(d.trimestresLoi, 169);
+  assert.equal(d.trimestresRN, 168);
+  assert.deepEqual(q.solde2027Md2024, { bas: 0.35, central: 0.41, haut: 0.45 });
+  // Lecture contrôlée par la Cour, p. 95 : un trimestre fait « de l'ordre de quatre fois » moins qu'un an,
+  // et le milliard n'est atteint « à la baisse en 2034 seulement ».
+  const ratio = (D.dureeRN.cour2035.A + D.dureeRN.cour2035.B) / q.solde2035Md2024;
+  assert.ok(ratio > 3 && ratio < 5, `ratio ${ratio}`);
+  assert.ok(q.solde2027Md2024.haut < 1);
+  const p = (r27) => D.revalorisation[2025] * D.revalorisation[2026] * r27;
+  const s = D.carrieresLongues.partAvant20;
+  const x = r.dureeAutres();
+  proche(x.systeme.central, (1 - s.central) * 1 * 0.41 * p(D.revalorisation[2027].central), 1e-12);
+  proche(x.systeme.haut, (1 - s.bas) * 1 * 0.45 * p(D.revalorisation[2027].haut), 1e-12);
+  // ω = 0 dans la fourchette (règle R4, expost-pensions-r2) ; ω de 2010 en sensibilité.
+  proche(x.financesPubliques.central, x.systeme.central * (1 + 3.2 / 3.9), 1e-12);
+  proche(x.financesPubliques.haut, x.systeme.haut * (1 + 3.2 / 3.9), 1e-12);
+  proche(x.sensibiliteOmega.central, x.systeme.central * (1 - D.autresDepenses.part.central + 3.2 / 3.9), 1e-12);
+  d.trimestresLoi = 170;
+  try {
+    proche(r.dureeAutres().systeme.central, 2 * x.systeme.central, 1e-12);
+  } finally {
+    d.trimestresLoi = 169;
+  }
 });
 
 test("économies RN : entrées citées (Drees 12 218, Cnaf 15,6 %, AME 1 340 et 1 137,3, hôpital 61,5 %, audiovisuel hors France Médias Monde 3 509,52)", async () => {
