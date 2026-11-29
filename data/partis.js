@@ -32,22 +32,22 @@ export const PARTIS = [
 // Candidats déclarés : déclaration lue sur le site du candidat. designation : page où le parti nomme le candidat comme le sien,
 // ou où le candidat nomme le parti ; null quand aucune n'est trouvée (DESIGNATIONS.md). Sans désignation, sa plateforme ne compte pas.
 export const CANDIDATS = {
-  LFI: { nom: "Jean-Luc Mélenchon", url: "https://melenchon2027.fr", lu: "2026-11-29", citation: "Mélenchon 2027 : Soutenez ma candidature à l'élection présidentielle", designation: null },
-  Renaissance: { nom: "Gabriel Attal", url: "https://attalpresident.fr", lu: "2026-11-29", citation: "Je suis candidat à l'élection présidentielle pour débloquer l'avenir et faire en sorte que chaque génération vive mieux que la précédente.",
+  LFI: { nom: "Jean-Luc Mélenchon", genre: "m", url: "https://melenchon2027.fr", lu: "2026-11-29", citation: "Mélenchon 2027 : Soutenez ma candidature à l'élection présidentielle", designation: null },
+  Renaissance: { nom: "Gabriel Attal", genre: "m", url: "https://attalpresident.fr", lu: "2026-11-29", citation: "Je suis candidat à l'élection présidentielle pour débloquer l'avenir et faire en sorte que chaque génération vive mieux que la précédente.",
     designation: { url: "https://attalpresident.fr", lu: "2026-11-29", citation: "Vos données (prénom, code postal, adresse e-mail) sont transmises au parti Renaissance, responsable du traitement (association loi 1901, n° W943004354), pour vous tenir informé(e) de la campagne pour l'élection présidentielle de 2027" } },
-  PS: { nom: "Raphaël Glucksmann", url: "https://parti-socialiste.fr/a-la-une/le-grand-meeting-de-raphael-glucksmann-cest-le-6-decembre-%f0%9f%9a%80/", lu: "2026-11-29", citation: "vous avez choisi Raphaël Glucksmann pour être le candidat de notre famille politique à l'élection Présidentielle de 2027", designation: null },
-  PCF: { nom: "Fabien Roussel", url: "https://www.pcf.fr/", lu: "2026-11-29", citation: "Élection présidentielle - Rendez-vous sur le site de campagne fabienroussel2027.fr !", designation: null },
-  RN: { nom: "Marine Le Pen", url: "https://rassemblementnational.fr/communiques/communique-de-presse-de-julien-sanchezdirecteur-de-campagne-de-marine-le-pen-2", lu: "2026-11-29", citation: "Nouvelles nominations au sein de l’équipe de campagne de Marine LE PEN", designation: null },
-  Horizons: { nom: "Édouard Philippe", url: "https://www.edouardphilippe.fr/edouard-philippe", lu: "2026-11-29", citation: "Depuis deux ans, je suis candidat à l'élection présidentielle",
+  PS: { nom: "Raphaël Glucksmann", genre: "m", url: "https://parti-socialiste.fr/a-la-une/le-grand-meeting-de-raphael-glucksmann-cest-le-6-decembre-%f0%9f%9a%80/", lu: "2026-11-29", citation: "vous avez choisi Raphaël Glucksmann pour être le candidat de notre famille politique à l'élection Présidentielle de 2027", designation: null },
+  PCF: { nom: "Fabien Roussel", genre: "m", url: "https://www.pcf.fr/presidentielle2027_fabien_roussel_designe_candidat", lu: "2026-11-29", citation: "En application de ses statuts, le PCF propose donc la candidature de Fabien Roussel à l’élection présidentielle de 2027.", designation: null },
+  Horizons: { nom: "Édouard Philippe", genre: "m", url: "https://www.edouardphilippe.fr/edouard-philippe", lu: "2026-11-29", citation: "Depuis deux ans, je suis candidat à l'élection présidentielle",
     designation: { url: "https://horizonsleparti.fr/discours-dedouard-philippe-lors-de-son-grand-meeting-a-ladidas-arena-5-juillet-2026/", lu: "2026-11-29", citation: "Ici, avec vous tous, aujourd’hui, nous lançons cette campagne présidentielle !" } },
 };
 
 // Partis sans candidat déclaré sur leur site : la personne que le site du parti nomme, avec la citation.
 export const DIRIGEANTS = {
-  "Écologistes": { nom: "Marine Tondelier", url: "https://lesecologistes.fr/posts/RfKNJbeudXeSN34d0kq1L/lettre-ouverte-de-marine-tondelier-aux-chef-fes-de-partis-du-front-republicain", lu: "2026-11-29", citation: "Marine Tondelier, Secrétaire nationale des Écologistes - Europe Ecologie Les Verts" },
-  MoDem: { nom: "François Bayrou", url: "https://mouvementdemocrate.fr/fiche/francois-bayrou-2366", lu: "2026-11-29", citation: "Président du Mouvement Démocrate, président du Parti Démocrate européen" },
-  UDR: { nom: "Éric Ciotti", url: "https://www.udr.fr/", lu: "2026-11-29", citation: "Avec Éric Ciotti, rejoignez le parti qui rassemble les droites" },
-  LR: { nom: "Bruno Retailleau", url: "https://republicains.fr/actualites/2026/09/08/bruno-retailleau-presente-son-equipe-de-porte-paroles/", lu: "2026-11-29", citation: "Bruno Retailleau / Président des Républicains / Sénateur de Vendée / Ancien Ministre de l'intérieur" },
+  "Écologistes": { nom: "Marine Tondelier", genre: "f", url: "https://lesecologistes.fr/posts/RfKNJbeudXeSN34d0kq1L/lettre-ouverte-de-marine-tondelier-aux-chef-fes-de-partis-du-front-republicain", lu: "2026-11-29", citation: "Marine Tondelier, Secrétaire nationale des Écologistes - Europe Ecologie Les Verts" },
+  MoDem: { nom: "François Bayrou", genre: "m", url: "https://mouvementdemocrate.fr/fiche/francois-bayrou-2366", lu: "2026-11-29", citation: "Président du Mouvement Démocrate, président du Parti Démocrate européen" },
+  RN: { nom: "Jordan Bardella", genre: "m", url: "https://rassemblementnational.fr/instances/bureau-executif", lu: "2026-11-29", citation: "JORDAN BARDELLA Président du Rassemblement National" },
+  UDR: { nom: "Éric Ciotti", genre: "m", url: "https://www.udr.fr/", lu: "2026-11-29", citation: "Avec Éric Ciotti, rejoignez le parti qui rassemble les droites" },
+  LR: { nom: "Bruno Retailleau", genre: "m", url: "https://republicains.fr/actualites/2026/09/08/bruno-retailleau-presente-son-equipe-de-porte-paroles/", lu: "2026-11-29", citation: "Bruno Retailleau / Président des Républicains / Sénateur de Vendée / Ancien Ministre de l'intérieur" },
 };
 
 // Portrait de la personne de chaque parti (docs/DESIGN.md, Photos) : une règle pour tous, la première source qui a une
@@ -65,8 +65,8 @@ export const PORTRAITS = {
     { rang: 1, url: "https://lesecologistes.fr/pages/7m9XhLZ8eaiUhI3nQ1ao25/espace-presse", raison: "espace presse sans photo : un contact par courriel" }] },
   PCF: { photo: "portrait-roussel", rang: 3, ecartes: [
     { rang: 1, url: "https://www.pcf.fr/", raison: "aucun espace presse avec photos ni conditions de réutilisation" }, AN] },
-  RN: { photo: "portrait-le-pen", rang: 3, ecartes: [
-    { rang: 1, url: "https://rassemblementnational.fr/conferences-de-presse", raison: "aucun espace presse avec photos : des conférences de presse" }, AN, PE] },
+  RN: { photo: "portrait-bardella", rang: 3, ecartes: [
+    { rang: 1, url: "https://rassemblementnational.fr/mentions-legales", raison: "aucun espace presse ; mentions légales : « Toute reproduction, représentation, modification, publication, adaptation de tout ou partie des éléments du Site » est interdite sans autorisation" }, PE] },
   UDR: { photo: "portrait-ciotti", rang: 3, ecartes: [
     { rang: 1, url: "https://www.udr.fr/kit_militant", raison: "aucun portrait ; mentions légales : « Toute reproduction, représentation, modification, publication, adaptation de tout ou partie des éléments du site [...] est interdite, sauf autorisation écrite préalable »" }, AN] },
   LR: { photo: "portrait-retailleau", rang: 2, ecartes: [

@@ -167,6 +167,11 @@ test("personne de chaque parti : candidat déclaré, sinon dirigeant, jamais les
   }
 });
 
+test("candidats : chaque citation dit la candidature ; chaque personne a son genre pour l'accord", () => {
+  for (const [k, c] of Object.entries(CANDIDATS)) assert.match(c.citation, /candidat|candidature/i, k);
+  for (const x of [...Object.values(CANDIDATS), ...Object.values(DIRIGEANTS)]) assert.ok(["f", "m"].includes(x.genre), x.nom);
+});
+
 test("texte de programme : ajouter des candidats sans texte publié par eux ne change aucun parti de rang 1", () => {
   const rang1 = Object.fromEntries(partisCompares(PARTIS, RATTACHEMENTS.groupes).map((p) => [p.court, texteProgramme(p.court, TEXTES, ANNEE_DEBAT, contexte(p))?.id ?? null]));
   assert.deepEqual(rang1, { LFI: "avc2026-economie-ch2", PS: "psProjet2026", "Écologistes": "ecoProg2026", PCF: null, RN: null, UDR: null, LR: null, Renaissance: "attalMesure-aucune-hausse-impot-heritage", MoDem: "modem2027", Horizons: "philippe-programme" });
