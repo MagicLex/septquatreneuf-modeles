@@ -99,7 +99,7 @@ export const SOURCES = {
     url: "https://www.insee.fr/fr/statistiques/8657156",
   },
   bijnens2023: {
-    titre: "G. Bijnens, S. Karimov et J. Konings, « Does Automatic Wage Indexation Destroy Jobs? A Machine Learning Approach », De Economist 171, 2023 : élasticité de la demande de travail de −0,25 au coût salarial ajouté par l'indexation (cité, non reproduit)",
+    titre: "G. Bijnens, S. Karimov et J. Konings, « Does Automatic Wage Indexation Destroy Jobs? A Machine Learning Approach », De Economist 171, 2023 : élasticité de la demande de travail de −0,25 au coût salarial ajouté par l'indexation",
     url: "https://doi.org/10.1007/s10645-023-09418-y",
   },
   montaigneIndexation: {
