@@ -44,8 +44,8 @@ export const SOURCES_RETRAITES = {
     url: "https://www.vie-publique.fr/files/rapport/pdf/297428.pdf",
   },
   ccomptes2026: {
-    titre: "Cour des comptes, Rapport sur l'application des lois de financement de la sécurité sociale, mai 2026, chapitre IX, tableau 29",
-    url: "https://www.ccomptes.fr/fr/publications/rapport-sur-lapplication-des-lois-de-financement-de-la-securite-sociale-2026",
+    titre: "Cour des comptes, La sécurité sociale 2026, rapport sur l'application des lois de financement de la sécurité sociale, 27 mai 2026, chapitre IX, tableau 29",
+    url: "https://www.ccomptes.fr/sites/default/files/2026-05/20260527-RALFSS-2026_0.pdf",
   },
   minimaSociaux2025: {
     titre: "Drees, Minima sociaux et prestations sociales, édition 2025, fiches 23 (RSA) et 28 (minimum vieillesse)",
@@ -101,7 +101,7 @@ export const SOURCES_RETRAITES = {
   },
   insee2017: {
     titre: "Insee Analyses n° 30, janvier 2017 (Dubois, Koubi) : effet de la réforme de 2010 sur l'emploi à 60 ans, figure 3",
-    url: "https://www.insee.fr/fr/statistiques/2554948",
+    url: "https://www.insee.fr/fr/statistiques/2546882",
   },
   cor2022: {
     titre: "COR, séance plénière du 27 janvier 2022, documents 10 et 11 (Drees, Dares), cités dans le rapport 2026 p. 119 à 120",
