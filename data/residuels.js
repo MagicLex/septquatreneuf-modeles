@@ -135,13 +135,14 @@ export const DONNEES = {
   // Coûts totaux, M€ 2023 (igfIgasVitale2023), et durée de chaque scénario en années.
   carteVitale: { empreintes: { cout: 1200, annees: 5 }, faciale: { cout: 965, annees: 10 }, feuillesNonSecurisees: 129 },
   // RN, contre-budget 2027 (cbRn2027) : « Construction de 30 000 places de prison » (règle G4 de rn-today-design-r1).
-  // Coût moyen d'une place nette livrée, 0,27 M€ (1 266 M€ pour 3 814 places nettes, 2025, € courants ; construction,
-  // terrains, études, indemnités de la crise des matériaux, hors loyers de PPP ; ccomptesPrisons2025, tableau n° 5).
+  // Coût d'une place nette livrée, deux lectures du tableau n° 5 (ccomptesPrisons2025, 2025, € courants ; construction,
+  // terrains, études, indemnités de la crise des matériaux, hors loyers de PPP) : le « coût moyen » de la Cour, 0,27 M€,
+  // moyenne des opérations (bas) ; la dépense totale sur les places, 1 266 M€ / 3 814 places nettes = 0,332 M€ (haut).
   // Plan 15 000 en loi : 15 471 places nettes (tableau n° 3, 2018). Deux lectures du texte : les 30 000 comprennent le plan
   // (bas) ou s'y ajoutent (haut). Part payée en 2027 : construction « d'environ sept ans » (p. 17-18), 1/7 au centre et au
   // haut ; au bas, le rythme constaté du plan 15 000 en première année, 94,2 M€ de CP en 2017 (tableau n° 6) sur 5,7 Md€
   // de coût prévu (p. 7).
-  prisons2027: { places: 30000, placesNettesPlan: 15471, coutPlaceNette: 0.27, anneeCout: 2025, dureeAns: 7, premiereAnnee: { cp: 94.2, coutTotal: 5700 } },
+  prisons2027: { places: 30000, placesNettesPlan: 15471, coutMoyenCour: 0.27, depenses: 1266, placesNettes: 3814, anneeCout: 2025, dureeAns: 7, premiereAnnee: { cp: 94.2, coutTotal: 5700 } },
 };
 
 // Chiffres Montaigne, Md€ par an. Les postes sans paramètre dans aucun texte du NFP gardent ce chiffre (docs/PHILOSOPHY.md).

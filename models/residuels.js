@@ -114,8 +114,13 @@ export function prisons2027() {
   const P = D.prisons2027;
   const places = { bas: P.places - P.placesNettesPlan, haut: P.places };
   const part = { bas: P.premiereAnnee.cp / P.premiereAnnee.coutTotal, haut: 1 / P.dureeAns };
-  const f = (n, p) => md(vers2027(n * P.coutPlaceNette * p, P.anneeCout));
-  return { bas: f(places.bas, part.bas), central: f((places.bas + places.haut) / 2, part.haut), haut: f(places.haut, part.haut) };
+  const cout = { bas: P.coutMoyenCour, haut: P.depenses / P.placesNettes };
+  const f = (n, p, c) => md(vers2027(n * c * p, P.anneeCout));
+  return {
+    bas: f(places.bas, part.bas, cout.bas),
+    central: f((places.bas + places.haut) / 2, part.haut, (cout.bas + cout.haut) / 2),
+    haut: f(places.haut, part.haut, cout.haut),
+  };
 }
 
 // Partis d'aujourd'hui (data/partis.js), 2027. Clé « <parti>:<texte>:<mesure> » ; financesPubliques : coût pour les finances
