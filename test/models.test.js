@@ -1315,10 +1315,10 @@ test("programme 2027 : lignes chiffrées de LFI rangées comme en 2024, solde en
   const { programme2027 } = await import("../models/programme2027.js");
   const p = programme2027("LFI");
   const r = (x) => Math.round(100 * x) / 100;
-  assert.deepEqual([r(p.depensesMd), r(p.financementsMd)], [102.45, 20.54]);
-  assert.deepEqual([r(p.solde.bas), r(p.solde.central), r(p.solde.haut)], [32.77, 81.91, 117.31]);
+  assert.deepEqual([r(p.depensesMd), r(p.financementsMd)], [102.45, 31.65]);
+  assert.deepEqual([r(p.solde.bas), r(p.solde.central), r(p.solde.haut)], [17.68, 70.79, 107.53]);
   proche(p.solde.central, p.depensesMd - p.financementsMd, 1e-9);
-  assert.deepEqual(p.couverture, { chiffrees: 11, total: 42 });
+  assert.deepEqual(p.couverture, { chiffrees: 12, total: 42 });
   // Chaque ligne une fois, à sa place : coût en dépenses, recette en financements, toutes en positif au centre.
   assert.ok([...p.depenses, ...p.financements].every((x) => x.md > 0 && x.bas <= x.md && x.md <= x.haut && x.cat), "postes");
   assert.equal(new Set([...p.depenses, ...p.financements].map((x) => x.cle)).size, p.couverture.chiffrees);

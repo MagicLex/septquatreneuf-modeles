@@ -9,6 +9,7 @@ import { lignesPartis as lignesFonctionPublique } from "./fonctionpublique.js";
 import { lignesPartis as lignesEconomies } from "./economiesrn.js";
 import { lignesPartis as lignesResiduels } from "./residuels.js";
 import { FISCALITE, ENTREES as ENTREES_FISC } from "../data/fiscalite.js";
+import { SMIC, NFP_2024 } from "./smic.js";
 import { NON_CHIFFREES_2027, LIBELLES_FISCAUX_HORS, SUJET_2027 } from "../data/lignes2027.js";
 
 // Fiscalité : un montant est une recette, sauf les prestations, les baisses d'impôt et la suppression de la CVAE
@@ -28,7 +29,16 @@ const CAT_FISCALE = {
   part2eEnfant: "impotRevenu", demiPartVeuves: "impotRevenu", afFrancais: "depensePublique", dutreil: "impotRevenu", tvaEnergie: "tva",
   rnTvaEssentiels: "tva", rnIrMoins30: "impotRevenu", rnSuccessionsImmobilier: "impotRevenu", rnSoignantsCumul: "impotRevenu",
 };
-const CAT_MODELE = { retraites: "depensePublique", fonctionpublique: "depensePublique", economiesrn: "depensePublique", residuels: "depensePublique" };
+const CAT_MODELE = { retraites: "depensePublique", fonctionpublique: "depensePublique", economiesrn: "depensePublique", residuels: "depensePublique", smic: "cotisationsEmployeurs" };
+
+// Smic : un scénario par texte de parti (models/smic.js), coût pour les finances publiques, négatif pour une recette nette.
+function lignesSmic(parti) {
+  return Object.entries(SMIC.scenarios).filter(([cle]) => cle !== NFP_2024 && cle.startsWith(`${parti}:`)).map(([cle, x]) => {
+    const H = x.financesPubliques.hypotheses;
+    const mesure = x.cible.net ? `Smic à ${x.cible.net.toLocaleString("fr-FR")} € net` : `Smic à ${x.cible.brut.toLocaleString("fr-FR")} € brut`;
+    return { cle: `${cle}:smic`, modele: "smic", mesure, bas: H.bas.cout, central: H.central.cout, haut: H.haut.cout, md: H.central.cout, cat: CAT_MODELE.smic };
+  });
+}
 
 const bornes = (x) => ({ bas: x.bas ?? x.central, central: x.central, haut: x.haut ?? x.central });
 
@@ -56,6 +66,7 @@ export function lignes2027(parti) {
     ...lignesEconomies().filter((l) => l.parti === parti).map((l) => commun("economiesrn", l)),
     ...lignesResiduels().filter((l) => l.parti === parti).map((l) => commun("residuels", l)),
     ...lignesFiscales(parti),
+    ...lignesSmic(parti),
   ];
 }
 

@@ -3,7 +3,6 @@
 // sinon raison : pourquoi aucun modèle ne la chiffre. Une mesure chiffrée par un modèle (lignesPartis, fiscalité) n'est pas ici.
 export const NON_CHIFFREES_2027 = {
   LFI: [
-    { mesure: "Smic à 1 700 € net", modele: "smic" },
     { mesure: "APL +10 %", modele: "residuels" },
     { mesure: "Musées gratuits", modele: "residuels" },
     { mesure: "Lutte contre les violences sexistes et sexuelles", modele: "residuels" },
@@ -222,7 +221,9 @@ export const SUJET_2027 = {
   "fonctionpublique:Salaires des enseignants +20 % sur le quinquennat": null,
   "fonctionpublique:Classes réduites en maternelle et primaire": null,
   "fonctionpublique:10 000 infirmiers en pratique avancée": null,
-  "nonChiffree:Smic à 1 700 € net": "smic",
+  "smic:Smic à 1 700 € net": "smic",
+  "smic:Smic à 1 690 € net": "smic",
+  "smic:Smic à 2 000 € brut": "smic",
   "nonChiffree:APL +10 %": null,
   "nonChiffree:Musées gratuits": null,
   "nonChiffree:Lutte contre les violences sexistes et sexuelles": null,
