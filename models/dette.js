@@ -110,32 +110,39 @@ export function simulerVar({ debut = HYPOTHESES.debut, fin = DERNIER, anneeFin, 
   const histo = n.filter((x) => annee(x.p) === premiere - 1);
   const plancher3 = WP1019.plancher.taux3m / 100, eps = 1e-6;
   const sortie = annees.map(() => ({ g: new Float64Array(tirages), t3: new Float64Array(tirages), t10: new Float64Array(tirages), pb: new Float64Array(tirages) }));
+  // Boucle chaude (tirages × trimestres) : coefficients à plat, sommes dans le même ordre que regresseurs().
+  if (B.length !== 1 + 4 * p) throw new Error("VAR : nombre de coefficients inattendu");
+  const Bf = Float64Array.from(B.flat()), iAn = quarts.map((q) => annee(q) - premiere);
+  const yHisto = histo.reduce((acc, x) => acc + x.y, 0), na = annees.length;
+  const sY = new Float64Array(na), s3 = new Float64Array(na), s10 = new Float64Array(na), sPb = new Float64Array(na), nq = new Uint8Array(na);
   for (let s = 0; s < tirages; s++) {
-    const etat = Y.slice(-p), lv = { t3: n.at(-1).t3, y: n.at(-1).y };
-    const parAn = new Map();
-    for (const q of quarts) {
-      const e = residus[Math.floor(alea() * residus.length)];
-      const x = regresseurs([...etat], etat.length, p);
-      const v = Array.from({ length: 4 }, (_, j) => x.reduce((acc, c, a) => acc + c * B[a][j], 0) + e[j]);
-      let t3 = Math.max(lv.t3 + v[0], plancher3);
-      v[0] = t3 - lv.t3;
-      if (t3 + v[1] <= 0) v[1] = eps - t3;
-      lv.t3 = t3; lv.y *= 1 + v[2];
+    const etat = Y.slice(-p).map((v) => Float64Array.from(v));
+    let t3 = n.at(-1).t3, y = n.at(-1).y, yAvant = 0;
+    sY.fill(0); s3.fill(0); s10.fill(0); sPb.fill(0); nq.fill(0);
+    for (let q = 0; q < quarts.length; q++) {
+      const e = residus[Math.floor(alea() * residus.length)], v = new Float64Array(4);
+      for (let j = 0; j < 4; j++) {
+        let acc = Bf[j];
+        for (let l = 0; l < p; l++) { const x = etat[p - 1 - l]; for (let i = 0; i < 4; i++) acc += x[i] * Bf[(1 + 4 * l + i) * 4 + j]; }
+        v[j] = acc + e[j];
+      }
+      const t3N = Math.max(t3 + v[0], plancher3);
+      v[0] = t3N - t3;
+      if (t3N + v[1] <= 0) v[1] = eps - t3N;
+      t3 = t3N; y *= 1 + v[2];
       etat.push(v); etat.shift();
-      const a = annee(q);
-      if (!parAn.has(a)) parAn.set(a, []);
-      parAn.get(a).push({ t3, t10: t3 + v[1], y: lv.y, pb: v[3] });
+      const k = iAn[q];
+      if (k < 0) { yAvant += y; continue; }
+      sY[k] += y; s3[k] += t3; s10[k] += t3 + v[1]; sPb[k] += v[3] * y; nq[k]++;
     }
-    // Base de la première année simulée : trimestres observés de l'année précédente, plus ses trimestres simulés.
-    let yPrec = histo.reduce((acc, x) => acc + x.y, 0) + (parAn.get(premiere - 1) ?? []).reduce((acc, x) => acc + x.y, 0);
-    annees.forEach((a, k) => {
-      const qs = parAn.get(a), yA = qs.reduce((acc, x) => acc + x.y, 0);
-      sortie[k].g[s] = (yA / yPrec - 1) * 100;
-      sortie[k].t3[s] = (qs.reduce((acc, x) => acc + x.t3, 0) / qs.length) * 100;
-      sortie[k].t10[s] = (qs.reduce((acc, x) => acc + x.t10, 0) / qs.length) * 100;
-      sortie[k].pb[s] = (qs.reduce((acc, x) => acc + x.pb * x.y, 0) / yA) * 100;
-      yPrec = yA;
-    });
+    let yPrec = yHisto + yAvant;
+    for (let k = 0; k < na; k++) {
+      sortie[k].g[s] = (sY[k] / yPrec - 1) * 100;
+      sortie[k].t3[s] = (s3[k] / nq[k]) * 100;
+      sortie[k].t10[s] = (s10[k] / nq[k]) * 100;
+      sortie[k].pb[s] = (sPb[k] / sY[k]) * 100;
+      yPrec = sY[k];
+    }
   }
   return { estimation: est, annees, tirages: sortie, fin };
 }
