@@ -128,3 +128,35 @@ def test_bareme_successions_nfp_cas_type():
     s = _entrees()["successions"]
     assert abs(chiffrer.bareme_progressif(380000, s["nfp"]["bareme"]) - 70085) < 1
     assert abs(chiffrer.bareme_progressif(400000, s["baremeActuel"]) - 78194.35) < 0.01
+
+
+def test_cvae_nulle_a_trajectoire_inchangee_et_sans_impot_sur_les_societes():
+    """r7: the range is the yield path only; the corporate tax effect stays outside it."""
+    e = _entrees()
+    c = chiffrer.cvae(e)
+    assert (c["bas"], c["haut"]) == tuple(sorted((e["cvae"]["rendement2025"] / 1e9, e["cvae"]["rendement2027"] / 1e9)))
+    e["cvae"]["trajectoireRn2027"] = e["cvae"]["rendement2027"]
+    assert chiffrer.cvae(e)["central"] == 0.0
+
+
+def test_dutreil_droits_restants_sous_un_tiers_de_la_depense():
+    """The duty left on the taxed quarter is below a third of the 75 % exemption: the scale's low brackets
+    fall on the quarter first. The Cour des comptes ratios (2023, 2024) reproduce it."""
+    e = _entrees()
+    assert all(0.25 < r < 1 / 3 for r in chiffrer.dutreil(e, e["revalorisation"])["ratios"])
+
+
+def test_demi_part_veuve_cas_type():
+    """A widow living alone with a 40 000 € pension saves the full cap of art. 197 for this half part;
+    at 15 000 € she pays no tax and gains nothing."""
+    plafond = chiffrer.TBS.parameters(chiffrer.INSTANT).impot_revenu.calcul_impot_revenu.plaf_qf.plafond_avantages_procures_par_demi_part.celib
+    assert abs(chiffrer.gain_demi_part(40_000) - plafond) <= 1
+    assert chiffrer.gain_demi_part(15_000) == 0
+
+
+def test_demi_part_veuves_gain_haut_retrouve_la_depense_fiscale():
+    """The high gain per household is dépense fiscale 110102 over its households (772 M€, 1 352 028)."""
+    e = _entrees()
+    d = chiffrer.demi_part_veuves(e, e["revalorisation"])
+    assert abs(d["gainHaut"] * e["demiPartVeuves"]["beneficiaires2027"] - e["demiPartVeuves"]["cout2027"]) < 1
+    assert d["nouveauxBas"] < d["nouveauxHaut"] and d["gainBas"] < d["gainHaut"]

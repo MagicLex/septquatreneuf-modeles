@@ -75,6 +75,31 @@ export const FISCALITE = {
       "central": 5.39,
       "haut": 8.22,
       "brut2017Modele": 6.33
+    },
+    "cvae": {
+      "bas": 4.07,
+      "central": 4.11,
+      "haut": 4.11,
+      "partRetourIs2023": 0.191
+    },
+    "dutreil": {
+      "bas": 1.11,
+      "central": 1.39,
+      "haut": 1.68,
+      "ratiosDroits": [
+        0.303,
+        0.2909
+      ]
+    },
+    "demiPartVeuves": {
+      "bas": 0.52,
+      "central": 1.21,
+      "haut": 1.9,
+      "gainBas": 502,
+      "gainHaut": 571,
+      "nouveauxBas": 1039439,
+      "nouveauxHaut": 3322080,
+      "gainCasType": 1079
     }
   }
 };
@@ -244,6 +269,58 @@ export const ENTREES = {
     "lfiI2395": {
       "titre": "Assemblée nationale, PLF 2025, amendement n° I-2395, 18 octobre 2024, déposé par M. Guiraud et le groupe LFI-NFP (membre du Nouveau Front populaire) : taxe sur les transactions financières à 0,1 % sur tout achat ou vente de titre et 0,01 % du notionnel des dérivés, rejeté",
       "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/AN/2395.pdf"
+    },
+    "plf2027EtatA": {
+      "titre": "Projet de loi de finances pour 2027, n° 3210, état A, lignes 1497 (CVAE) et 1705 (droits de donation), octobre 2026",
+      "url": "https://www.assemblee-nationale.fr/17/pdf/projets/pl3210.pdf"
+    },
+    "vm2026t1Cvae": {
+      "titre": "PLF 2026, Évaluations des voies et moyens, tome I, ligne 1497 (CVAE), octobre 2025",
+      "url": "https://www.assemblee-nationale.fr/dyn/contenu/visualisation/1087930/file/PLF%202026%20-%20V%26M%20TI%20-%20Evaluations%20des%20recettes.pdf"
+    },
+    "an292Cvae": {
+      "titre": "Assemblée nationale, rapport n° 292, tome II, PLF 2023, article sur la suppression de la CVAE, p. 225 (coût brut et net de l'impôt sur les sociétés, d'après l'évaluation préalable)",
+      "url": "https://www.assemblee-nationale.fr/dyn/16/rapports/cion_fin/l16b0292-tii_rapport-fond.pdf"
+    },
+    "rnI817": {
+      "titre": "Amendement n° I-817, PLF 2025, J.-P. Tanguy et le groupe Rassemblement national, 17 octobre 2024 (suppression du report de la suppression de la CVAE)",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/AN/817"
+    },
+    "pap2027Economie": {
+      "titre": "PLF 2027, projet annuel de performances, mission Économie, programme 134, dépense fiscale 520110 (art. 787 B et 787 C du CGI), p. 38, octobre 2026",
+      "url": "https://www.assemblee-nationale.fr/dyn/contenu/visualisation/1128228/file/x.pdf"
+    },
+    "ccDutreil2025": {
+      "titre": "Cour des comptes, Le pacte Dutreil : un dispositif fiscal en forte croissance à mieux cibler, 18 novembre 2025, p. 47, 54 et 57",
+      "url": "https://www.ccomptes.fr/sites/default/files/2025-11/20251118-Pacte-Dutreil.pdf"
+    },
+    "rnI867": {
+      "titre": "Amendement n° I-867, PLF 2025, F. Allisio et le groupe Rassemblement national, 17 octobre 2024 (exonération totale contre un engagement de dix ans)",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/AN/867"
+    },
+    "rnCF41": {
+      "titre": "Amendements n° I-CF41 (2 octobre 2023) et I-3481 (13 octobre 2023), PLF 2024, groupe Rassemblement national (abattement des grands-parents à 100 000 €, rappel fiscal à dix ans)",
+      "url": "https://www.assemblee-nationale.fr/dyn/16/amendements/1680A/CION_FIN/CF41"
+    },
+    "pap2027Solidarite": {
+      "titre": "PLF 2027, projet annuel de performances, mission Solidarité, insertion et égalité des chances, dépense fiscale 110102 (art. 195-1 a, b, e du CGI), p. 35, octobre 2026",
+      "url": "https://www.assemblee-nationale.fr/dyn/contenu/visualisation/1128278/file/x.pdf"
+    },
+    "senat99Plf2009": {
+      "titre": "Sénat, rapport général n° 99 (2008-2009), PLF 2009, tome III, p. 85 (demi-part des personnes seules ayant eu un enfant : plus de 4,3 millions de ménages en 2007, 1,7 Md€ pour 2009)",
+      "url": "https://www.senat.fr/rap/l08-099-3-1/l08-099-3-11.pdf"
+    },
+    "rnI2563": {
+      "titre": "Amendement n° I-2563, PLF 2024, groupe Rassemblement national, 12 octobre 2023 (art. 195-1 a, b, e sans la condition de cinq ans)",
+      "url": "https://www.assemblee-nationale.fr/dyn/16/amendements/1680A/AN/2563"
+    },
+    "inseeSlPers3": {
+      "titre": "Insee, recensement de la population 2022, séries longues, tableau SL_PERS3, feuille France effectifs : personnes veuves qui ne vivent pas en couple, 18 ans ou plus",
+      "url": "https://www.insee.fr/fr/statistiques/fichier/8613715/SL_PERS3%202022%20series%20longues.xlsx"
+    },
+    "inseePortraitSocial2013": {
+      "titre": "Insee, France, portrait social, édition 2013, dossier fécondité, p. 94-95 : part des femmes et des hommes sans enfant par génération",
+      "url": "https://www.insee.fr/fr/statistiques/fichier/1288287/FPORSOC13g_D1_fecondite.pdf"
     }
   },
   "ir2025": {
@@ -448,6 +525,26 @@ export const ENTREES = {
       "md": 3.0,
       "page": 9.3,
       "url": "https://www.institutmontaigne.org/legislatives-2024/nouveau-front-populaire/instaurer-une-taxation-renforcee-sur-les-transactions-financieres/"
+    },
+    "cvaeC3s": {
+      "md": 5.1,
+      "cumul20242027": 7.3,
+      "cvae2027": 0.7,
+      "retourIs": 0.2,
+      "url": "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/baisse-des-impots-de-production-cvae-et-c3s/"
+    },
+    "transmissions": {
+      "md": 5.3,
+      "url": "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/synthese"
+    },
+    "donationsRn": {
+      "md": 1,
+      "haut": 1.13,
+      "url": "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/defiscaliser-les-donations-familiales-jusqua-100-000-e-tous-les-10-ans/"
+    },
+    "demiPartVeuves": {
+      "md": 0.5,
+      "url": "https://www.institutmontaigne.org/ressources/documents/synthese-legislatives-2024-micro-chiffrages-institut-montaigne-rn.pdf"
     }
   },
   "ir14Tranches": {
@@ -876,5 +973,50 @@ export const ENTREES = {
     "resultatGE2025": 59440000000.0,
     "resultatGE2020": 22300000000.0,
     "variation2019a2020": -0.6512
+  },
+  "cvae": {
+    "source": "plf2027EtatA, vm2026t1Cvae, an292Cvae, rnI817",
+    "rendement2025": 4069000000.0,
+    "rendement2027": 4110000000.0,
+    "trajectoireRn2027": 0.0,
+    "evaluationPlf2023": {
+      "brut": 8900000000.0,
+      "netIs": 7200000000.0
+    },
+    "tauxIs": 0.25
+  },
+  "dutreil": {
+    "source": "pap2027Economie, ccDutreil2025, rnI867",
+    "depenseFiscale2027": 3800000000.0,
+    "cour": {
+      "2023": {
+        "depenseFiscale": 3300000000.0,
+        "droits": 1000000000.0
+      },
+      "2024": {
+        "depenseFiscale": 5500000000.0,
+        "droits": 1600000000.0
+      }
+    },
+    "exonerationActuelle": 0.75
+  },
+  "demiPartVeuves": {
+    "source": "pap2027Solidarite, senat99Plf2009, inseeSlPers3, inseePortraitSocial2013, rnI2563",
+    "beneficiaires2027": 1352028,
+    "cout2027": 772000000.0,
+    "anciensCombattants": 782965,
+    "avant2009": {
+      "menages2007": 4300000.0,
+      "cout2009": 1700000000.0
+    },
+    "veufsHorsCouple2022": 3691200,
+    "sansEnfant": {
+      "bas": 0.1,
+      "haut": 0.14
+    }
+  },
+  "donationsRn": {
+    "source": "plf2027EtatA, rnCF41",
+    "droitsDonation2027": 5009335142
   }
 };

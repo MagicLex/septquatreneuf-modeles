@@ -400,6 +400,54 @@ def isf_climat(e, rev):
             "brut2017Modele": total(i["tranches2017"], i["bareme2017"], 1.0, False, 0)}
 
 
+def cvae(e):
+    """RN: CVAE at zero in 2027 (I-817). Range from the 2025 yield and the PLF 2027 forecast at current law.
+    No corporate tax term in the range (r7); the deductibility effect is a sensitivity outside it."""
+    c = e["cvae"]
+    bas, haut = sorted((c["rendement2025"], c["rendement2027"]))
+    cout = lambda r: r - c["trajectoireRn2027"]
+    ev = c["evaluationPlf2023"]
+    return {"bas": cout(bas) / 1e9, "central": cout(c["rendement2027"]) / 1e9, "haut": cout(haut) / 1e9,
+            "partRetourIs2023": 1 - ev["netIs"] / ev["brut"]}
+
+
+def dutreil(e, rev):
+    """RN: Dutreil exemption from 75 % to 100 %. The cost is the duty still paid on pact transfers.
+    Low: PLF 2027 tax expenditure times the Cour des comptes duty to expenditure ratio. High: the Cour's
+    duty itself, carried from 2024 to 2027 by prices."""
+    d = e["dutreil"]
+    ratios = [v["droits"] / v["depenseFiscale"] for v in d["cour"].values()]
+    prix = rev["prix2025"] * rev["prix2026"] * rev["prix2027"]
+    return {"bas": d["depenseFiscale2027"] * min(ratios) / 1e9, "haut": d["cour"]["2024"]["droits"] * prix / 1e9,
+            "ratios": ratios}
+
+
+def ir_veuf(retraite, demi_part):
+    individu = {"date_naissance": {"ETERNITY": "1950-01-01"}, "statut_marital": {AN: "veuf"}, "retraite_imposable": {AN: retraite}}
+    foyer = {"caseL": {AN: True}} if demi_part else {}
+    return -float(simuler(TBS, individu, foyer).calculate("impot_revenu_restant_a_payer", AN)[0])
+
+
+def gain_demi_part(retraite):
+    """Cas type: income tax saved by a widow living alone with the half part of art. 195-1 a."""
+    return ir_veuf(retraite, False) - ir_veuf(retraite, True)
+
+
+def demi_part_veuves(e, rev):
+    """RN: half part of art. 195-1 a, b, e for widowed persons not in a couple with a child (I-2563), the
+    five-year condition removed. Newly eligible times the mean gain per household."""
+    v = e["demiPartVeuves"]
+    plaf = TBS.parameters.impot_revenu.calcul_impot_revenu.plaf_qf.plafond_avantages_procures_par_demi_part.celib
+    avant = v["avant2009"]
+    gain_bas = avant["cout2009"] / avant["menages2007"] * plaf(INSTANT) / plaf("2009-01-01") * rev["prix2026"] * rev["prix2027"]
+    gain_haut = v["cout2027"] / v["beneficiaires2027"]
+    avec_enfant = {k: v["veufsHorsCouple2022"] * (1 - s) for k, s in v["sansEnfant"].items()}
+    n_bas = min(avec_enfant.values()) - v["beneficiaires2027"] - v["anciensCombattants"]
+    n_haut = max(avec_enfant.values())
+    return {"bas": n_bas * gain_bas / 1e9, "haut": n_haut * gain_haut / 1e9,
+            "gainBas": gain_bas, "gainHaut": gain_haut, "nouveauxBas": n_bas, "nouveauxHaut": n_haut}
+
+
 def borne(d):
     bas, haut = sorted((d["bas"], d["haut"]))
     central = d.get("central", (bas + haut) / 2)
@@ -418,6 +466,9 @@ def main():
     af = af_francais(e)
     succ = successions(e, rev)
     isf = isf_climat(e, rev)
+    cv = cvae(e)
+    du = dutreil(e, rev)
+    dv = demi_part_veuves(e, rev)
     sortie = {
         "openfiscaFrance": version("openfisca-france"),
         "annee": 2027,
@@ -437,6 +488,11 @@ def main():
                               "alphaPareto": {k: round(v, 4) for k, v in indices_pareto(e["successions"]).items()}},
             "successionsNfp": borne(succ["nfp"]),
             "isfClimat": {**borne(isf), "brut2017Modele": round(isf["brut2017Modele"] / 1e9, 2)},
+            "cvae": {**borne(cv), "partRetourIs2023": round(cv["partRetourIs2023"], 4)},
+            "dutreil": {**borne(du), "ratiosDroits": [round(r, 4) for r in du["ratios"]]},
+            "demiPartVeuves": {**borne(dv), "gainBas": round(dv["gainBas"]), "gainHaut": round(dv["gainHaut"]),
+                               "nouveauxBas": round(dv["nouveauxBas"]), "nouveauxHaut": round(dv["nouveauxHaut"]),
+                               "gainCasType": round(gain_demi_part(40_000))},
         },
     }
     js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)

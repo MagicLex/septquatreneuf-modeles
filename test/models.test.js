@@ -199,8 +199,8 @@ test("coûts unitaires 2027 : enseignant 77 222 € et 82 022 €, +1 % enseigna
   proche(fp.dixMilleSoignants(), 0.521, 0.001);
 });
 
-test("résidus R1 : RN Autres mesures 32,3 moins 3,7, 3,4 et 1, immigration 8 moins 3,8, 2,6 et 1,2, autres économies 4,4 moins 3,6 et 0,7 ; NFP sans reste, ses postes Montaigne font 29 à 0,02 près", () => {
-  assert.equal(RN.depenses.find((x) => x.residuel).md, 24.2);
+test("résidus R1 : RN Autres mesures 32,3 moins 3,7, 3,4, 1, 5,1, 5,3, 1 et 0,5, immigration 8 moins 3,8, 2,6 et 1,2, autres économies 4,4 moins 3,6 et 0,7 ; NFP sans reste, ses postes Montaigne font 29 à 0,02 près", () => {
+  assert.equal(RN.depenses.find((x) => x.residuel).md, 12.3);
   const residus = RN.financements.filter((x) => x.residuel);
   assert.deepEqual(residus.map((x) => [x.poste, x.md]), [["Restrictions liées à l'immigration", 0.4], ["Autres économies", 0.1]]);
   assert.equal(NFP.depenses.filter((x) => x.residuel).length, 0);
@@ -262,7 +262,7 @@ test("un coût net n'est jamais un financement : la part encaissée ρ ne le ré
 test("fiscalité : les postes chiffrés par 749 portent le chiffre du modèle", async () => {
   const { MESURES } = await import("../models/fiscalite.js");
   const postes = [...RN.depenses, ...RN.financements, ...NFP.depenses, ...NFP.financements].filter((x) => x.fiscalite);
-  assert.equal(postes.length, 11);
+  assert.equal(postes.length, 14);
   for (const x of postes) assert.equal(x.md, x.coutNet ? -MESURES[x.fiscalite].central : MESURES[x.fiscalite].central);
   for (const x of postes) assert.equal(x.modele, "fiscalite");
 });

@@ -296,8 +296,13 @@ export const PROGRAMMES = {
       { poste: "Impôt sur le revenu supprimé avant 30 ans", md: FISCALITE.irMoins30.central, modele: "fiscalite", fiscalite: "irMoins30", mdMontaigne: MONTAIGNE.irMoins30.md, cat: "impotRevenu" },
       { poste: "Part fiscale complète dès le 2e enfant", md: FISCALITE.part2eEnfant.central, modele: "fiscalite", fiscalite: "part2eEnfant", mdMontaigne: MONTAIGNE.part2eEnfant.md, cat: "impotRevenu" },
       { poste: "Abattement de 120 000 € par enfant sur les successions", md: FISCALITE.successionsRn.central, modele: "fiscalite", fiscalite: "successionsRn", mdMontaigne: MONTAIGNE.successionsRn.md, cat: "impotRevenu" },
-      // R1 : Montaigne 32,3 moins ses chiffres pour les trois postes sortis (3,7, 3,4 et 1, synthèse RN).
-      { poste: "Autres mesures", md: dixiemes(32.3 - MONTAIGNE.irMoins30.md - MONTAIGNE.part2eEnfant.md - MONTAIGNE.successionsRn.md), cat: "depensePublique", residuel: true },
+      { poste: "CVAE supprimée en 2027", md: FISCALITE.cvae.central, modele: "fiscalite", fiscalite: "cvae", mdMontaigne: MONTAIGNE.cvaeC3s.md, cat: "cotisationsEmployeurs" },
+      { poste: "Transmission d'entreprise exonérée contre dix ans de détention", md: FISCALITE.dutreil.central, modele: "fiscalite", fiscalite: "dutreil", mdMontaigne: MONTAIGNE.transmissions.md, cat: "impotRevenu" },
+      // Assiette non mesurée par les données officielles (dons par montant et par donateur) : chiffre Institut Montaigne, affiché comme tel.
+      { poste: "Donations exonérées jusqu'à 100 000 € tous les 10 ans", md: MONTAIGNE.donationsRn.md, cat: "impotRevenu", chiffreMontaigne: true },
+      { poste: "Demi-part des veuves et des veufs rétablie", md: FISCALITE.demiPartVeuves.central, modele: "fiscalite", fiscalite: "demiPartVeuves", mdMontaigne: MONTAIGNE.demiPartVeuves.md, cat: "impotRevenu" },
+      // R1 : Montaigne 32,3 moins ses chiffres pour les sept postes sortis (3,7, 3,4, 1, 5,1, 5,3, 1 et 0,5, synthèse RN).
+      { poste: "Autres mesures", md: dixiemes(32.3 - [MONTAIGNE.irMoins30, MONTAIGNE.part2eEnfant, MONTAIGNE.successionsRn, MONTAIGNE.cvaeC3s, MONTAIGNE.transmissions, MONTAIGNE.donationsRn, MONTAIGNE.demiPartVeuves].reduce((t, m) => t + m.md, 0)), cat: "depensePublique", residuel: true },
     ],
     financements: [
       ligneEconomie("rsa", "RSA réservé aux étrangers ayant 5 ans de travail", MONTAIGNE_ECO.rsa, { phare: IMMIGRATION, immigration: true }),
