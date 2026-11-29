@@ -522,7 +522,6 @@ test("retraites, partis d'aujourd'hui : une ligne par clé, textes de data/parti
     "Indexation différenciée des pensions",
     "Sous-indexer les hautes retraites",
     "Retraite à la durée de cotisation",
-    "Fin de l'indexation automatique des pensions",
   ]);
 });
 
@@ -540,6 +539,8 @@ test("retraites, partis d'aujourd'hui 2027, Md€ pour les finances publiques (b
     "Renaissance:attalMesure-zero-deficit-2037:Année blanche en 2028": [0, 0, 0],
     "Horizons:philippe-retraites:Retraite à 65 ans et 45 ans de cotisation": [-3.06, -2.89, -2.47],
     "MoDem:modem2027:Année blanche sur les pensions en 2027": [-6.51, -6.51, -5.63],
+    // Fin de l'indexation automatique : coefficient 1 sans vote (modem2769) ; en 2027, l'année blanche le fixe déjà.
+    "MoDem:modem2027:Fin de l'indexation automatique des pensions": [0, 0, 0],
   };
   const chiffrees = l.filter((x) => x.md != null);
   assert.deepEqual(chiffrees.map((x) => x.cle), Object.keys(attendu));

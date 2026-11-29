@@ -452,8 +452,11 @@ export const DONNEES = {
     },
     MoDem: {
       texte: "modem2027",
-      // « Ne pas augmenter [...] les pensions de retraite [...] en 2027 » : coefficient 1 (amendement 2769, MANQUANTS).
+      // « Ne pas augmenter [...] les pensions de retraite [...] en 2027 » : coefficient 1.
       revalorisation2027: 1,
+      // « Mettre fin à l'indexation automatique » : coefficient fixé chaque année par la LFSS, plancher 1, égal à 1 sans
+      // décision (amendement n° 2769, PLFSS 2027, rang 2). En 2027, son effet est celui de l'année blanche : 0 de plus.
+      texteFinIndexation: "modem2769",
     },
     Renaissance: {
       texte: "attalMesure-zero-deficit-2037",

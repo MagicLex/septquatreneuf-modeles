@@ -383,6 +383,6 @@ export function lignesPartis() {
       durees: [{ dq: progressif(L.trimestres - P.Horizons.trimestres, P.Horizons.ans, 1) }],
     }),
     ligne("MoDem", P.MoDem.texte, "Année blanche sur les pensions en 2027", { indexation: { revalorisation2027: P.MoDem.revalorisation2027 } }),
-    hors("MoDem", P.MoDem.texte, "Fin de l'indexation automatique des pensions", "le texte ne donne pas la règle qui remplace l'indexation"),
+    ligne("MoDem", P.MoDem.texte, "Fin de l'indexation automatique des pensions", {}, { textes: [P.MoDem.texte, P.MoDem.texteFinIndexation] }),
   ];
 }

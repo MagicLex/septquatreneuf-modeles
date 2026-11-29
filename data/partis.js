@@ -139,6 +139,7 @@ export const TEXTES = [
   {"id": "lfi1433", "parti": "LFI", "type": "amendement", "titre": "amendement 1433 PLF 2026, nouvelle lecture", "date": "2026-01-09", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/2247/AN/1433.pdf"},
   {"id": "lfiI1069", "parti": "LFI", "type": "amendement", "titre": "amendement I-1069 PLF 2027", "date": "2026-10-08", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/1069.pdf"},
   {"id": "lfiI1085", "parti": "LFI", "type": "amendement", "titre": "amendement I-1085 PLF 2027", "date": "2026-10-08", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/1085.pdf"},
+  {"id": "modem2769", "parti": "MoDem", "type": "amendement", "titre": "amendement 2769 PLFSS 2027", "date": "2026-10-16", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3211/AN/2769.pdf"},
 ];
 
 // Une position : un parti, un sujet, une année, le texte et son extrait mot pour mot ; url quand la page citée n'est pas celle du texte.

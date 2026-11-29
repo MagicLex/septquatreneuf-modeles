@@ -179,4 +179,7 @@ export const EXPOST = [
   { modele: "retraites", partie: "MoDem", poste: "Année blanche sur les pensions en 2027", cle: "MoDem:modem2027:Année blanche sur les pensions en 2027", statut: "aucune",
     texte: "Aucune évaluation ex post d'un gel ou d'une sous-revalorisation des pensions sur le comportement des retraités en France.",
     recherche: ["gel des pensions de retraite sous-revalorisation évaluation ex post effet consommation épargne retraités France"] },
+  { modele: "retraites", partie: "MoDem", poste: "Fin de l'indexation automatique des pensions", cle: "MoDem:modem2027:Fin de l'indexation automatique des pensions", statut: "aucune",
+    texte: "En 2027, son effet est celui de l'année blanche, comptée sur l'autre ligne : rien à évaluer de plus. Aucune évaluation ex post d'un gel ou d'une sous-revalorisation des pensions sur le comportement des retraités en France.",
+    recherche: ["gel des pensions de retraite sous-revalorisation évaluation ex post effet consommation épargne retraités France"] },
 ];
