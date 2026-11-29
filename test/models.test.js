@@ -1320,13 +1320,14 @@ test("programme 2027 : lignes chiffrées de LFI rangées comme en 2024, solde en
   proche(p.solde.central, p.depensesMd - p.financementsMd, 1e-9);
   assert.deepEqual(p.couverture, { chiffrees: 12, total: 43 });
   // Entonnoir : mesures, dont paramètre donné par les textes du parti (chaque mesure chiffrée l'a), dont chiffrées.
-  assert.deepEqual(p.entonnoir, { mesures: 43, mesurables: 32, chiffrees: 12 });
+  assert.deepEqual(p.entonnoir, { mesures: 43, mesurables: 37, chiffrees: 12 });
   // Même règle pour le RN, lu par le même lecteur.
-  assert.deepEqual(programme2027("RN").entonnoir, { mesures: 124, mesurables: 51, chiffrees: 17 });
+  assert.deepEqual(programme2027("RN").entonnoir, { mesures: 124, mesurables: 56, chiffrees: 17 });
   for (const x of p.nonChiffrees) {
     assert.equal(typeof x.parametre, "boolean", x.mesure);
     if (x.parametre) assert.ok(x.passage?.length > 10 && x.passage !== "aucun paramètre dans le texte", x.mesure);
     if (!x.parametre) assert.ok(x.passage === "aucun paramètre dans le texte" && x.manque, x.mesure);
+    assert.equal(Boolean(x.texte), Boolean(x.texteUrl), x.mesure);
   }
   // Chaque ligne une fois, à sa place : coût en dépenses, recette en financements, toutes en positif au centre.
   assert.ok([...p.depenses, ...p.financements].every((x) => x.md > 0 && x.bas <= x.md && x.md <= x.haut && x.cat), "postes");
