@@ -31,6 +31,18 @@ export const SOURCES_RETRAITES = {
     titre: "Drees, Les retraités et les retraites, édition 2025, fiches 02, 08 et 17, 31 juillet 2025",
     url: "https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse-documents-de-reference/250731_PANORAMAS-retraites",
   },
+  corCnav2024: {
+    titre: "COR, séance plénière du 14 mars 2024, document 8, p. 1, note 6 : projection de la Cnav, carrières longues de 10 à 15 % des départs pour les générations des années 1960",
+    url: "https://www.cor-retraites.fr/sites/default/files/2024-03/Doc_08_Carri%C3%A8re_longue_dur%C3%A9e.pdf",
+  },
+  corSRE2024: {
+    titre: "COR, séance plénière du 14 mars 2024, document 11 (DGFiP, SRE, modèle Pablo), tableau 2 : part des affiliés de la fonction publique d'État ayant validé 4 ou 5 trimestres avant 20 ans",
+    url: "https://www.cor-retraites.fr/sites/default/files/2024-03/Doc_11_RACL_FPE.pdf",
+  },
+  ccomptes2025: {
+    titre: "Cour des comptes, Situation financière et perspectives du système de retraites, février 2025, graphique 33 p. 74, tableau 7 p. 75 et note 132 (modèle Prisme de la Cnav)",
+    url: "https://www.vie-publique.fr/files/rapport/pdf/297428.pdf",
+  },
   ccomptes2026: {
     titre: "Cour des comptes, Rapport sur l'application des lois de financement de la sécurité sociale, mai 2026, chapitre IX, tableau 29",
     url: "https://www.ccomptes.fr/fr/publications/rapport-sur-lapplication-des-lois-de-financement-de-la-securite-sociale-2026",
@@ -156,10 +168,29 @@ export const DONNEES = {
     horsChamp: { bas: 0.5 * (3.763 / 10.315), central: 3.763 / 10.315, haut: 3.763 / 10.315 },
   },
 
-  // Part d'une génération qui partirait par la voie RN (commencé avant 20 ans, 40 annuités).
-  // Proxy : part des départs en carrière longue (drees2025, fiche 17) : environ 1 sur 5 en 2023 au régime général,
-  // 19 % à 23 % selon les régimes, 26 % pour la génération 1956.
-  carrieresLongues: { partAvant20: { bas: 0.19, central: 0.23, haut: 0.26 } },
+  // Part d'une génération qui partirait par la voie RN (commencé avant 20 ans, 40 annuités), générations qui partent
+  // en 2027. Projection Cnav (corCnav2024) : carrières longues « de l'ordre de 10-15 % parmi les générations nées
+  // dans les années 1960 » ; centre de l'intervalle. Haut : part des affiliés FPE avec 4 ou 5 trimestres avant 20 ans,
+  // génération 1965, 19,8 % (corSRE2024, tableau 2 : 1963 30,4 %, 1964 26,0 %, 1966 15,2 %, 1967 10,8 %).
+  carrieresLongues: {
+    partAvant20: { bas: 0.1, central: 0.125, haut: 0.198 },
+    sreParGeneration: { 1963: 0.304, 1964: 0.26, 1965: 0.198, 1966: 0.152, 1967: 0.108 },
+    // Part des départs en carrière longue des générations 1953 à 1957 (drees2025, fiche 17), comparée à s sur la page.
+    generations1953a1957: 0.23,
+  },
+
+  // Durée requise ramenée à 160 trimestres pour la voie RN : borne haute seulement. Un départ en carrière longue
+  // exige toute la durée requise et se fait au taux plein (CSS L351-1-1, D351-1-1) : une durée plus courte n'avance
+  // que la date de départ, déjà payée par le terme d'âge. Le haut de fourchette ajoute l'effet de la Cour (ccomptes2025,
+  // modèle Prisme de la Cnav) : durée réduite d'un an, dépenses tous régimes en 2027, lues sur le graphique 33 p. 74
+  // (0,8 à 1,1 Md€ 2024, haut retenu), mis à l'échelle de 171 à 160 trimestres (linéaire : hypothèse 749).
+  // Tableau 7 p. 75, 2035 : dépenses A 3,1, autres recettes publiques C 3,2 Md€.
+  dureeRN: {
+    trimestresLoi: 171,
+    trimestresRN: 160,
+    depenses2027Md2024: { bas: 0.8, central: 0.95, haut: 1.1 },
+    cour2035: { A: 3.1, B: 0.8, C: 3.2 },
+  },
 
   // Minimum contributif (Cnav) : 4 686 000 bénéficiaires en 2023 (ccomptes2026) ; 42 % ont une carrière complète
   // (drees2025, fiche 08, tableau 3, génération 1953). Pension totale d'un bénéficiaire à carrière complète, € bruts

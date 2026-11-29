@@ -4,7 +4,7 @@
 // Coût pour le système de retraite (tous régimes obligatoires, prestations moins cotisations retraite) :
 //   R23  = rendement des mesures d'âge 2023 − mesures d'accompagnement − suspension
 //   R10  = (g62 + g67) · PIB · (1 + h)        effets Drees de 2010, h : régimes hors du champ Drees
-//   RN   = s · (R23 + (g62 + gD) · PIB · (1 + h)) + (1 − s) · R23
+//   RN   = s · (R23 + (g62 + gD) · PIB · (1 + h)) + (1 − s) · R23, haut + D_haut (durée à 160 trimestres)
 //   MiCo = N · max(0, cible − pension) · 12   cible : Smic NFP de 1 600 € net, en brut
 //   Aspa = Σ bénéficiaires · max(0, seuil · uc − plafond) · 12
 //   RSA  = nouveaux retraités · part passée au RSA · trimestres · (Mico / 172) · 12
@@ -64,6 +64,15 @@ export const abrogationRN = (autres = true) =>
     a23: r23(),
     h: D.reforme2010.horsChamp,
   });
+
+// Durée requise ramenée à 160 trimestres : haut de fourchette RN seulement (data/retraites.js, dureeRN).
+// D_haut = (Δq / 4) · c27 · p, dépenses seules ; F_D = D_haut · (1 − ω + C / A), ω à sa borne basse.
+export function dureeRNHaut() {
+  const d = D.dureeRN;
+  const p = D.revalorisation[2025] * D.revalorisation[2026] * D.revalorisation[2027].haut;
+  const systeme = ((d.trimestresLoi - d.trimestresRN) / 4) * d.depenses2027Md2024.haut * p;
+  return { systeme, financesPubliques: systeme * (1 - D.autresDepenses.part.bas + d.cour2035.C / d.cour2035.A) };
+}
 
 // Minimum contributif porté au Smic NFP (règle R3 : le Smic du programme, 1 600 € nets).
 export const cibleMico = (taux = D.prelevementsRetraites.taux.central) => D.smicNFP.net / (1 - taux);
@@ -133,6 +142,7 @@ export function mesures() {
   const rnBas = abrogationRN(false);
   const fpRN = financesPubliques(rn, somme(e23, fois(e10, s)));
   const fpRNbas = financesPubliques(rnBas, somme(fois(e23, s), fois(e10, s)));
+  const duree = dureeRNHaut();
 
   const age = somme(r23(), r10());
   const fpAge = financesPubliques(age, somme(e23, e10));
@@ -141,9 +151,9 @@ export function mesures() {
   return {
     RN: {
       poste: "Abrogation de la réforme des retraites",
-      systeme: { ...rn, bas: rnBas.bas },
-      financesPubliques: { ...fpRN, bas: fpRNbas.bas },
-      composantes: { r23: r23(), r10: r10(["age62", "duree2014"]) },
+      systeme: { ...rn, bas: rnBas.bas, haut: rn.haut + duree.systeme },
+      financesPubliques: { ...fpRN, bas: fpRNbas.bas, haut: fpRN.haut + duree.financesPubliques },
+      composantes: { r23: r23(), r10: r10(["age62", "duree2014"]), dureeHaut: duree },
     },
     NFP: {
       poste: "Retraite à 60 ans et minimum contributif",
