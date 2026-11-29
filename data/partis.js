@@ -131,6 +131,11 @@ export const TEXTES = [
   {"id": "ecoProg2026", "parti": "Écologistes", "type": "plateforme", "editeur": "parti", "titre": "Pour une prospérité écologique, le nouveau programme des Écologistes", "date": "2026-07-15", "url": "https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf", "document": "Pour une prospérité écologique, juillet 2026"},
   {"id": "psProjet2026", "parti": "PS", "type": "plateforme", "editeur": "parti", "titre": "Le Projet socialiste, adopté par les militants", "date": "2026-06-30", "url": "https://projet-socialiste.fr/projet/", "document": "Le Projet socialiste, 2026"},
   {"id": "renConv2025", "parti": "Renaissance", "type": "declaration", "titre": "Conventions thématiques, Pour une nouvelle donne économique et climatique", "date": "2025-07-21", "url": "https://doc.parti.re/Conventions-thematiques_Nouvelle-donne.pdf"},
+  {"id": "attalMesure-loi-de-stabilite-fiscale", "parti": "Renaissance", "type": "plateforme", "editeur": "candidat", "titre": "mesure, attalpresident.fr", "date": "2026-08-27", "url": "https://attalpresident.fr/programme/mesures/loi-de-stabilite-fiscale", "document": "Programme de Gabriel Attal, attalpresident.fr"},
+  {"id": "ecoICF178", "parti": "Écologistes", "type": "amendement", "titre": "amendement I-CF178 PLF 2027", "date": "2026-10-02", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/CION_FIN/CF178.pdf"},
+  {"id": "lfiCF748", "parti": "LFI", "type": "amendement", "titre": "amendement I-CF748 PLF 2025", "date": "2024-10-13", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/CION_FIN/CF748.pdf"},
+  {"id": "lfiI1933", "parti": "LFI", "type": "amendement", "titre": "amendement I-1933 PLF 2025", "date": "2024-10-18", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0324A/AN/1933.pdf"},
+  {"id": "lfiI2677", "parti": "LFI", "type": "amendement", "titre": "amendement I-2677 PLF 2026", "date": "2025-10-22", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/1906A/AN/2677.pdf"},
 ];
 
 // Une position : un parti, un sujet, une année, le texte et son extrait mot pour mot ; url quand la page citée n'est pas celle du texte.
