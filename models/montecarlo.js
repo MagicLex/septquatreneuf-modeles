@@ -91,6 +91,7 @@ export function simuler(programmes, h = HYPOTHESES) {
     };
   }
   const [a, b] = Object.keys(prep);
+  if (b === undefined) return sortie;
   let n = 0;
   for (let i = 0; i < H.tirages; i++) if (prep[a].res[i] < prep[b].res[i]) n++;
   sortie.comparaison = { a, b, probAInferieur: n / H.tirages };

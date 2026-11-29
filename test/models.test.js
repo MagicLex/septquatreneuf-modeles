@@ -1267,3 +1267,27 @@ test("fraude fiscale : écart de TVA de la Commission rebâti, et bilan 2025 du 
   proche(z.notifie, CONTROLE.bilan2025.notifie, 0.001);
   proche(z.encaisse, CONTROLE.bilan2025.encaisse, 0.001);
 });
+
+test("programme 2027 : lignes chiffrées de LFI rangées comme en 2024, solde en somme des bornes, mesures sans chiffre listées", async () => {
+  const { programme2027 } = await import("../models/programme2027.js");
+  const p = programme2027("LFI");
+  const r = (x) => Math.round(100 * x) / 100;
+  assert.deepEqual([r(p.depensesMd), r(p.financementsMd)], [102.45, 20.54]);
+  assert.deepEqual([r(p.solde.bas), r(p.solde.central), r(p.solde.haut)], [32.77, 81.91, 117.31]);
+  proche(p.solde.central, p.depensesMd - p.financementsMd, 1e-9);
+  assert.deepEqual(p.couverture, { chiffrees: 11, total: 42 });
+  // Chaque ligne une fois, à sa place : coût en dépenses, recette en financements, toutes en positif au centre.
+  assert.ok([...p.depenses, ...p.financements].every((x) => x.md > 0 && x.bas <= x.md && x.md <= x.haut && x.cat), "postes");
+  assert.equal(new Set([...p.depenses, ...p.financements].map((x) => x.cle)).size, p.couverture.chiffrees);
+  // Une mesure sans chiffre porte son modèle ou sa raison, et n'est pas aussi chiffrée.
+  const chiffrees = new Set([...p.depenses, ...p.financements].map((x) => x.poste));
+  for (const x of p.nonChiffrees) {
+    assert.ok(x.mesure && (x.modele || x.raison), JSON.stringify(x));
+    assert.ok(!chiffrees.has(x.mesure), x.mesure);
+  }
+  assert.equal(new Set(p.nonChiffrees.map((x) => x.mesure)).size, p.nonChiffrees.length);
+  // Même simulation qu'en 2024, sur un seul programme.
+  const s = mc.simuler({ LFI: p }).LFI;
+  assert.ok(s.p10 <= s.mediane && s.mediane <= s.p90);
+  assert.equal(mc.simuler({ LFI: p }).comparaison, undefined);
+});

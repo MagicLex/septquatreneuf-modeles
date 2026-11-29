@@ -1,0 +1,76 @@
+// Programme 2027 d'un parti d'aujourd'hui, chiffré par les modèles de 749 : les lignes de chaque modèle pour ce parti,
+// rangées comme les programmes de 2024 (data/programmes.js) pour le même gabarit d'article et la même simulation.
+// md : coût pour les finances publiques en 2027 ; une économie ou une recette passe dans financements, en positif.
+// Fourchette du solde : toutes les lignes à leur borne basse, puis toutes à leur borne haute. Les bornes d'une ligne
+// sont des lectures du texte, pas des tirages : la somme des bornes est la plus large que ces lectures permettent.
+
+import { lignesPartis as lignesRetraites } from "./retraites.js";
+import { lignesPartis as lignesFonctionPublique } from "./fonctionpublique.js";
+import { lignesPartis as lignesEconomies } from "./economiesrn.js";
+import { lignesPartis as lignesResiduels } from "./residuels.js";
+import { FISCALITE, ENTREES as ENTREES_FISC } from "../data/fiscalite.js";
+import { NON_CHIFFREES_2027, LIBELLES_FISCAUX_HORS } from "../data/lignes2027.js";
+
+// Fiscalité : un montant est une recette, sauf les prestations et la suppression de la CVAE (coûts). Une recette
+// négative sur toute sa fourchette est une perte de recette, donc un coût.
+export const COUTS_FISCAUX = new Set(["lfiAah", "psAah", "ecologistesAah", "cvae"]);
+
+// Instrument Mésange (data/multiplicateurs.js) : celui de la ligne de 2024 du même instrument (data/programmes.js).
+const CAT_FISCALE = {
+  ir14Tranches: "impotRevenu", isfClimat: "impotRevenu", finFlatTax: "impotRevenu", lfiSuccessions: "impotRevenu",
+  lfiAah: "depensePublique", psAah: "depensePublique", ecologistesAah: "depensePublique", cvae: "cotisationsEmployeurs",
+};
+const CAT_MODELE = { retraites: "depensePublique", fonctionpublique: "depensePublique", economiesrn: "depensePublique", residuels: "depensePublique" };
+
+const bornes = (x) => ({ bas: x.bas ?? x.central, central: x.central, haut: x.haut ?? x.central });
+
+function lignesFiscales(parti) {
+  return ENTREES_FISC.partis.lignes.filter((l) => l.cle.startsWith(`${parti}:`)).map((l) => {
+    if (!l.mesure) return { cle: l.cle, modele: "fiscalite", mesure: LIBELLES_FISCAUX_HORS[l.cle.split(":")[2]], md: null, raison: l.hors };
+    const m = bornes(FISCALITE.mesures[l.mesure]);
+    const cout = COUTS_FISCAUX.has(l.mesure) || m.haut < 0;
+    const signe = COUTS_FISCAUX.has(l.mesure) ? 1 : -1;
+    const [bas, haut] = [signe * m.bas, signe * m.haut].sort((a, b) => a - b);
+    if (!CAT_FISCALE[l.mesure]) throw new Error(`instrument absent pour ${l.mesure}`);
+    return { cle: l.cle, modele: "fiscalite", mesure: l.poste, bas, central: signe * m.central, haut, md: signe * m.central, cat: CAT_FISCALE[l.mesure], cout };
+  });
+}
+
+// Toutes les lignes d'un parti, chiffrées ou non, au format commun.
+export function lignes2027(parti) {
+  const commun = (modele, l) => {
+    const r = l.financesPubliques ?? l;
+    return { cle: l.cle, modele, mesure: l.mesure, md: l.md, raison: l.raison, ...(l.md == null ? {} : { ...bornes(r), cat: CAT_MODELE[modele] }) };
+  };
+  return [
+    ...lignesRetraites().filter((l) => l.parti === parti).map((l) => commun("retraites", l)),
+    ...lignesFonctionPublique().filter((l) => l.parti === parti).map((l) => commun("fonctionpublique", l)),
+    ...lignesEconomies().filter((l) => l.parti === parti).map((l) => commun("economiesrn", l)),
+    ...lignesResiduels().filter((l) => l.parti === parti).map((l) => commun("residuels", l)),
+    ...lignesFiscales(parti),
+  ];
+}
+
+export function programme2027(parti) {
+  const L = lignes2027(parti);
+  const chiffrees = L.filter((l) => l.md != null);
+  const poste = (l, s) => ({ poste: l.mesure, md: s * l.md, bas: s * (s > 0 ? l.bas : l.haut), haut: s * (s > 0 ? l.haut : l.bas), cat: l.cat, modele: l.modele, cle: l.cle });
+  const depenses = chiffrees.filter((l) => l.md > 0).map((l) => poste(l, 1));
+  const financements = chiffrees.filter((l) => l.md <= 0).map((l) => poste(l, -1));
+  const somme = (k) => chiffrees.reduce((s, l) => s + l[k], 0);
+  const nonChiffrees = [
+    ...L.filter((l) => l.md == null).map((l) => ({ mesure: l.mesure, modele: l.modele, raison: l.raison })),
+    ...(NON_CHIFFREES_2027[parti] ?? []),
+  ];
+  return {
+    court: parti,
+    annee: 2027,
+    depenses,
+    financements,
+    depensesMd: depenses.reduce((s, x) => s + x.md, 0),
+    financementsMd: financements.reduce((s, x) => s + x.md, 0),
+    solde: { bas: somme("bas"), central: somme("md"), haut: somme("haut") },
+    nonChiffrees,
+    couverture: { chiffrees: chiffrees.length, total: chiffrees.length + nonChiffrees.length },
+  };
+}
