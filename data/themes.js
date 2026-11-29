@@ -3,7 +3,7 @@
 // Les chiffres du débat, les postes transversaux et les dépenses fiscales ont un autre périmètre :
 // ils sont affichés à côté, jamais ajoutés. Montants en milliards d'euros.
 
-import { BUDGET_2024 } from "./ukraine.js";
+import { COUT_ETAT, FEP_BRUT } from "./ukraine.js";
 
 // Insee, Comptes de la Nation 2024, tableau 3.301, toutes administrations publiques (S13), 2024.
 export const COFOG_2024 = {
@@ -150,11 +150,11 @@ export const THEMES = [
 export const TRANSVERSAUX = [
   {
     nom: "Ukraine",
-    libelle: "Dépenses budgétaires de l'État identifiées pour l'Ukraine en 2024",
-    md: BUDGET_2024.fondsSoutien.md + BUDGET_2024.fep.md,
-    detail: "fonds de soutien à l'Ukraine (programme 146, action 13, un don pour acheter des équipements de défense) et contribution française à la Facilité européenne pour la paix pour l'Ukraine",
-    note: "Un plancher : les équipements cédés sur les stocks des armées, les prêts et les garanties n'y sont pas. Une partie du fonds est financée par des fonds de concours (dons étrangers, intérêts des avoirs russes gelés). Aucune source officielle ne publie de total de l'aide à l'Ukraine pour 2024.",
-    source: "rapDefense",
+    libelle: `Dépense exécutée de l'État pour l'Ukraine en ${COFOG_2024.annee}, hors accueil des réfugiés`,
+    md: (COUT_ETAT.armees.parAn[COFOG_2024.annee] + COUT_ETAT.fondsSoutienBrut.parAn[COFOG_2024.annee]) / 1000,
+    detail: "coûts directs du ministère des Armées (recomplètements, acheminement, formation, contribution à la Facilité européenne pour la paix) et fonds de soutien à l'Ukraine (programme 146, action 13), en dépense brute comme tout le total",
+    note: `La part des Armées vient de la série du Sénat, qui compte la contribution à la FEP nette des remboursements : la source ne la sépare pas par année. Contribution brute à la FEP en ${FEP_BRUT.annee} : ${String(FEP_BRUT.m).replace(".", ",")} M€ (rapport annuel de performances ${FEP_BRUT.annee}). Le fonds de soutien est compté brut : ${String(Math.round(COUT_ETAT.fondsSoutienExterne.parAn[COFOG_2024.annee]))} M€ en ${COFOG_2024.annee} sont financés par l'Union et des pays tiers. L'accueil des réfugiés est dans le poste Immigration.`,
+    source: ["senat513", "rapDefense"],
   },
   {
     nom: "Immigration et asile",

@@ -3,25 +3,34 @@
 // aucune valeur KIEL n'entre dans un coût ou un total français.
 
 import { FRANCE } from "../data/programmes.js";
-import { BUDGET_2024, REFUGIES, MILITAIRE, HUMANITAIRE, PRETS, UE, KIEL } from "../data/ukraine.js";
-import { eurosSur1000 } from "./budget.js";
+import { APU } from "../data/apu-series.js";
+import { COUT_ETAT, REFUGIES, MILITAIRE, HUMANITAIRE, PRETS, UE, KIEL } from "../data/ukraine.js";
+import { SUR } from "./budget.js";
 
 const somme = (xs) => xs.reduce((s, x) => s + x, 0);
 
 // Euros par habitant pour un montant annuel en Md€.
 export const parHabitant = (md, population = FRANCE.population) => (md * 1e9) / population;
 
-// Coût budgétaire 2024 de l'État. La contribution à la FEP est payée sur le budget français
-// et hors budget de l'Union : elle n'est comptée qu'ici, jamais aussi dans la part via l'UE.
-export function coutBudgetaire() {
-  const lignes = Object.values(BUDGET_2024);
-  const md = somme(lignes.map((x) => x.md));
-  return { md, lignes, sur1000: eurosSur1000(md), parHabitant: parHabitant(md) };
+// Coût pour l'État, chaque année depuis 2022 : brut exécuté, part financée de l'extérieur, coût national.
+// Sur 1 000 € de toute la dépense publique de la même année (Insee, tableau 3.201).
+export function coutParAn(c = COUT_ETAT) {
+  return Object.keys(c.armees.parAn).map(Number).map((annee) => {
+    const [armees, fondsBrut, fondsExterne, refugies] = ["armees", "fondsSoutienBrut", "fondsSoutienExterne", "refugies"].map((k) => c[k].parAn[annee]);
+    const fondsNational = fondsBrut - fondsExterne, national = armees + fondsNational + refugies;
+    return { annee, armees, fondsBrut, fondsExterne, fondsNational, refugies, national, brut: armees + fondsBrut + refugies, sur1000: (national / 1000 / APU.depenses[annee]) * SUR };
+  });
 }
 
-// Le poste Ukraine de la page Budget : fonds de soutien et FEP, sans la protection temporaire,
-// qui est déjà dans le poste Immigration.
-export const posteBudget = () => BUDGET_2024.fondsSoutien.md + BUDGET_2024.fep.md;
+// Le coût national de la dernière année publiée, en Md€, sur 1 000 € et par habitant.
+export function coutBudgetaire() {
+  const d = coutParAn().at(-1), md = d.national / 1000;
+  return { ...d, md, parHabitant: parHabitant(md) };
+}
+
+// Le poste Ukraine de la page Budget, l'année des postes COFOG : dépense brute, comme le total ramené à 1 000 €,
+// sans la protection temporaire, déjà dans le poste Immigration.
+export const posteBudget = (annee = FRANCE.annee) => (COUT_ETAT.armees.parAn[annee] + COUT_ETAT.fondsSoutienBrut.parAn[annee]) / 1000;
 
 export function cumuls() {
   const refugies = somme(Object.values(REFUGIES.parAn)) / 1000;

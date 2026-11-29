@@ -5,8 +5,16 @@
 
 export const SOURCES_UKRAINE = {
   rapDefense: {
-    titre: "Rapport annuel de performances 2024, mission Défense, annexe au projet de loi de règlement : programme 146, action 13, p. 17 ; contribution à la FEP, p. 147 ; fonds de concours, p. 416",
+    titre: "Rapport annuel de performances 2024, mission Défense, annexe au projet de loi de règlement : programme 146, action 13, p. 17 ; fonds de concours consommés sur l'action, p. 654 ; contribution à la FEP, p. 147 ; fonds de concours reçus, p. 416",
     url: "https://www2.assemblee-nationale.fr/static/17/Annexes-DL/PJL-1285/Defense.pdf",
+  },
+  rap2023Defense: {
+    titre: "Rapport annuel de performances 2023, mission Défense : programme 146, action 13, réalisation 2022 et 2023 ; action financée par les crédits de la loi de finances rectificative du 1er décembre 2022, sans fonds de concours, p. 619 et 620",
+    url: "https://www2.assemblee-nationale.fr/static/16/pdf/RAP2023_BG_Defense_DA.pdf",
+  },
+  rap2025Defense: {
+    titre: "Rapport annuel de performances 2025, mission Défense, annexe au projet de loi relative aux résultats de la gestion 2025 : programme 146, action 13, p. 16 ; fonds de concours consommés sur l'action, p. 659",
+    url: "https://www.budget.gouv.fr/documentation/file-download/32482",
   },
   senat513: {
     titre: "Sénat, rapport d'information n° 513 (2025-2026) sur le soutien militaire à l'Ukraine, 8 avril 2026, p. 62 à 64",
@@ -60,19 +68,39 @@ export const SOURCES_UKRAINE = {
 
 // Début de l'invasion à grande échelle : point de départ des cumuls officiels.
 export const DEBUT = { date: "24 février 2022", annee: 2022 };
-export const ANNEE_BUDGET = 2024;
-
-// Dépense budgétaire de l'État pour l'Ukraine en 2024, crédits de paiement exécutés.
-// Les deux premières lignes forment le poste Ukraine de data/themes.js.
-export const BUDGET_2024 = {
-  fondsSoutien: { md: 0.352530822, libelle: "Fonds de soutien à l'Ukraine (programme 146, action 13)", source: "rapDefense" },
-  fep: { md: 0.1751, libelle: "Contribution française à la Facilité européenne pour la paix pour l'Ukraine", source: "rapDefense" },
-  refugies: { md: 0.231, libelle: "Accueil des bénéficiaires de la protection temporaire (mission Immigration)", source: "senat736" },
-};
 
 // Protection temporaire, mission Immigration, crédits de paiement exécutés, M€.
 // Le rapport écrit « 718 M€ sur 2022-2025 » : c'est la somme de 2023 à 2025 seulement.
 export const REFUGIES = { source: "senat736", parAn: { 2022: 482, 2023: 322, 2024: 231, 2025: 165 } };
+
+// Coût pour l'État, par année depuis l'invasion, M€ exécutés. Trois postes complets chaque année.
+// Le coût national retire du fonds de soutien ce que financent l'Union et des pays tiers (fonds de concours) ;
+// la contribution à la FEP est déjà nette des remboursements dans la série du Sénat.
+export const COUT_ETAT = {
+  armees: {
+    libelle: "Coûts directs du ministère des Armées : recomplètements, acheminement, maintien en condition, formation, contribution nette à la FEP",
+    parAn: { 2022: 114, 2023: 397, 2024: 547, 2025: 588 },
+    source: "senat513",
+  },
+  fondsSoutienBrut: {
+    libelle: "Fonds de soutien à l'Ukraine (programme 146, action 13), crédits de paiement exécutés",
+    parAn: { 2022: 0, 2023: 201.058662, 2024: 352.530822, 2025: 372.275376 },
+    sources: ["rap2023Defense", "rapDefense", "rap2025Defense"],
+  },
+  fondsSoutienExterne: {
+    libelle: "Part du fonds financée par l'Union (revenus des avoirs russes immobilisés) et des pays tiers, fonds de concours consommés",
+    parAn: { 2022: 0, 2023: 0, 2024: 170.423107, 2025: 347.336795 },
+    sources: ["rap2023Defense", "rapDefense", "rap2025Defense"],
+  },
+  refugies: {
+    libelle: "Accueil des bénéficiaires de la protection temporaire (mission Immigration, asile et intégration)",
+    parAn: REFUGIES.parAn,
+    source: REFUGIES.source,
+  },
+};
+
+// Contribution brute à la FEP pour l'Ukraine, citée à côté de la série nette du Sénat.
+export const FEP_BRUT = { annee: 2024, m: 175.1, source: "rapDefense" };
 
 // Aide militaire selon le ministère des Armées, valeur brute (cessions au coût de remplacement à neuf).
 // Deux éditions du même rapport : la fourchette publiée (principe 5).
@@ -103,7 +131,7 @@ export const HUMANITAIRE = {
 };
 
 // Recettes du fonds de soutien en 2024, hors loi de finances (fonds de concours), M€ : revenus des avoirs russes immobilisés versés par l'Union.
-export const AVOIRS_2024 = { m: 304, source: "rapDefense" };
+export const AVOIRS_2024 = { annee: 2024, m: 304, source: "rapDefense" };
 
 export const PRETS = [
   { m: 300, date: "mars 2022", source: "tresor2022a" },

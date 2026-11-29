@@ -315,7 +315,7 @@ test("budget par thème : chaque groupe COFOG est dans un seul thème, les thèm
 test("budget par thème : postes transversaux et dépenses fiscales sur 1 000 €", async () => {
   const b = await import("../models/budget.js");
   const e = Object.fromEntries(b.transversaux().map((x) => [x.nom, x]));
-  proche(e["Ukraine"].euros, 0.32, 0.005);
+  proche(e["Ukraine"].euros, 0.538, 0.0005);
   proche(e["Immigration et asile"].euros, 2.0, 0.005);
   proche(e["Immigration et asile"].large.euros, 4.67, 0.005);
   proche(e["Contribution à l'Union européenne"].euros, 13.32, 0.005);
@@ -515,22 +515,34 @@ test("retraites : les trois lignes de programmes.js portent le coût pour les fi
   }
 });
 
-test("ukraine : coût budgétaire 2024 de l'État, sur 1 000 € et par habitant", async () => {
+test("ukraine : coût pour l'État par année, 2022 à 2025, brut, part extérieure et coût national (design annees r2)", async () => {
   const u = await import("../models/ukraine.js");
   const b = await import("../models/budget.js");
-  const c = u.coutBudgetaire();
-  proche(c.md, 0.758630822, 1e-9);
-  proche(c.sur1000, 0.4538, 0.0005);
-  proche(c.parHabitant, 10.98, 0.01);
-  // Le poste de la page Budget lit les mêmes lignes, sans la protection temporaire (déjà dans Immigration).
+  const c = u.coutParAn();
+  assert.deepEqual(c.map((x) => x.annee), [2022, 2023, 2024, 2025]);
+  const attendu = {
+    2022: { armees: 114, fondsBrut: 0, fondsExterne: 0, fondsNational: 0, refugies: 482, national: 596, brut: 596 },
+    2023: { armees: 397, fondsBrut: 201.06, fondsExterne: 0, fondsNational: 201.06, refugies: 322, national: 920.06, brut: 920.06 },
+    2024: { armees: 547, fondsBrut: 352.53, fondsExterne: 170.42, fondsNational: 182.11, refugies: 231, national: 960.11, brut: 1130.53 },
+    2025: { armees: 588, fondsBrut: 372.28, fondsExterne: 347.34, fondsNational: 24.94, refugies: 165, national: 777.94, brut: 1125.28 },
+  };
+  for (const x of c) for (const [k, v] of Object.entries(attendu[x.annee])) proche(x[k], v, 0.005);
+  // Chaque poste est net de son financement extérieur dans le coût national : le fonds de soutien n'est jamais compté brut.
+  for (const x of c) proche(x.national, x.brut - x.fondsExterne, 1e-9);
+  const t = u.coutBudgetaire();
+  assert.equal(t.annee, 2025);
+  proche(t.md, 0.77794, 1e-5);
+  proche(t.sur1000, 0.4538, 0.0005);
+  proche(t.parHabitant, 11.26, 0.01);
+  // Le poste de la page Budget : brut, l'année COFOG, sans la protection temporaire (déjà dans Immigration).
   const poste = b.transversaux().find((x) => x.nom === "Ukraine");
   proche(poste.md, u.posteBudget(), 1e-12);
-  proche(poste.md, 0.527630822, 1e-9);
+  proche(poste.md, 0.89953, 1e-5);
 });
 
 test("ukraine : cumuls officiels, prêts à part, FEP comptée une fois", async () => {
   const u = await import("../models/ukraine.js");
-  const { BUDGET_2024, REFUGIES, SOURCES_UKRAINE, MILITAIRE, HUMANITAIRE, PRETS, UE } = await import("../data/ukraine.js");
+  const { COUT_ETAT, FEP_BRUT, REFUGIES, SOURCES_UKRAINE, MILITAIRE, HUMANITAIRE, PRETS, UE } = await import("../data/ukraine.js");
   const k = u.cumuls();
   proche(k.refugies, 1.2, 1e-9);
   proche(k.humanitaire, 0.4716, 1e-9);
@@ -538,13 +550,13 @@ test("ukraine : cumuls officiels, prêts à part, FEP comptée une fois", async 
   assert.equal(k.militaire.md, 6.5);
   proche(k.variation, 6.5 - (5.9 + 2.3), 1e-9);
   assert.deepEqual(u.types().map((t) => t.md), [6.5, 1.2, 0.4716, 0.4]);
-  assert.equal(REFUGIES.parAn[2024] / 1000, BUDGET_2024.refugies.md);
+  assert.equal(COUT_ETAT.refugies.parAn, REFUGIES.parAn);
   proche(UE.facilite.dons + UE.facilite.prets, UE.facilite.total, 1e-9);
   proche(u.partUE().donsFacilite, 2.975, 1e-9);
   // La part via l'UE ne porte que sur le budget de l'Union : la FEP, hors budget de l'Union, n'y est pas.
   assert.ok(!Object.keys(u.partUE()).some((c) => /fep/i.test(c)));
   const sources = [
-    ...Object.values(BUDGET_2024).map((x) => x.source), REFUGIES.source, MILITAIRE.annoncesSource, MILITAIRE.cleFep.source,
+    ...Object.values(COUT_ETAT).flatMap((x) => x.sources ?? [x.source]), FEP_BRUT.source, REFUGIES.source, MILITAIRE.annoncesSource, MILITAIRE.cleFep.source,
     ...MILITAIRE.editions.map((x) => x.source), MILITAIRE.cessions.source, HUMANITAIRE.source, ...PRETS.map((x) => x.source),
     ...Object.values(UE).map((x) => x.source),
   ];

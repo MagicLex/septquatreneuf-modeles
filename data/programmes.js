@@ -26,6 +26,7 @@ const dixiemes = (x) => Math.round(x * 10) / 10;
 
 import { COFOG_2024 } from "./themes.js";
 import { APU } from "./apu-series.js";
+import { SOURCES_UKRAINE } from "./ukraine.js";
 
 import { mesures as mesuresRetraites } from "../models/retraites.js";
 import { DONNEES as DONNEES_RETRAITES } from "./retraites.js";
@@ -166,6 +167,7 @@ export const SOURCES = {
     titre: "Rapport annuel de performances 2024, mission Défense : crédits de paiement, programme 146 action 13 Soutien à l'effort de défense de pays tiers, contributions à la FEP Ukraine",
     url: "https://www2.assemblee-nationale.fr/static/17/Annexes-DL/PJL-1285/Defense.pdf",
   },
+  senat513: SOURCES_UKRAINE.senat513,
   rapSecurites: {
     titre: "Rapport annuel de performances 2024, mission Sécurités, crédits de paiement exécutés",
     url: "https://questions.assemblee-nationale.fr/dyn/contenu/visualisation/907009/file/Securites.pdf",
