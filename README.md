@@ -21,6 +21,8 @@ node --test
 | `data/fiscalite-entrees.json` | Entrées du chiffrage fiscal : cellules DGFiP, AAH DREES, TVA SDES, revalorisations RESF 2027, chiffres Montaigne pour comparaison | Voir `sources` dans le fichier |
 | `models/fonctionpublique.js` | Coût du point d'indice en 2027 par versant, classes sous 19 élèves, coûts unitaires enseignant et soignant | Fiche d'impact 2023 portée en 2027 |
 | `models/retraites.js`, `data/retraites.js` | Coût 2027 des mesures de retraite RN et NFP, pour le système de retraite et les finances publiques | COR, Drees, étude d'impact PLFRSS 2023, Insee, voir `SOURCES_RETRAITES` |
+| `models/economiesrn.js`, `data/economiesrn.js` | Économies 2027 du RN : RSA après 5 ans de travail, AME remplacée par une aide d'urgence vitale, privatisation de l'audiovisuel public | Drees, Cnaf, Sénat (PLF 2027), rapport Évin-Stefanini ; voir `SOURCES_ECONOMIES_RN` |
+| `models/servicespublics.js`, `data/servicespublics.js` | Coût 2027 des services publics du NFP : gratuité de l'école, garantie d'autonomie, 500 000 places en crèche, culture à 1 % du PIB et sport à 1 % du budget de l'État | DEPP, HCFEA, Insee, Drees, Onape, Cour des comptes, COFOG, PLF 2027 ; voir `SOURCES_SERVICES_PUBLICS` |
 | `models/ukraine.js`, `data/ukraine.js` | Ce que la France donne à l'Ukraine : coût budgétaire 2024, cumuls officiels par type, part via l'UE, comparaison entre pays | RAP 2024 Défense, Sénat, ministère des Armées, MEAE, DG Trésor, jaune UE, règlement (UE) 2024/792 ; comparaison seule : Kiel Institute, version 31 ; voir `SOURCES_UKRAINE` |
 | `models/budget.js` | La dépense publique ramenée à 1 000 € par mois, par fonction et par thème politique | Insee Première n° 2093, Insee tableau 3.301 |
 

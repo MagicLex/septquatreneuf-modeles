@@ -27,6 +27,8 @@ import { DONNEES as DONNEES_RETRAITES } from "./retraites.js";
 import { mesures as mesuresEconomies } from "../models/economiesrn.js";
 import { DONNEES as DONNEES_ECONOMIES } from "./economiesrn.js";
 import { abrogation } from "../models/asile.js";
+import { mesures as mesuresServices } from "../models/servicespublics.js";
+import { DONNEES as DONNEES_SERVICES } from "./servicespublics.js";
 
 // Lignes de retraite : modèle 749 (models/retraites.js). md = coût pour les finances publiques en 2027 ;
 // systeme = coût pour le système de retraite ; bas et haut = fourchette du coût pour les finances publiques.
@@ -39,6 +41,12 @@ const IMMIGRATION = "Restrictions liées à l'immigration";
 const ligneEconomie = (k, poste, mdMontaigne, extra = {}) => {
   const m = ECONOMIES[k];
   return { poste, md: dixiemes(m.central), bas: dixiemes(m.bas), haut: dixiemes(m.haut), modele: "economiesrn", mdMontaigne, cat: "depensePublique", ...extra };
+};
+const SERVICES = mesuresServices();
+const MONTAIGNE_SP = DONNEES_SERVICES.montaigne;
+const ligneService = (k, poste, mdMontaigne, extra = {}) => {
+  const m = SERVICES[k];
+  return { poste, md: dixiemes(m.central), bas: dixiemes(m.bas), haut: dixiemes(m.haut), modele: "servicespublics", mdMontaigne, cat: "depensePublique", ...extra };
 };
 const MONTAIGNE_RETRAITES = { RN: DONNEES_RETRAITES.montaigne.RN.total, NFP: DONNEES_RETRAITES.montaigne.NFP.total, NFPindexation: DONNEES_RETRAITES.montaigne.indexation.total, NFPcotisations: DONNEES_RETRAITES.montaigne.cotisations.total };
 // Abrogation des lois asile et immigration (models/asile.js) : coût en 2027, négatif pour une économie.
@@ -306,15 +314,16 @@ export const PROGRAMMES = {
       ligneRetraite("NFP", "depensePublique"),
       { poste: "Smic à 1 600 € net", md: 19, cat: "depensePublique" },
       ligneRetraite("NFPindexation", "depensePublique"),
-      { poste: "Gratuité intégrale à l'école", md: 13, cat: "depensePublique" },
-      { poste: "Garantie d'autonomie des jeunes", md: 12.3, cat: "depensePublique" },
+      // Le périscolaire, sans base officielle, garde la composante Montaigne, affichée comme telle (docs/PHILOSOPHY.md).
+      ligneService("ecole", "Gratuité intégrale à l'école", MONTAIGNE_SP.ecole, { partMontaigne: SERVICES.ecole.periscolaire.central, partMontaigneLibelle: "activités périscolaires" }),
+      ligneService("autonomie", "Garantie d'autonomie des jeunes", MONTAIGNE_SP.autonomie),
       { poste: "Indexation des salaires sur l'inflation", md: 10.5, cat: "depensePublique" },
       { poste: "Blocage des prix des produits essentiels", md: 9, cat: "depensePublique" },
       { poste: "AAH au niveau du Smic", md: FISCALITE.aahSmicNfp.central, modele: "fiscalite", fiscalite: "aahSmicNfp", mdMontaigne: MONTAIGNE.aahSmicNfp.md, cat: "depensePublique" },
-      { poste: "Culture à 1 % du PIB, sport à 1 % du budget", md: 20.2, cat: "depensePublique" },
+      ligneService("cultureSport", "Culture à 1 % du PIB, sport à 1 % du budget de l'État", MONTAIGNE_SP.cultureSport),
       { poste: "Point d'indice des fonctionnaires +10 %", md: dixiemes(haussePoint(10)), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_FP.pointNFP.md, cat: "depensePublique" },
       { poste: "Classes sous 19 élèves en moyenne (enseignants)", md: dixiemes(classes().md), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_FP.classesNFP.md, cat: "depensePublique" },
-      { poste: "500 000 places en crèche", md: 5.7, cat: "depensePublique" },
+      ligneService("creches", "500 000 places en crèche ou autre mode de garde", MONTAIGNE_SP.creches),
       { poste: "Suppression de la hausse de taxe sur l'énergie", md: FISCALITE.acciseElectricite.central, modele: "fiscalite", fiscalite: "acciseElectricite", mdMontaigne: MONTAIGNE.acciseElectricite.md, cat: "taxeCarbone" },
       { poste: "Abrogation des lois asile et immigration", md: dixiemes(ABROGATION.central) || 0, bas: dixiemes(ABROGATION.bas), haut: dixiemes(ABROGATION.haut) || 0, modele: "immigration", mdMontaigne: 1.3, cat: "depensePublique", immigration: true },
       // Nombre de demandeurs que le statut ajouterait : aucune série officielle. Chiffre Institut Montaigne, affiché comme tel.
