@@ -131,6 +131,38 @@ export const SOURCES_RETRAITES = {
     titre: "Institut Montaigne, Législatives 2024, NFP : indexer les pensions de retraites sur les salaires",
     url: "https://www.institutmontaigne.org/legislatives-2024/nouveau-front-populaire/indexer-les-pensions-de-retraites-sur-les-salaires",
   },
+  montaigneCotisations: {
+    titre: "Institut Montaigne, Synthèses des micro-chiffrages, Nouveau Front populaire, juillet 2024, p. 15 (une fiche pour la hausse de 0,25 point et pour les cotisations sur dividendes et participation)",
+    url: "https://www.institutmontaigne.org/ressources/documents/synthese-legislatives-2024-micro-chiffrages-institut-montaigne-nfp.pdf",
+  },
+  amendementAS1628: {
+    titre: "Assemblée nationale, PLFSS 2026, amendement AS1628, groupe La France insoumise - NFP, 24 octobre 2025, exposé sommaire",
+    url: "https://www.assemblee-nationale.fr/dyn/17/amendements/1907/CION-SOC/AS1628.pdf",
+  },
+  amendement1046: {
+    titre: "Assemblée nationale, PLFSS 2026, amendement n° 1046, groupe La France insoumise - NFP, 30 octobre 2025, exposé sommaire",
+    url: "https://www.assemblee-nationale.fr/dyn/17/amendements/1907/AN/1046.pdf",
+  },
+  amendement1545: {
+    titre: "Assemblée nationale, PLFSS 2026, amendement n° 1545, groupe La France insoumise - NFP, 31 octobre 2025, exposé sommaire",
+    url: "https://www.assemblee-nationale.fr/dyn/17/amendements/1907/AN/1545.pdf",
+  },
+  urssafMasse: {
+    titre: "Urssaf, open data, Masse salariale trimestrielle du secteur privé, France entière (ms_t_60j_brut), mise à jour du 27 novembre 2026",
+    url: "https://open.urssaf.fr/explore/dataset/masse-salariale-du-secteur-prive-france-entiere/",
+  },
+  msaBilan2025: {
+    titre: "CCMSA, Régime des salariés agricoles, Bilan démographique et financier en 2025, juin 2026 : masse salariale 28,1 Md€ (provisoire)",
+    url: "https://statistiques.msa.fr/wp-content/uploads/2026/06/Bilan-demographique-et-financier-SA-2025.pdf",
+  },
+  ccss2015: {
+    titre: "Commission des comptes de la sécurité sociale, Résultats 2014, prévisions 2015 et 2016, septembre 2015, p. 38 (valeur du point de cotisation déplafonnée) et p. 51 (tableau 3)",
+    url: "https://www.vie-publique.fr/files/rapport/pdf/154000674.pdf",
+  },
+  bozio2025: {
+    titre: "Bozio, Breda, Grenet, Does Tax-Benefit Linkage Matter for the Incidence of Social Security Contributions?, Review of Economic Studies, 2025 (IZA DP 12502, 2019)",
+    url: "https://docs.iza.org/dp12502.pdf",
+  },
 };
 
 const PIB2027 = 3135;
@@ -270,10 +302,36 @@ export const DONNEES = {
   // La réduction générale dégressive baisse ce taux sous 3 Smic : bas 25 %, central 30 % (hypothèse 749).
   prelevementsHorsRetraite: { taux: { bas: 0.25, central: 0.3, haut: 0.13 + 0.0525 + 0.04 + 0.0025 + 0.003 + 0.001 + 0.9825 * (0.092 + 0.005) } },
 
+  // Cotisation vieillesse patronale déplafonnée (CSS L241-3) : +0,25 point par an pendant 5 ans (programmeNFP2024) ;
+  // payeur et tranche : « cotisation patronale déplafonnée » (amendementAS1628, amendement1046, amendement1545).
+  // Hausses à partir de la LFSS 2025 : +0,75 point en 2027 ; bas : à partir de 2026.
+  // Assiette : masse salariale du secteur privé 2025, somme des quatre trimestres bruts (urssafMasse) : 184 467, 186 688,
+  // 178 232 et 190 643 M€ ; portée en 2027 par le SMPT, emploi constant. Haut : plus les salariés agricoles (msaBilan2025).
+  // Employeurs publics exclus : leur cotisation est un transfert entre administrations publiques.
+  cotisations: {
+    points2027: { bas: 0.5, central: 0.75, haut: 0.75 },
+    pointsPleins: 1.25,
+    masse2025: 740.031,
+    msa2025: { bas: 0, central: 0, haut: 28.1 },
+    // Contrôle : un point déplafonné vaut 5,7 Md€ en 2014 sur le secteur privé, et +0,3 point a rapporté 1 387 M€ en 2014
+    // (ccss2015, p. 38 et 51) ; masse Urssaf 2014 : 517,37 Md€ (urssafMasse).
+    controle: { masse2014: 517.37, pointCcss2014: 5.7, hausse2014: { points: 0.3, md: 1.387 } },
+    // a : part de la hausse brute encaissée après allègements généraux ; bas : 2014, 1 387 / (0,3 · 5 700) (ccss2015) ;
+    // central et haut : 1, les textes du NFP laissent la réduction générale (CSS L241-13) telle quelle.
+    partEncaissee: { bas: 1.387 / (0.3 * 5.7), central: 1, haut: 1 },
+    // θ : part passée sur les salaires en 5 à 6 ans pour une cotisation patronale sans droit associé, 6 % et 21 %,
+    // non différentes de zéro (bozio2025, p. 4) ; la cotisation déplafonnée n'ouvre pas de droit à pension.
+    passageSalaires: { bas: 0.21, central: 0, haut: 0 },
+    estimationsBozio: [0.06, 0.21],
+  },
+
   // Chiffres Montaigne, en comparaison seulement (principe 9), Md€ par an à horizon 2027.
   montaigne: {
     RN: { total: 34.7, composantes: { "Réformes 2003 à 2014, avant 20 ans et partielle pour les autres": 26.5, "Réforme de 2023": 8.2 }, bas: 31.5, haut: 44.7 },
     NFP: { total: 58, composantes: { "Réforme de 2023": 8.2, "Âge de 2010": 27, "Minimum vieillesse": 0.7, "Minimum contributif": 13.9, "Années de RSA": 8.4 }, bas: 49, haut: 67 },
     indexation: { total: 13.4, parAnnee: { 2025: 6.6, 2026: 3.4, 2027: 3.4 } },
+    // La synthèse NFP met 6,3 Md€ sur la hausse de 0,25 point et 6,3 sur les cotisations sur dividendes et participation ;
+    // la fiche p. 15 ne raisonne que sur l'assiette (heures supplémentaires 1,7 et exemptions 4,57 Md€) (montaigneCotisations).
+    cotisations: { total: 6.3, heuresSup: 1.7, exemptions: 4.57, recettesSynthese: 54, sommeLignes: 54.5 },
   },
 };

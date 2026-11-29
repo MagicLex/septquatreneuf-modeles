@@ -26,6 +26,7 @@ import { mesures as mesuresRetraites } from "../models/retraites.js";
 import { DONNEES as DONNEES_RETRAITES } from "./retraites.js";
 import { mesures as mesuresEconomies } from "../models/economiesrn.js";
 import { DONNEES as DONNEES_ECONOMIES } from "./economiesrn.js";
+import { abrogation } from "../models/asile.js";
 
 // Lignes de retraite : modèle 749 (models/retraites.js). md = coût pour les finances publiques en 2027 ;
 // systeme = coût pour le système de retraite ; bas et haut = fourchette du coût pour les finances publiques.
@@ -39,7 +40,9 @@ const ligneEconomie = (k, poste, mdMontaigne, extra = {}) => {
   const m = ECONOMIES[k];
   return { poste, md: dixiemes(m.central), bas: dixiemes(m.bas), haut: dixiemes(m.haut), modele: "economiesrn", mdMontaigne, cat: "depensePublique", ...extra };
 };
-const MONTAIGNE_RETRAITES = { RN: DONNEES_RETRAITES.montaigne.RN.total, NFP: DONNEES_RETRAITES.montaigne.NFP.total, NFPindexation: DONNEES_RETRAITES.montaigne.indexation.total };
+const MONTAIGNE_RETRAITES = { RN: DONNEES_RETRAITES.montaigne.RN.total, NFP: DONNEES_RETRAITES.montaigne.NFP.total, NFPindexation: DONNEES_RETRAITES.montaigne.indexation.total, NFPcotisations: DONNEES_RETRAITES.montaigne.cotisations.total };
+// Abrogation des lois asile et immigration (models/asile.js) : coût en 2027, négatif pour une économie.
+const ABROGATION = abrogation().total;
 const ligneRetraite = (k, cat) => {
   const m = RETRAITES[k];
   return { poste: m.poste, md: dixiemes(m.financesPubliques.central), bas: dixiemes(m.financesPubliques.bas), haut: dixiemes(m.financesPubliques.haut), systeme: dixiemes(m.systeme.central), mdMontaigne: MONTAIGNE_RETRAITES[k], modele: "retraites", cat };
@@ -217,6 +220,22 @@ export const SOURCES = {
     titre: "Institut Montaigne, Synthèses des micro-chiffrages, Nouveau Front populaire, juillet 2024, p. 5",
     url: "https://www.institutmontaigne.org/ressources/documents/synthese-legislatives-2024-micro-chiffrages-institut-montaigne-nfp.pdf",
   },
+  montaigneDeplace: {
+    titre: "Institut Montaigne, Législatives 2024, NFP : création d'un statut de déplacé climatique (130 M€, 87 à 173 M€)",
+    url: "https://www.institutmontaigne.org/legislatives-2024/nouveau-front-populaire/creation-dun-statut-de-deplace-climatique/",
+  },
+  ccDecision2023863: {
+    titre: "Conseil constitutionnel, décision n° 2023-863 DC du 25 janvier 2024, Loi pour contrôler l'immigration, améliorer l'intégration, §§ 94 à 96 (article 19) et article 1er",
+    url: "https://www.conseil-constitutionnel.fr/decision/2024/2023863DC.htm",
+  },
+  senatCRA2025: {
+    titre: "Sénat, rapport d'information n° 4 (2025-2026), commission des finances, Renforcer la rétention administrative, 1er octobre 2025, p. 64 et 65",
+    url: "https://www.senat.fr/rap/r25-004/r25-0041.pdf",
+  },
+  pplDetresse2024: {
+    titre: "Assemblée nationale, proposition de loi n° 2131 visant à créer un statut de détresse environnementale, É. Martin et le groupe LFI-NUPES, 30 janvier 2024",
+    url: "https://www.assemblee-nationale.fr/dyn/16/textes/l16b2131_proposition-loi.pdf",
+  },
   programmeRN2024: {
     titre: "Rassemblement national, Élections législatives 2024, Un projet, une méthode, p. 6, 7, 10 et 18 (copie de La Gazette des communes, archivée le 5 juillet 2024)",
     url: "https://web.archive.org/web/20240705105459id_/https://www.lagazettedescommunes.com/telechargements/2024/07/programme-rn-legislatives2024.pdf",
@@ -297,15 +316,16 @@ export const PROGRAMMES = {
       { poste: "Classes sous 19 élèves en moyenne (enseignants)", md: dixiemes(classes().md), modele: "fonctionpublique", mdMontaigne: MONTAIGNE_FP.classesNFP.md, cat: "depensePublique" },
       { poste: "500 000 places en crèche", md: 5.7, cat: "depensePublique" },
       { poste: "Suppression de la hausse de taxe sur l'énergie", md: FISCALITE.acciseElectricite.central, modele: "fiscalite", fiscalite: "acciseElectricite", mdMontaigne: MONTAIGNE.acciseElectricite.md, cat: "taxeCarbone" },
-      { poste: "Abrogation des lois asile et immigration", md: 1.3, cat: "depensePublique", immigration: true, source: "montaigneNFPmicro" },
-      { poste: "Statut de déplacé climatique", md: 0.13, cat: "depensePublique", immigration: true, source: "montaigneNFPmicro" },
+      { poste: "Abrogation des lois asile et immigration", md: dixiemes(ABROGATION.central) || 0, bas: dixiemes(ABROGATION.bas), haut: dixiemes(ABROGATION.haut) || 0, modele: "immigration", mdMontaigne: 1.3, cat: "depensePublique", immigration: true },
+      // Nombre de demandeurs que le statut ajouterait : aucune série officielle. Chiffre Institut Montaigne, affiché comme tel.
+      { poste: "Statut de déplacé climatique", md: 0.13, cat: "depensePublique", immigration: true, chiffreMontaigne: true, source: "montaigneDeplace" },
       { poste: "Autres mesures", md: 29 - 1.3 - 0.13, cat: "depensePublique", residuel: true },
     ],
     financements: [
       // Base non mesurée par les données officielles (excès entreprise par entreprise) : chiffre Institut Montaigne, affiché comme tel.
       { poste: "Taxe sur les superprofits", md: MONTAIGNE.superprofits.md, cat: "impotSocietes", phare: true, chiffreMontaigne: true },
       { poste: "Droits de succession en 17 tranches, héritage maximal de 12 M€", md: FISCALITE.successionsNfp.central, modele: "fiscalite", fiscalite: "successionsNfp", mdMontaigne: MONTAIGNE.successionsNfp.md, cat: "impotRevenu" },
-      { poste: "Cotisations vieillesse +0,25 pt par an", md: 6.3, cat: "cotisationsVieillesse" },
+      ligneRetraite("NFPcotisations", "cotisationsVieillesse"),
       { poste: "Cotisations sur dividendes et participation", md: 6.3, cat: "csg" },
       { poste: "Impôt sur le revenu à 14 tranches", md: FISCALITE.ir14Tranches.central, modele: "fiscalite", fiscalite: "ir14Tranches", mdMontaigne: MONTAIGNE.ir14Tranches.md, cat: "impotRevenu" },
       { poste: "ISF avec volet climatique", md: FISCALITE.isfClimat.central, modele: "fiscalite", fiscalite: "isfClimat", mdMontaigne: MONTAIGNE.isfClimat.md, cat: "impotRevenu" },
@@ -321,11 +341,19 @@ export const PROGRAMMES = {
 };
 
 // Un financement dont la valeur centrale est un coût net passe en dépense, en coût positif : la part encaissée ρ
-// (models/montecarlo.js) ne s'applique qu'aux recettes. Même règle pour chaque ligne des deux programmes.
-for (const p of Object.values(PROGRAMMES)) {
-  for (const f of p.financements.filter((x) => x.md < 0)) p.depenses.push({ ...f, md: -f.md, coutNet: true });
-  p.financements = p.financements.filter((x) => x.md >= 0);
+// (models/montecarlo.js) ne s'applique qu'aux recettes. Une dépense dont la valeur centrale est une économie nette
+// passe en financement, en économie positive, comme les économies du RN. Même règle pour chaque ligne des deux programmes.
+const inverse = (x) => ({ ...x, md: -x.md, ...("bas" in x ? { bas: -x.haut, haut: -x.bas } : {}) });
+export function reclasser(p) {
+  const depenses = p.depenses.filter((x) => x.md >= 0);
+  const financements = p.financements.filter((x) => x.md >= 0);
+  for (const f of p.financements.filter((x) => x.md < 0)) depenses.push({ ...inverse(f), coutNet: true });
+  for (const d of p.depenses.filter((x) => x.md < 0)) financements.push({ ...inverse(d), economieNette: true });
+  p.depenses = depenses;
+  p.financements = financements;
+  return p;
 }
+for (const p of Object.values(PROGRAMMES)) reclasser(p);
 
 // Totaux : somme des postes (principe 1).
 for (const p of Object.values(PROGRAMMES)) {

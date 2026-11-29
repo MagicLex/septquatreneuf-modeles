@@ -23,9 +23,9 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 48,9, NFP 160,7", () => {
+test("solde statique : RN 48,9, NFP 159,9", () => {
   proche(soldeStatique(RN), 48.92, 0.005);
-  proche(soldeStatique(NFP), 160.72, 0.005);
+  proche(soldeStatique(NFP), 159.92, 0.005);
 });
 
 test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,0", () => {
@@ -34,10 +34,10 @@ test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,0", () => {
   proche(r.deficit, 17.97, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,2, NFP 70,7", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,2, NFP 70,4", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
   proche(simuler(RN, h).deficit, 22.16, 0.005);
-  proche(simuler(NFP, h).deficit, 70.70, 0.005);
+  proche(simuler(NFP, h).deficit, 70.39, 0.005);
 });
 
 test("le multiplicateur neutre annule bien le déficit", () => {
@@ -114,10 +114,10 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 19,9, NFP 59,6, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 19,9, NFP 59,2, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
   proche(r.RN.mediane, 19.93, 0.01);
-  proche(r.NFP.mediane, 59.57, 0.01);
+  proche(r.NFP.mediane, 59.20, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
 
@@ -202,7 +202,8 @@ test("résidus R1 : RN Autres mesures 32,3 moins 3,7, 3,4 et 1, immigration 8 mo
   assert.equal(RN.depenses.find((x) => x.residuel).md, 24.2);
   const residus = RN.financements.filter((x) => x.residuel);
   assert.deepEqual(residus.map((x) => [x.poste, x.md]), [["Restrictions liées à l'immigration", 0.4], ["Autres économies", 0.1]]);
-  proche(NFP.depenses.find((x) => x.residuel).md + NFP.depenses.filter((x) => x.immigration).reduce((s, x) => s + x.md, 0), 29, 1e-9);
+  // R1 : le reste NFP retire le chiffre Montaigne de chaque poste immigration sorti, chiffré par 749 ou non.
+  proche(NFP.depenses.find((x) => x.residuel).md + NFP.depenses.filter((x) => x.immigration).reduce((s, x) => s + (x.mdMontaigne ?? x.md), 0), 29, 1e-9);
 });
 test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, flat tax 11,1, IR 14 tranches 4,05, IR avant 30 ans 5,0, part du 2e enfant 3,25, AF aux Français 1,68, accise 5,3, successions RN 0,96 et NFP −1,08, ISF 5,39 Md€, fourchettes ordonnées", async () => {
   const { MESURES, FISCALITE } = await import("../models/fiscalite.js");
@@ -481,7 +482,7 @@ test("immigration : la mission et l'AME font le cœur du poste transversal (arti
   assert.ok(im.postesCoeur().every((x) => x.md > 0));
 });
 
-test("immigration : même fonction pour les deux partis, RN 5,38 Md€ d'économies (1,6 fois le cœur), NFP 1,43 Md€ de coûts", async () => {
+test("immigration : même fonction pour les deux partis, RN 5,38 Md€ d'économies (1,6 fois le cœur), NFP 0,13 Md€ de coûts", async () => {
   const im = await import("../models/immigration.js");
   const r = im.programmes();
   for (const k of ["RN", "NFP"]) proche(r[k].couverture.coeur, r[k].md / im.COEUR, 1e-12);
@@ -494,8 +495,9 @@ test("immigration : même fonction pour les deux partis, RN 5,38 Md€ d'économ
   proche(r.RN.md, 5.38, 0.005);
   proche(r.RN.couverture.coeur, 1.61, 0.005);
   proche(r.RN.couverture.large, 0.69, 0.005);
-  proche(r.NFP.md, 1.43, 1e-9);
-  proche(r.NFP.couverture.coeur, 0.43, 0.005);
+  proche(r.NFP.md, 0.13, 1e-9);
+  proche(r.NFP.couverture.coeur, 0.04, 0.005);
+  assert.deepEqual([...r.NFP.sources].sort(), ["749", "Montaigne"]);
 });
 
 test("immigration : 77 % des économies RN chiffrées par Montaigne portent sur des prestations de droit commun", async () => {
@@ -529,4 +531,78 @@ test("immigration : séries cohérentes (titres, sources connues)", async () => 
     ...D.ASILE_UE.source, ...D.ETUDES_FR.source, ...D.DEPENSE.postes.map((x) => x.source), D.DEPENSE.ameBeneficiaires.source,
     ...Object.values(D.ASILE).flatMap((x) => [x.source ?? []].flat()), "programmeRN2024", "programmeNFP2024", "montaigneNFPmicro"];
   for (const c of cles) assert.ok(SOURCES[c], `source inconnue : ${c}`);
+});
+
+test("retraites : cotisation vieillesse patronale déplafonnée +0,25 pt par an, 2027 : 5,81 Md€ (2,92 à 6,06), allègements et passage sur les salaires au bas", async () => {
+  const r = await import("../models/retraites.js");
+  const C = DONNEES_RETRAITES.cotisations;
+  // Entrées épinglées à leurs sources : Urssaf 2025 (quatre trimestres bruts), MSA 2025, CCSS 2014.
+  proche(C.masse2025, 184.467 + 186.688 + 178.232 + 190.643, 0.002);
+  assert.equal(C.msa2025.haut, 28.1);
+  assert.deepEqual(C.points2027, { bas: 0.5, central: 0.75, haut: 0.75 });
+  assert.equal(C.pointsPleins, 5 * 0.25);
+  const c = r.cotisations();
+  proche(c.central, 0.0075 * 740.031 * 1.02 * 1.027, 1e-9);
+  assert.deepEqual(C.passageSalaires, { bas: 0.21, central: 0, haut: 0 });
+  assert.deepEqual(C.estimationsBozio, [0.06, 0.21]);
+  proche(C.partEncaissee.bas, 1.387 / (0.3 * 5.7), 1e-12);
+  const tw = DONNEES_RETRAITES.prelevementsHorsRetraite.taux.haut;
+  proche(c.bas, 0.005 * 740.031 * 1.02 * 1.022 * C.partEncaissee.bas * (1 - 0.21 * tw), 1e-9);
+  proche(c.haut, 0.0075 * (740.031 + 28.1) * 1.02 * 1.032, 1e-9);
+  assert.ok(c.bas <= c.central && c.central <= c.haut);
+  const l = NFP.financements.find((x) => x.modele === "retraites");
+  assert.equal(l.md, 5.8);
+  assert.equal(l.mdMontaigne, 6.3);
+  assert.equal(l.cat, "cotisationsVieillesse");
+  assert.ok(!NFP.financements.some((x) => /0,25 pt/.test(x.poste) && x.md === 6.3));
+});
+
+test("retraites : contrôle de reproduction, un point déplafonné sur la masse Urssaf 2014 vaut 5,17 Md€ contre 5,7 à la CCSS (écart −9,2 %)", async () => {
+  const r = await import("../models/retraites.js");
+  const K = DONNEES_RETRAITES.cotisations.controle;
+  const point = r.pointDeplafonne(K.masse2014);
+  proche(point, 5.1737, 1e-4);
+  const ecart = point / K.pointCcss2014 - 1;
+  // Le champ CCSS (branche vieillesse du régime général) dépasse le secteur privé Urssaf ; l'écart est publié sur la page.
+  assert.ok(ecart < 0 && ecart > -0.1, `écart ${ecart}`);
+  // Rendement observé de +0,3 point en 2014 : 81 % de la valeur brute du point CCSS (allègements généraux).
+  proche(K.hausse2014.md / (K.hausse2014.points * K.pointCcss2014), 0.811, 0.001);
+});
+
+test("asile : abrogation des lois de 2018 et 2024, article 19 censuré à 0, rétention de 90 à 45 jours, −0,014 Md€ (−0,13 à 0)", async () => {
+  const a = await import("../models/asile.js");
+  const { ABROGATION: A } = await import("../data/immigration.js");
+  assert.equal(A.article19.md, 0);
+  assert.equal(A.article19.source, "ccDecision2023863");
+  assert.deepEqual([A.retention.metropole, A.retention.outreMer], [{ placees: 16224, dureeMoyenne: 34.5 }, { placees: 13897, dureeMoyenne: 5.9 }]);
+  proche(A.retention.coutVariableM, 60, 1e-9);
+  assert.equal(A.retention.coutDirectM, 265);
+  proche(a.joursRetention(), 16224 * 34.5 + 13897 * 5.9, 1e-6);
+  const r = a.abrogation();
+  proche(r.retention.central, -(60 / a.joursRetention()) * (16224 * 34.5 * Math.exp(-45 / 34.5) + 13897 * 5.9 * Math.exp(-45 / 5.9)) / 1000, 1e-12);
+  proche(r.retention.bas, -(265 / a.joursRetention()) * (a.joursRetention() / 2) / 1000, 1e-12);
+  assert.equal(r.retention.haut, 0);
+  assert.ok(r.total.bas <= r.total.central && r.total.central <= r.total.haut);
+  const l = NFP.depenses.concat(NFP.financements).find((x) => x.poste === "Abrogation des lois asile et immigration");
+  assert.equal(l.modele, "immigration");
+  assert.equal(l.mdMontaigne, 1.3);
+  assert.ok(l.immigration);
+  const c = NFP.depenses.find((x) => x.poste === "Statut de déplacé climatique");
+  assert.ok(c.chiffreMontaigne);
+  assert.equal(c.md, 0.13);
+  for (const k of ["ccDecision2023863", "senatCRA2025", "montaigneDeplace", "pplDetresse2024"]) assert.ok(SOURCES[k]?.url, k);
+});
+
+test("reclassement : une dépense nette négative passe en financement (économie), un financement négatif en dépense, même règle pour les deux partis", async () => {
+  const { reclasser } = await import("../data/programmes.js");
+  for (const p of [RN, NFP]) {
+    assert.ok(p.depenses.every((x) => x.md >= 0));
+    assert.ok(p.financements.every((x) => x.md >= 0));
+  }
+  const p = reclasser({
+    depenses: [{ poste: "a", md: 2 }, { poste: "e", md: -0.5, bas: -0.8, haut: -0.1 }],
+    financements: [{ poste: "f", md: 3 }, { poste: "c", md: -1 }],
+  });
+  assert.deepEqual(p.depenses, [{ poste: "a", md: 2 }, { poste: "c", md: 1, coutNet: true }]);
+  assert.deepEqual(p.financements, [{ poste: "f", md: 3 }, { poste: "e", md: 0.5, bas: 0.1, haut: 0.8, economieNette: true }]);
 });

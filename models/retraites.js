@@ -9,6 +9,8 @@
 //   Aspa = Σ bénéficiaires · max(0, seuil · uc − plafond) · 12
 //   RSA  = nouveaux retraités · part passée au RSA · trimestres · (Mico / 172) · 12
 //   Indexation = M · [Π(1 + w_t) / Π(r_t) − 1], r_t revalorisation légale
+//   Cotisations = Δt / 100 · (B_2025 + MSA_2025) · (1 + w_26) · (1 + w_27) · a · (1 − θ · τ_w)
+//     a part encaissée après allègements, θ part passée sur les salaires, τ_w prélèvements hors retraite
 // Coût pour les finances publiques, mesures d'âge seulement :
 //   F = A − ω · A + Δemploi · salaire · taux de prélèvements hors retraite
 //
@@ -117,6 +119,20 @@ export function cumulIndexation() {
   return [2025, 2026, 2027].reduce((t, an, i) => t + D.indexation.masseParAnnee[an] * ecartIndexation(w.slice(0, i + 1), r.slice(0, i + 1)), 0);
 }
 
+// Cotisation vieillesse patronale déplafonnée relevée de Δt points en 2027.
+const masse2027 = (masse2025, w27) => masse2025 * (1 + D.salaires.smpt2026) * (1 + w27);
+export const cotisations = () =>
+  fourchette(({ points, msa, w27, a, theta, tw }) => (points / 100) * masse2027(D.cotisations.masse2025 + msa, w27) * a * (1 - theta * tw), {
+    points: D.cotisations.points2027,
+    msa: D.cotisations.msa2025,
+    w27: D.salaires.smpt2027,
+    a: D.cotisations.partEncaissee,
+    theta: D.cotisations.passageSalaires,
+    tw: D.prelevementsHorsRetraite.taux,
+  });
+// Contrôle de reproduction : un point sur la masse Urssaf 2014, face à la valeur publiée par la CCSS.
+export const pointDeplafonne = (masse) => masse / 100;
+
 // Du coût pour le système de retraite au coût pour les finances publiques (mesures d'âge).
 export const financesPubliques = (age, emploi) =>
   fourchette(({ a, omega, e, taux }) => a - omega * a + (e * D.salaires.smptNiveau2027 * taux) / 1e9, {
@@ -166,6 +182,11 @@ export function mesures() {
       systeme: indexation(),
       financesPubliques: indexation(),
       cumul2025a2027: cumulIndexation(),
+    },
+    NFPcotisations: {
+      poste: "Cotisation vieillesse patronale +0,25 pt par an",
+      systeme: cotisations(),
+      financesPubliques: cotisations(),
     },
   };
 }

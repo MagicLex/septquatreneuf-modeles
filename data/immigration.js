@@ -161,3 +161,32 @@ export const MONTAIGNE_RN = {
     { nom: "AME remplacée par une aide d'urgence vitale", md: 0.7, bas: null, haut: 1.1, droitCommun: false },
   ],
 };
+
+// Abrogation des lois asile et immigration de 2018 et 2024 (programme NFP p. 24), ce qui change contre la loi en vigueur.
+// Article 19 de la loi de 2024 (prestations après 5 ans de résidence ou 30 mois d'activité) : censuré, jamais en vigueur
+// (ccDecision2023863, §§ 94 à 96 et article 1er). La loi de 2018 a porté la rétention de 45 à 90 jours ; l'abrogation la ramène à 45.
+// Rétention 2024 (dgefRapport2025, p. 66) : personnes placées et durée moyenne, métropole et outre-mer.
+// Coût direct des CRA en 2024, 265 M€ dont environ 200 M€ de personnel ; mission IAI : fonctionnement 41,2, sanitaire 11,5,
+// juridique et social 7,3, investissement 5 M€ (senatCRA2025, p. 64 et 65).
+export const ABROGATION = {
+  article19: { md: 0, source: "ccDecision2023863" },
+  retention: {
+    source: ["dgefRapport2025", "senatCRA2025"],
+    annee: 2024,
+    dureeLoi: 90,
+    dureeAbrogation: 45,
+    metropole: { placees: 16224, dureeMoyenne: 34.5 },
+    outreMer: { placees: 13897, dureeMoyenne: 5.9 },
+    coutDirectM: 265,
+    coutVariableM: 41.2 + 11.5 + 7.3,
+    tauxOccupationMetropole: 0.923,
+  },
+  // Dispositions sans série officielle de coût marginal : non chiffrées, listées sur la page.
+  nonChiffrees: [
+    "délais d'instruction et de recours de l'asile (loi de 2018)",
+    "juge unique à la CNDA et chambres territoriales (loi de 2024)",
+    "pôles territoriaux France Asile (loi de 2024)",
+    "autorisation de travail des demandeurs d'asile (lois de 2018 et 2024)",
+    "titres de séjour « métiers en tension » (loi de 2024)",
+  ],
+};
