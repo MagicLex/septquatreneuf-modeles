@@ -1,32 +1,54 @@
 // Partis d'aujourd'hui : qui est comparé, sur quel texte, et quand un total est chiffré (docs/PHILOSOPHY.md).
 // Les données sont dans data/partis.js ; aucune règle ici ne dépend d'un parti nommé.
 
-// Un groupe de l'Assemblée est tenu par un parti quand au moins la moitié de ses membres déclarent ce parti
-// comme rattachement financier. À égalité entre deux partis à la moitié chacun, le groupe n'est tenu par aucun.
-export function partiDuGroupe(rattachements) {
+// Entrées de la liste qui ne sont pas un parti : elles comptent parmi les membres, jamais comme parti du groupe.
+export const HORS_PARTI = ["Aucune déclaration", "Non rattaché(s)"];
+
+// Un groupe est tenu par l'entrée qu'au moins la moitié de ses membres déclarent comme rattachement financier.
+// À égalité entre deux entrées, le groupe n'est tenu par aucune.
+export function entreeDuGroupe(rattachements) {
   const membres = Object.values(rattachements).reduce((t, n) => t + n, 0);
-  const tries = Object.entries(rattachements).sort((a, b) => b[1] - a[1]);
+  const tries = Object.entries(rattachements).filter(([p]) => !HORS_PARTI.includes(p)).sort((a, b) => b[1] - a[1]);
   if (!tries.length || 2 * tries[0][1] < membres) return null;
   if (tries[1] && tries[1][1] === tries[0][1]) return null;
   return tries[0][0];
 }
 
+// Partis comparés : un parti entre par le groupe que tient son entrée. Une entrée qui tient deux groupes ou plus
+// est partagée : chaque groupe entre alors par le seul parti dont la page nomme ce groupe (partage), sinon par aucun.
+export function partisCompares(partis, groupes) {
+  const tenus = Object.fromEntries(Object.entries(groupes).map(([g, x]) => [g, entreeDuGroupe(x.rattachements)]));
+  const partagee = (e) => Object.values(tenus).filter((x) => x === e).length > 1;
+  return partis.filter((p) => {
+    if (tenus[p.groupe] !== p.entree) return false;
+    if (!partagee(p.entree)) return true;
+    return partis.filter((q) => q.groupe === p.groupe && q.partage).length === 1 && Boolean(p.partage);
+  });
+}
+
+// Part des membres du groupe rattachés à l'entrée qui le tient : la marge que la page affiche.
+export function marge(groupe) {
+  const membres = Object.values(groupe.rattachements).reduce((t, n) => t + n, 0);
+  const e = entreeDuGroupe(groupe.rattachements);
+  return e ? { entree: e, rattaches: groupe.rattachements[e], membres } : null;
+}
+
 // Contre-budget complet : un document du parti qui donne, pour l'année débattue, ses mesures de dépense
 // et de recette avec leurs montants.
-export const contreBudgetComplet = (t) => t.type === "contreBudget" && t.depensesChiffrees === true && t.recettesChiffrees === true;
+export const contreBudgetComplet = (t, annee) => t.type === "contreBudget" && t.anneeBudget === annee && t.depensesChiffrees === true && t.recettesChiffrees === true;
 
 // Texte de programme : la plateforme 2027, sinon le contre-budget complet de l'année débattue.
-export function texteProgramme(parti, textes) {
+export function texteProgramme(parti, textes, annee) {
   const siens = textes.filter((t) => t.parti === parti && !t.exclu);
   const recent = (a, b) => b.date.localeCompare(a.date);
-  return siens.filter((t) => t.type === "plateforme").sort(recent)[0] ?? siens.filter(contreBudgetComplet).sort(recent)[0] ?? null;
+  return siens.filter((t) => t.type === "plateforme").sort(recent)[0] ?? siens.filter((t) => contreBudgetComplet(t, annee)).sort(recent)[0] ?? null;
 }
 
 // Un total n'est chiffré que pour un parti qui a un texte de programme, sur une seule année pour tous.
 export const ANNEE_CHIFFRAGE = 2027;
 
-export function total(parti, textes, lignes) {
-  const texte = texteProgramme(parti, textes);
+export function total(parti, textes, lignes, annee) {
+  const texte = texteProgramme(parti, textes, annee);
   if (!texte) return null;
   const chiffrees = lignes.filter((l) => l.md != null);
   return {
