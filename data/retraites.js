@@ -323,6 +323,9 @@ export const DONNEES = {
     // non différentes de zéro (bozio2025, p. 4) ; la cotisation déplafonnée n'ouvre pas de droit à pension.
     passageSalaires: { bas: 0.21, central: 0, haut: 0 },
     estimationsBozio: [0.06, 0.21],
+    // Chiffre du parti, cité sur la page, jamais une entrée (docs/PHILOSOPHY.md) : « rapportera précisément 13 milliards
+    // d'euros par an une fois la montée en charge effectuée » (amendementAS1628).
+    chiffreParti: { md: 13, source: "amendementAS1628" },
   },
 
   // Chiffres Montaigne, en comparaison seulement (principe 9), Md€ par an à horizon 2027.
