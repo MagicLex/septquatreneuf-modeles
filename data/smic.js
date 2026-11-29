@@ -16,9 +16,13 @@ export const SMIC = {
       "smicHoraireCible": 13.3264,
       "smicNetCible": 1600.0,
       "haussePoint": {
-        "valeur": 0.1,
-        "source": "programmeNFP"
+        "hausse": 0.1,
+        "indexation": false,
+        "source": "programmeNFP",
+        "valeur": 0.1
       },
+      "pointNonChiffre": null,
+      "montaigne": null,
       "grille": {
         "seul": {
           "nom": "Personne seule",
@@ -771,6 +775,2320 @@ export const SMIC = {
           }
         }
       }
+    },
+    "LFI:avc2026-economie-ch2": {
+      "cible": {
+        "net": 1700
+      },
+      "effet": null,
+      "source": "avc2026-economie-ch2",
+      "moisEnVigueur2027": 12,
+      "smicHoraireCible": 14.1594,
+      "smicNetCible": 1700.0,
+      "haussePoint": {
+        "hausse": 0.1,
+        "indexation": true,
+        "source": "avc2026-economie-ch2",
+        "valeur": 0.11369545776874523
+      },
+      "pointNonChiffre": null,
+      "montaigne": {
+        "chiffre": null,
+        "verifie": "2026-11-29"
+      },
+      "grille": {
+        "seul": {
+          "nom": "Personne seule",
+          "loyer": 290.34,
+          "cas": [
+            {
+              "quotite": 0.5,
+              "avant": {
+                "salaireNet": 738.98,
+                "primeActivite": 344.72,
+                "rsa": 0.0,
+                "aideLogement": 209.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1292.7
+              },
+              "apres": {
+                "salaireNet": 850.0,
+                "primeActivite": 300.14,
+                "rsa": 0.0,
+                "aideLogement": 168.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1318.15
+              }
+            },
+            {
+              "quotite": 0.55,
+              "avant": {
+                "salaireNet": 812.88,
+                "primeActivite": 333.33,
+                "rsa": 0.0,
+                "aideLogement": 184.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1330.21
+              },
+              "apres": {
+                "salaireNet": 935.0,
+                "primeActivite": 284.3,
+                "rsa": 0.0,
+                "aideLogement": 140.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1359.3
+              }
+            },
+            {
+              "quotite": 0.6,
+              "avant": {
+                "salaireNet": 886.77,
+                "primeActivite": 321.95,
+                "rsa": 0.0,
+                "aideLogement": 156.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1364.72
+              },
+              "apres": {
+                "salaireNet": 1020.0,
+                "primeActivite": 268.46,
+                "rsa": 0.0,
+                "aideLogement": 109.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1397.46
+              }
+            },
+            {
+              "quotite": 0.65,
+              "avant": {
+                "salaireNet": 960.67,
+                "primeActivite": 310.57,
+                "rsa": 0.0,
+                "aideLogement": 131.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1402.24
+              },
+              "apres": {
+                "salaireNet": 1105.01,
+                "primeActivite": 252.62,
+                "rsa": 0.0,
+                "aideLogement": 81.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1438.62
+              }
+            },
+            {
+              "quotite": 0.7,
+              "avant": {
+                "salaireNet": 1034.57,
+                "primeActivite": 299.18,
+                "rsa": 0.0,
+                "aideLogement": 106.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1439.75
+              },
+              "apres": {
+                "salaireNet": 1190.0,
+                "primeActivite": 236.77,
+                "rsa": 0.0,
+                "aideLogement": 50.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1476.78
+              }
+            },
+            {
+              "quotite": 0.75,
+              "avant": {
+                "salaireNet": 1108.47,
+                "primeActivite": 287.79,
+                "rsa": 0.0,
+                "aideLogement": 78.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1474.27
+              },
+              "apres": {
+                "salaireNet": 1275.0,
+                "primeActivite": 220.93,
+                "rsa": 0.0,
+                "aideLogement": 22.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1517.93
+              }
+            },
+            {
+              "quotite": 0.8,
+              "avant": {
+                "salaireNet": 1182.37,
+                "primeActivite": 276.41,
+                "rsa": 0.0,
+                "aideLogement": 53.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1511.78
+              },
+              "apres": {
+                "salaireNet": 1360.0,
+                "primeActivite": 205.09,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1565.09
+              }
+            },
+            {
+              "quotite": 0.85,
+              "avant": {
+                "salaireNet": 1256.26,
+                "primeActivite": 265.03,
+                "rsa": 0.0,
+                "aideLogement": 28.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1549.29
+              },
+              "apres": {
+                "salaireNet": 1445.01,
+                "primeActivite": 189.25,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1634.25
+              }
+            },
+            {
+              "quotite": 0.9,
+              "avant": {
+                "salaireNet": 1330.17,
+                "primeActivite": 253.64,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1583.81
+              },
+              "apres": {
+                "salaireNet": 1530.01,
+                "primeActivite": 173.4,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1703.41
+              }
+            },
+            {
+              "quotite": 0.95,
+              "avant": {
+                "salaireNet": 1404.07,
+                "primeActivite": 242.25,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1646.32
+              },
+              "apres": {
+                "salaireNet": 1614.99,
+                "primeActivite": 157.56,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": 11.42,
+                "revenuDisponible": 1761.14
+              }
+            },
+            {
+              "quotite": 1,
+              "avant": {
+                "salaireNet": 1477.95,
+                "primeActivite": 230.87,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1708.82
+              },
+              "apres": {
+                "salaireNet": 1700.0,
+                "primeActivite": 141.72,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": 24.0,
+                "revenuDisponible": 1817.72
+              }
+            }
+          ]
+        },
+        "parentIsole": {
+          "nom": "Parent seul, un enfant de 6 ans",
+          "loyer": 399.89,
+          "cas": [
+            {
+              "quotite": 0.5,
+              "avant": {
+                "salaireNet": 738.98,
+                "primeActivite": 445.42,
+                "rsa": 0.0,
+                "aideLogement": 426.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1846.35
+              },
+              "apres": {
+                "salaireNet": 850.0,
+                "primeActivite": 511.7,
+                "rsa": 0.0,
+                "aideLogement": 407.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2004.65
+              }
+            },
+            {
+              "quotite": 0.55,
+              "avant": {
+                "salaireNet": 812.88,
+                "primeActivite": 507.93,
+                "rsa": 0.0,
+                "aideLogement": 422.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1978.76
+              },
+              "apres": {
+                "salaireNet": 935.0,
+                "primeActivite": 495.86,
+                "rsa": 0.0,
+                "aideLogement": 380.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2046.8
+              }
+            },
+            {
+              "quotite": 0.6,
+              "avant": {
+                "salaireNet": 886.77,
+                "primeActivite": 533.5,
+                "rsa": 0.0,
+                "aideLogement": 395.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2051.23
+              },
+              "apres": {
+                "salaireNet": 1020.0,
+                "primeActivite": 480.01,
+                "rsa": 0.0,
+                "aideLogement": 350.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2085.96
+              }
+            },
+            {
+              "quotite": 0.65,
+              "avant": {
+                "salaireNet": 960.67,
+                "primeActivite": 522.12,
+                "rsa": 0.0,
+                "aideLogement": 371.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2089.74
+              },
+              "apres": {
+                "salaireNet": 1105.01,
+                "primeActivite": 464.17,
+                "rsa": 0.0,
+                "aideLogement": 323.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2128.13
+              }
+            },
+            {
+              "quotite": 0.7,
+              "avant": {
+                "salaireNet": 1034.57,
+                "primeActivite": 510.73,
+                "rsa": 0.0,
+                "aideLogement": 347.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2128.25
+              },
+              "apres": {
+                "salaireNet": 1190.0,
+                "primeActivite": 448.33,
+                "rsa": 0.0,
+                "aideLogement": 293.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2167.28
+              }
+            },
+            {
+              "quotite": 0.75,
+              "avant": {
+                "salaireNet": 1108.47,
+                "primeActivite": 499.35,
+                "rsa": 0.0,
+                "aideLogement": 320.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2163.77
+              },
+              "apres": {
+                "salaireNet": 1275.0,
+                "primeActivite": 432.49,
+                "rsa": 0.0,
+                "aideLogement": 266.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2209.43
+              }
+            },
+            {
+              "quotite": 0.8,
+              "avant": {
+                "salaireNet": 1182.37,
+                "primeActivite": 487.96,
+                "rsa": 0.0,
+                "aideLogement": 296.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2202.28
+              },
+              "apres": {
+                "salaireNet": 1360.0,
+                "primeActivite": 416.64,
+                "rsa": 0.0,
+                "aideLogement": 236.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2248.59
+              }
+            },
+            {
+              "quotite": 0.85,
+              "avant": {
+                "salaireNet": 1256.26,
+                "primeActivite": 476.58,
+                "rsa": 0.0,
+                "aideLogement": 272.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2240.79
+              },
+              "apres": {
+                "salaireNet": 1445.01,
+                "primeActivite": 400.8,
+                "rsa": 0.0,
+                "aideLogement": 209.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2290.75
+              }
+            },
+            {
+              "quotite": 0.9,
+              "avant": {
+                "salaireNet": 1330.17,
+                "primeActivite": 465.19,
+                "rsa": 0.0,
+                "aideLogement": 248.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2279.31
+              },
+              "apres": {
+                "salaireNet": 1530.01,
+                "primeActivite": 384.96,
+                "rsa": 0.0,
+                "aideLogement": 180.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2330.92
+              }
+            },
+            {
+              "quotite": 0.95,
+              "avant": {
+                "salaireNet": 1404.07,
+                "primeActivite": 453.81,
+                "rsa": 0.0,
+                "aideLogement": 221.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2314.82
+              },
+              "apres": {
+                "salaireNet": 1614.99,
+                "primeActivite": 369.12,
+                "rsa": 0.0,
+                "aideLogement": 153.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2373.06
+              }
+            },
+            {
+              "quotite": 1,
+              "avant": {
+                "salaireNet": 1477.95,
+                "primeActivite": 442.43,
+                "rsa": 0.0,
+                "aideLogement": 197.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2353.33
+              },
+              "apres": {
+                "salaireNet": 1700.0,
+                "primeActivite": 353.27,
+                "rsa": 0.0,
+                "aideLogement": 123.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2412.22
+              }
+            }
+          ]
+        },
+        "couple": {
+          "nom": "Couple, un seul salaire, deux enfants de 6 et 10 ans",
+          "loyer": 458.1,
+          "cas": [
+            {
+              "quotite": 0.5,
+              "avant": {
+                "salaireNet": 738.98,
+                "primeActivite": 445.42,
+                "rsa": 283.01,
+                "aideLogement": 492.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2182.5
+              },
+              "apres": {
+                "salaireNet": 850.0,
+                "primeActivite": 511.87,
+                "rsa": 171.98,
+                "aideLogement": 480.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2236.94
+              }
+            },
+            {
+              "quotite": 0.55,
+              "avant": {
+                "salaireNet": 812.88,
+                "primeActivite": 507.93,
+                "rsa": 209.11,
+                "aideLogement": 492.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2245.01
+              },
+              "apres": {
+                "salaireNet": 935.0,
+                "primeActivite": 581.02,
+                "rsa": 86.99,
+                "aideLogement": 456.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2282.1
+              }
+            },
+            {
+              "quotite": 0.6,
+              "avant": {
+                "salaireNet": 886.77,
+                "primeActivite": 570.44,
+                "rsa": 135.21,
+                "aideLogement": 469.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2284.52
+              },
+              "apres": {
+                "salaireNet": 1020.0,
+                "primeActivite": 650.18,
+                "rsa": 0.0,
+                "aideLogement": 429.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2322.27
+              }
+            },
+            {
+              "quotite": 0.65,
+              "avant": {
+                "salaireNet": 960.67,
+                "primeActivite": 632.96,
+                "rsa": 61.32,
+                "aideLogement": 448.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2326.03
+              },
+              "apres": {
+                "salaireNet": 1105.01,
+                "primeActivite": 719.34,
+                "rsa": 0.0,
+                "aideLogement": 405.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2452.44
+              }
+            },
+            {
+              "quotite": 0.7,
+              "avant": {
+                "salaireNet": 1034.57,
+                "primeActivite": 695.47,
+                "rsa": 0.0,
+                "aideLogement": 426.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2379.12
+              },
+              "apres": {
+                "salaireNet": 1190.0,
+                "primeActivite": 785.87,
+                "rsa": 0.0,
+                "aideLogement": 378.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2576.96
+              }
+            },
+            {
+              "quotite": 0.75,
+              "avant": {
+                "salaireNet": 1108.47,
+                "primeActivite": 757.99,
+                "rsa": 0.0,
+                "aideLogement": 402.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2491.55
+              },
+              "apres": {
+                "salaireNet": 1275.0,
+                "primeActivite": 770.03,
+                "rsa": 0.0,
+                "aideLogement": 354.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2622.12
+              }
+            },
+            {
+              "quotite": 0.8,
+              "avant": {
+                "salaireNet": 1182.37,
+                "primeActivite": 820.5,
+                "rsa": 0.0,
+                "aideLogement": 381.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2606.95
+              },
+              "apres": {
+                "salaireNet": 1360.0,
+                "primeActivite": 754.19,
+                "rsa": 0.0,
+                "aideLogement": 327.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2664.28
+              }
+            },
+            {
+              "quotite": 0.85,
+              "avant": {
+                "salaireNet": 1256.26,
+                "primeActivite": 814.12,
+                "rsa": 0.0,
+                "aideLogement": 359.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2652.47
+              },
+              "apres": {
+                "salaireNet": 1445.01,
+                "primeActivite": 738.34,
+                "rsa": 0.0,
+                "aideLogement": 303.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2709.44
+              }
+            },
+            {
+              "quotite": 0.9,
+              "avant": {
+                "salaireNet": 1330.17,
+                "primeActivite": 802.74,
+                "rsa": 0.0,
+                "aideLogement": 338.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2693.99
+              },
+              "apres": {
+                "salaireNet": 1530.01,
+                "primeActivite": 722.5,
+                "rsa": 0.0,
+                "aideLogement": 277.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2752.6
+              }
+            },
+            {
+              "quotite": 0.95,
+              "avant": {
+                "salaireNet": 1404.07,
+                "primeActivite": 791.35,
+                "rsa": 0.0,
+                "aideLogement": 314.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2732.51
+              },
+              "apres": {
+                "salaireNet": 1614.99,
+                "primeActivite": 706.66,
+                "rsa": 0.0,
+                "aideLogement": 253.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2797.74
+              }
+            },
+            {
+              "quotite": 1,
+              "avant": {
+                "salaireNet": 1477.95,
+                "primeActivite": 779.97,
+                "rsa": 0.0,
+                "aideLogement": 293.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2774.01
+              },
+              "apres": {
+                "salaireNet": 1700.0,
+                "primeActivite": 690.82,
+                "rsa": 0.0,
+                "aideLogement": 226.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2839.9
+              }
+            }
+          ]
+        }
+      },
+      "financesPubliques": {
+        "smicHoraire2027": 12.5316,
+        "smicHoraireCible": 14.1594,
+        "hausseSmic": 0.1299,
+        "allegements2025Md": 76.46,
+        "allegements2025Experts": 76.8,
+        "hypotheses": {
+          "bas": {
+            "cout": -15.093,
+            "prelevements": 10.244,
+            "allegements": -4.091,
+            "transferts": -4.848,
+            "remunerationsPubliques": 0.0,
+            "emploisPerdus": 0.0,
+            "coutEmplois": 0.0,
+            "releves": 2960640.0
+          },
+          "central": {
+            "cout": -11.111,
+            "prelevements": 6.866,
+            "allegements": -3.02,
+            "transferts": -4.244,
+            "remunerationsPubliques": 0.0,
+            "emploisPerdus": 0.0,
+            "coutEmplois": 0.0,
+            "releves": 2960640.0
+          },
+          "haut": {
+            "cout": -9.78,
+            "prelevements": 6.866,
+            "allegements": -3.02,
+            "transferts": -3.641,
+            "remunerationsPubliques": 0.726,
+            "emploisPerdus": 125720.698,
+            "coutEmplois": 3.051,
+            "releves": 2960640.0
+          }
+        }
+      }
+    },
+    "PS:psProjet2026": {
+      "cible": {
+        "net": 1690
+      },
+      "effet": null,
+      "source": "psProjet2026",
+      "moisEnVigueur2027": 12,
+      "smicHoraireCible": 14.0761,
+      "smicNetCible": 1690.0,
+      "haussePoint": null,
+      "pointNonChiffre": "revalorisation du point ciblée sur les catégories C et B, sans taux",
+      "montaigne": {
+        "chiffre": null,
+        "verifie": "2026-11-29"
+      },
+      "grille": {
+        "seul": {
+          "nom": "Personne seule",
+          "loyer": 290.34,
+          "cas": [
+            {
+              "quotite": 0.5,
+              "avant": {
+                "salaireNet": 738.98,
+                "primeActivite": 344.72,
+                "rsa": 0.0,
+                "aideLogement": 209.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1292.7
+              },
+              "apres": {
+                "salaireNet": 845.01,
+                "primeActivite": 302.15,
+                "rsa": 0.0,
+                "aideLogement": 171.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1318.16
+              }
+            },
+            {
+              "quotite": 0.55,
+              "avant": {
+                "salaireNet": 812.88,
+                "primeActivite": 333.33,
+                "rsa": 0.0,
+                "aideLogement": 184.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1330.21
+              },
+              "apres": {
+                "salaireNet": 929.49,
+                "primeActivite": 286.51,
+                "rsa": 0.0,
+                "aideLogement": 143.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1359.0
+              }
+            },
+            {
+              "quotite": 0.6,
+              "avant": {
+                "salaireNet": 886.77,
+                "primeActivite": 321.95,
+                "rsa": 0.0,
+                "aideLogement": 156.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1364.72
+              },
+              "apres": {
+                "salaireNet": 1014.0,
+                "primeActivite": 270.87,
+                "rsa": 0.0,
+                "aideLogement": 112.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1396.87
+              }
+            },
+            {
+              "quotite": 0.65,
+              "avant": {
+                "salaireNet": 960.67,
+                "primeActivite": 310.57,
+                "rsa": 0.0,
+                "aideLogement": 131.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1402.24
+              },
+              "apres": {
+                "salaireNet": 1098.51,
+                "primeActivite": 255.23,
+                "rsa": 0.0,
+                "aideLogement": 84.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1437.73
+              }
+            },
+            {
+              "quotite": 0.7,
+              "avant": {
+                "salaireNet": 1034.57,
+                "primeActivite": 299.18,
+                "rsa": 0.0,
+                "aideLogement": 106.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1439.75
+              },
+              "apres": {
+                "salaireNet": 1182.99,
+                "primeActivite": 239.59,
+                "rsa": 0.0,
+                "aideLogement": 53.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1475.58
+              }
+            },
+            {
+              "quotite": 0.75,
+              "avant": {
+                "salaireNet": 1108.47,
+                "primeActivite": 287.79,
+                "rsa": 0.0,
+                "aideLogement": 78.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1474.27
+              },
+              "apres": {
+                "salaireNet": 1267.5,
+                "primeActivite": 223.94,
+                "rsa": 0.0,
+                "aideLogement": 25.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1516.45
+              }
+            },
+            {
+              "quotite": 0.8,
+              "avant": {
+                "salaireNet": 1182.37,
+                "primeActivite": 276.41,
+                "rsa": 0.0,
+                "aideLogement": 53.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1511.78
+              },
+              "apres": {
+                "salaireNet": 1352.0,
+                "primeActivite": 208.3,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1560.3
+              }
+            },
+            {
+              "quotite": 0.85,
+              "avant": {
+                "salaireNet": 1256.26,
+                "primeActivite": 265.03,
+                "rsa": 0.0,
+                "aideLogement": 28.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1549.29
+              },
+              "apres": {
+                "salaireNet": 1436.5,
+                "primeActivite": 192.66,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1629.16
+              }
+            },
+            {
+              "quotite": 0.9,
+              "avant": {
+                "salaireNet": 1330.17,
+                "primeActivite": 253.64,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1583.81
+              },
+              "apres": {
+                "salaireNet": 1520.99,
+                "primeActivite": 177.02,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1698.01
+              }
+            },
+            {
+              "quotite": 0.95,
+              "avant": {
+                "salaireNet": 1404.07,
+                "primeActivite": 242.25,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1646.32
+              },
+              "apres": {
+                "salaireNet": 1605.51,
+                "primeActivite": 161.38,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": 10.0,
+                "revenuDisponible": 1756.88
+              }
+            },
+            {
+              "quotite": 1,
+              "avant": {
+                "salaireNet": 1477.95,
+                "primeActivite": 230.87,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1708.82
+              },
+              "apres": {
+                "salaireNet": 1690.0,
+                "primeActivite": 145.74,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": 22.58,
+                "revenuDisponible": 1813.15
+              }
+            }
+          ]
+        },
+        "parentIsole": {
+          "nom": "Parent seul, un enfant de 6 ans",
+          "loyer": 399.89,
+          "cas": [
+            {
+              "quotite": 0.5,
+              "avant": {
+                "salaireNet": 738.98,
+                "primeActivite": 445.42,
+                "rsa": 0.0,
+                "aideLogement": 426.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1846.35
+              },
+              "apres": {
+                "salaireNet": 845.01,
+                "primeActivite": 508.88,
+                "rsa": 0.0,
+                "aideLogement": 410.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1999.84
+              }
+            },
+            {
+              "quotite": 0.55,
+              "avant": {
+                "salaireNet": 812.88,
+                "primeActivite": 507.93,
+                "rsa": 0.0,
+                "aideLogement": 422.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1978.76
+              },
+              "apres": {
+                "salaireNet": 929.49,
+                "primeActivite": 498.07,
+                "rsa": 0.0,
+                "aideLogement": 383.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2046.51
+              }
+            },
+            {
+              "quotite": 0.6,
+              "avant": {
+                "salaireNet": 886.77,
+                "primeActivite": 533.5,
+                "rsa": 0.0,
+                "aideLogement": 395.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2051.23
+              },
+              "apres": {
+                "salaireNet": 1014.0,
+                "primeActivite": 482.42,
+                "rsa": 0.0,
+                "aideLogement": 353.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2085.37
+              }
+            },
+            {
+              "quotite": 0.65,
+              "avant": {
+                "salaireNet": 960.67,
+                "primeActivite": 522.12,
+                "rsa": 0.0,
+                "aideLogement": 371.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2089.74
+              },
+              "apres": {
+                "salaireNet": 1098.51,
+                "primeActivite": 466.78,
+                "rsa": 0.0,
+                "aideLogement": 326.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2127.24
+              }
+            },
+            {
+              "quotite": 0.7,
+              "avant": {
+                "salaireNet": 1034.57,
+                "primeActivite": 510.73,
+                "rsa": 0.0,
+                "aideLogement": 347.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2128.25
+              },
+              "apres": {
+                "salaireNet": 1182.99,
+                "primeActivite": 451.14,
+                "rsa": 0.0,
+                "aideLogement": 296.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2166.08
+              }
+            },
+            {
+              "quotite": 0.75,
+              "avant": {
+                "salaireNet": 1108.47,
+                "primeActivite": 499.35,
+                "rsa": 0.0,
+                "aideLogement": 320.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2163.77
+              },
+              "apres": {
+                "salaireNet": 1267.5,
+                "primeActivite": 435.5,
+                "rsa": 0.0,
+                "aideLogement": 269.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2207.95
+              }
+            },
+            {
+              "quotite": 0.8,
+              "avant": {
+                "salaireNet": 1182.37,
+                "primeActivite": 487.96,
+                "rsa": 0.0,
+                "aideLogement": 296.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2202.28
+              },
+              "apres": {
+                "salaireNet": 1352.0,
+                "primeActivite": 419.86,
+                "rsa": 0.0,
+                "aideLogement": 239.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2246.8
+              }
+            },
+            {
+              "quotite": 0.85,
+              "avant": {
+                "salaireNet": 1256.26,
+                "primeActivite": 476.58,
+                "rsa": 0.0,
+                "aideLogement": 272.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2240.79
+              },
+              "apres": {
+                "salaireNet": 1436.5,
+                "primeActivite": 404.21,
+                "rsa": 0.0,
+                "aideLogement": 212.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2288.66
+              }
+            },
+            {
+              "quotite": 0.9,
+              "avant": {
+                "salaireNet": 1330.17,
+                "primeActivite": 465.19,
+                "rsa": 0.0,
+                "aideLogement": 248.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2279.31
+              },
+              "apres": {
+                "salaireNet": 1520.99,
+                "primeActivite": 388.57,
+                "rsa": 0.0,
+                "aideLogement": 183.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2328.52
+              }
+            },
+            {
+              "quotite": 0.95,
+              "avant": {
+                "salaireNet": 1404.07,
+                "primeActivite": 453.81,
+                "rsa": 0.0,
+                "aideLogement": 221.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2314.82
+              },
+              "apres": {
+                "salaireNet": 1605.51,
+                "primeActivite": 372.93,
+                "rsa": 0.0,
+                "aideLogement": 156.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2370.38
+              }
+            },
+            {
+              "quotite": 1,
+              "avant": {
+                "salaireNet": 1477.95,
+                "primeActivite": 442.43,
+                "rsa": 0.0,
+                "aideLogement": 197.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2353.33
+              },
+              "apres": {
+                "salaireNet": 1690.0,
+                "primeActivite": 357.29,
+                "rsa": 0.0,
+                "aideLogement": 126.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2409.24
+              }
+            }
+          ]
+        },
+        "couple": {
+          "nom": "Couple, un seul salaire, deux enfants de 6 et 10 ans",
+          "loyer": 458.1,
+          "cas": [
+            {
+              "quotite": 0.5,
+              "avant": {
+                "salaireNet": 738.98,
+                "primeActivite": 445.42,
+                "rsa": 283.01,
+                "aideLogement": 492.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2182.5
+              },
+              "apres": {
+                "salaireNet": 845.01,
+                "primeActivite": 508.88,
+                "rsa": 176.98,
+                "aideLogement": 482.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2235.95
+              }
+            },
+            {
+              "quotite": 0.55,
+              "avant": {
+                "salaireNet": 812.88,
+                "primeActivite": 507.93,
+                "rsa": 209.11,
+                "aideLogement": 492.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2245.01
+              },
+              "apres": {
+                "salaireNet": 929.49,
+                "primeActivite": 577.72,
+                "rsa": 92.49,
+                "aideLogement": 458.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2280.8
+              }
+            },
+            {
+              "quotite": 0.6,
+              "avant": {
+                "salaireNet": 886.77,
+                "primeActivite": 570.44,
+                "rsa": 135.21,
+                "aideLogement": 469.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2284.52
+              },
+              "apres": {
+                "salaireNet": 1014.0,
+                "primeActivite": 646.59,
+                "rsa": 7.99,
+                "aideLogement": 432.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2323.66
+              }
+            },
+            {
+              "quotite": 0.65,
+              "avant": {
+                "salaireNet": 960.67,
+                "primeActivite": 632.96,
+                "rsa": 61.32,
+                "aideLogement": 448.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2326.03
+              },
+              "apres": {
+                "salaireNet": 1098.51,
+                "primeActivite": 715.45,
+                "rsa": 0.0,
+                "aideLogement": 408.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2445.05
+              }
+            },
+            {
+              "quotite": 0.7,
+              "avant": {
+                "salaireNet": 1034.57,
+                "primeActivite": 695.47,
+                "rsa": 0.0,
+                "aideLogement": 426.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2379.12
+              },
+              "apres": {
+                "salaireNet": 1182.99,
+                "primeActivite": 784.3,
+                "rsa": 0.0,
+                "aideLogement": 381.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2571.38
+              }
+            },
+            {
+              "quotite": 0.75,
+              "avant": {
+                "salaireNet": 1108.47,
+                "primeActivite": 757.99,
+                "rsa": 0.0,
+                "aideLogement": 402.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2491.55
+              },
+              "apres": {
+                "salaireNet": 1267.5,
+                "primeActivite": 773.04,
+                "rsa": 0.0,
+                "aideLogement": 357.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2620.63
+              }
+            },
+            {
+              "quotite": 0.8,
+              "avant": {
+                "salaireNet": 1182.37,
+                "primeActivite": 820.5,
+                "rsa": 0.0,
+                "aideLogement": 381.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2606.95
+              },
+              "apres": {
+                "salaireNet": 1352.0,
+                "primeActivite": 757.4,
+                "rsa": 0.0,
+                "aideLogement": 330.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2662.49
+              }
+            },
+            {
+              "quotite": 0.85,
+              "avant": {
+                "salaireNet": 1256.26,
+                "primeActivite": 814.12,
+                "rsa": 0.0,
+                "aideLogement": 359.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2652.47
+              },
+              "apres": {
+                "salaireNet": 1436.5,
+                "primeActivite": 741.76,
+                "rsa": 0.0,
+                "aideLogement": 306.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2707.35
+              }
+            },
+            {
+              "quotite": 0.9,
+              "avant": {
+                "salaireNet": 1330.17,
+                "primeActivite": 802.74,
+                "rsa": 0.0,
+                "aideLogement": 338.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2693.99
+              },
+              "apres": {
+                "salaireNet": 1520.99,
+                "primeActivite": 726.12,
+                "rsa": 0.0,
+                "aideLogement": 279.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2749.2
+              }
+            },
+            {
+              "quotite": 0.95,
+              "avant": {
+                "salaireNet": 1404.07,
+                "primeActivite": 791.35,
+                "rsa": 0.0,
+                "aideLogement": 314.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2732.51
+              },
+              "apres": {
+                "salaireNet": 1605.51,
+                "primeActivite": 710.47,
+                "rsa": 0.0,
+                "aideLogement": 255.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2794.07
+              }
+            },
+            {
+              "quotite": 1,
+              "avant": {
+                "salaireNet": 1477.95,
+                "primeActivite": 779.97,
+                "rsa": 0.0,
+                "aideLogement": 293.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2774.01
+              },
+              "apres": {
+                "salaireNet": 1690.0,
+                "primeActivite": 694.83,
+                "rsa": 0.0,
+                "aideLogement": 229.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2836.92
+              }
+            }
+          ]
+        }
+      },
+      "financesPubliques": {
+        "smicHoraire2027": 12.5316,
+        "smicHoraireCible": 14.0761,
+        "hausseSmic": 0.1233,
+        "allegements2025Md": 76.46,
+        "allegements2025Experts": 76.8,
+        "hypotheses": {
+          "bas": {
+            "cout": -14.032,
+            "prelevements": 9.687,
+            "allegements": -3.876,
+            "transferts": -4.345,
+            "remunerationsPubliques": 0.0,
+            "emploisPerdus": 0.0,
+            "coutEmplois": 0.0,
+            "releves": 2775600.0
+          },
+          "central": {
+            "cout": -10.175,
+            "prelevements": 6.386,
+            "allegements": -2.82,
+            "transferts": -3.789,
+            "remunerationsPubliques": 0.0,
+            "emploisPerdus": 0.0,
+            "coutEmplois": 0.0,
+            "releves": 2775600.0
+          },
+          "haut": {
+            "cout": -8.044,
+            "prelevements": 6.386,
+            "allegements": -2.82,
+            "transferts": -3.232,
+            "remunerationsPubliques": 1.574,
+            "emploisPerdus": 117151.42,
+            "coutEmplois": 2.816,
+            "releves": 2775600.0
+          }
+        }
+      }
+    },
+    "Écologistes:ecoProg2026": {
+      "cible": {
+        "brut": 2000
+      },
+      "effet": "2027-01",
+      "source": "ecoProg2026",
+      "moisEnVigueur2027": 12,
+      "smicHoraireCible": 13.1865,
+      "smicNetCible": 1583.19,
+      "haussePoint": {
+        "hausse": 0.1,
+        "indexation": true,
+        "source": "ecoProg2026",
+        "valeur": 0.11369545776874523
+      },
+      "pointNonChiffre": null,
+      "montaigne": {
+        "chiffre": null,
+        "verifie": "2026-11-29"
+      },
+      "grille": {
+        "seul": {
+          "nom": "Personne seule",
+          "loyer": 290.34,
+          "cas": [
+            {
+              "quotite": 0.5,
+              "avant": {
+                "salaireNet": 738.98,
+                "primeActivite": 344.72,
+                "rsa": 0.0,
+                "aideLogement": 209.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1292.7
+              },
+              "apres": {
+                "salaireNet": 791.6,
+                "primeActivite": 323.59,
+                "rsa": 0.0,
+                "aideLogement": 190.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1305.19
+              }
+            },
+            {
+              "quotite": 0.55,
+              "avant": {
+                "salaireNet": 812.88,
+                "primeActivite": 333.33,
+                "rsa": 0.0,
+                "aideLogement": 184.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1330.21
+              },
+              "apres": {
+                "salaireNet": 870.76,
+                "primeActivite": 310.1,
+                "rsa": 0.0,
+                "aideLogement": 162.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1342.85
+              }
+            },
+            {
+              "quotite": 0.6,
+              "avant": {
+                "salaireNet": 886.77,
+                "primeActivite": 321.95,
+                "rsa": 0.0,
+                "aideLogement": 156.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1364.72
+              },
+              "apres": {
+                "salaireNet": 949.92,
+                "primeActivite": 296.6,
+                "rsa": 0.0,
+                "aideLogement": 134.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1380.51
+              }
+            },
+            {
+              "quotite": 0.65,
+              "avant": {
+                "salaireNet": 960.67,
+                "primeActivite": 310.57,
+                "rsa": 0.0,
+                "aideLogement": 131.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1402.24
+              },
+              "apres": {
+                "salaireNet": 1029.07,
+                "primeActivite": 283.1,
+                "rsa": 0.0,
+                "aideLogement": 106.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1418.18
+              }
+            },
+            {
+              "quotite": 0.7,
+              "avant": {
+                "salaireNet": 1034.57,
+                "primeActivite": 299.18,
+                "rsa": 0.0,
+                "aideLogement": 106.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1439.75
+              },
+              "apres": {
+                "salaireNet": 1108.23,
+                "primeActivite": 269.6,
+                "rsa": 0.0,
+                "aideLogement": 81.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1458.84
+              }
+            },
+            {
+              "quotite": 0.75,
+              "avant": {
+                "salaireNet": 1108.47,
+                "primeActivite": 287.79,
+                "rsa": 0.0,
+                "aideLogement": 78.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1474.27
+              },
+              "apres": {
+                "salaireNet": 1187.39,
+                "primeActivite": 256.11,
+                "rsa": 0.0,
+                "aideLogement": 53.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1496.5
+              }
+            },
+            {
+              "quotite": 0.8,
+              "avant": {
+                "salaireNet": 1182.37,
+                "primeActivite": 276.41,
+                "rsa": 0.0,
+                "aideLogement": 53.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1511.78
+              },
+              "apres": {
+                "salaireNet": 1266.55,
+                "primeActivite": 242.61,
+                "rsa": 0.0,
+                "aideLogement": 25.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1534.16
+              }
+            },
+            {
+              "quotite": 0.85,
+              "avant": {
+                "salaireNet": 1256.26,
+                "primeActivite": 265.03,
+                "rsa": 0.0,
+                "aideLogement": 28.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1549.29
+              },
+              "apres": {
+                "salaireNet": 1345.71,
+                "primeActivite": 229.11,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1574.82
+              }
+            },
+            {
+              "quotite": 0.9,
+              "avant": {
+                "salaireNet": 1330.17,
+                "primeActivite": 253.64,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1583.81
+              },
+              "apres": {
+                "salaireNet": 1424.87,
+                "primeActivite": 215.61,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1640.49
+              }
+            },
+            {
+              "quotite": 0.95,
+              "avant": {
+                "salaireNet": 1404.07,
+                "primeActivite": 242.25,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1646.32
+              },
+              "apres": {
+                "salaireNet": 1504.03,
+                "primeActivite": 202.12,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1706.15
+              }
+            },
+            {
+              "quotite": 1,
+              "avant": {
+                "salaireNet": 1477.95,
+                "primeActivite": 230.87,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1708.82
+              },
+              "apres": {
+                "salaireNet": 1583.19,
+                "primeActivite": 188.62,
+                "rsa": 0.0,
+                "aideLogement": 0.0,
+                "prestationsFamiliales": 0.0,
+                "impotRevenu": 6.75,
+                "revenuDisponible": 1765.06
+              }
+            }
+          ]
+        },
+        "parentIsole": {
+          "nom": "Parent seul, un enfant de 6 ans",
+          "loyer": 399.89,
+          "cas": [
+            {
+              "quotite": 0.5,
+              "avant": {
+                "salaireNet": 738.98,
+                "primeActivite": 445.42,
+                "rsa": 0.0,
+                "aideLogement": 426.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1846.35
+              },
+              "apres": {
+                "salaireNet": 791.6,
+                "primeActivite": 476.91,
+                "rsa": 0.0,
+                "aideLogement": 426.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1930.45
+              }
+            },
+            {
+              "quotite": 0.55,
+              "avant": {
+                "salaireNet": 812.88,
+                "primeActivite": 507.93,
+                "rsa": 0.0,
+                "aideLogement": 422.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 1978.76
+              },
+              "apres": {
+                "salaireNet": 870.76,
+                "primeActivite": 521.65,
+                "rsa": 0.0,
+                "aideLogement": 401.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2029.35
+              }
+            },
+            {
+              "quotite": 0.6,
+              "avant": {
+                "salaireNet": 886.77,
+                "primeActivite": 533.5,
+                "rsa": 0.0,
+                "aideLogement": 395.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2051.23
+              },
+              "apres": {
+                "salaireNet": 949.92,
+                "primeActivite": 508.15,
+                "rsa": 0.0,
+                "aideLogement": 374.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2068.02
+              }
+            },
+            {
+              "quotite": 0.65,
+              "avant": {
+                "salaireNet": 960.67,
+                "primeActivite": 522.12,
+                "rsa": 0.0,
+                "aideLogement": 371.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2089.74
+              },
+              "apres": {
+                "salaireNet": 1029.07,
+                "primeActivite": 494.66,
+                "rsa": 0.0,
+                "aideLogement": 347.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2106.68
+              }
+            },
+            {
+              "quotite": 0.7,
+              "avant": {
+                "salaireNet": 1034.57,
+                "primeActivite": 510.73,
+                "rsa": 0.0,
+                "aideLogement": 347.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2128.25
+              },
+              "apres": {
+                "salaireNet": 1108.23,
+                "primeActivite": 481.16,
+                "rsa": 0.0,
+                "aideLogement": 323.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2148.34
+              }
+            },
+            {
+              "quotite": 0.75,
+              "avant": {
+                "salaireNet": 1108.47,
+                "primeActivite": 499.35,
+                "rsa": 0.0,
+                "aideLogement": 320.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2163.77
+              },
+              "apres": {
+                "salaireNet": 1187.39,
+                "primeActivite": 467.66,
+                "rsa": 0.0,
+                "aideLogement": 296.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2187.0
+              }
+            },
+            {
+              "quotite": 0.8,
+              "avant": {
+                "salaireNet": 1182.37,
+                "primeActivite": 487.96,
+                "rsa": 0.0,
+                "aideLogement": 296.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2202.28
+              },
+              "apres": {
+                "salaireNet": 1266.55,
+                "primeActivite": 454.16,
+                "rsa": 0.0,
+                "aideLogement": 269.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2225.66
+              }
+            },
+            {
+              "quotite": 0.85,
+              "avant": {
+                "salaireNet": 1256.26,
+                "primeActivite": 476.58,
+                "rsa": 0.0,
+                "aideLogement": 272.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2240.79
+              },
+              "apres": {
+                "salaireNet": 1345.71,
+                "primeActivite": 440.67,
+                "rsa": 0.0,
+                "aideLogement": 242.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2264.33
+              }
+            },
+            {
+              "quotite": 0.9,
+              "avant": {
+                "salaireNet": 1330.17,
+                "primeActivite": 465.19,
+                "rsa": 0.0,
+                "aideLogement": 248.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2279.31
+              },
+              "apres": {
+                "salaireNet": 1424.87,
+                "primeActivite": 427.17,
+                "rsa": 0.0,
+                "aideLogement": 215.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2302.99
+              }
+            },
+            {
+              "quotite": 0.95,
+              "avant": {
+                "salaireNet": 1404.07,
+                "primeActivite": 453.81,
+                "rsa": 0.0,
+                "aideLogement": 221.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2314.82
+              },
+              "apres": {
+                "salaireNet": 1504.03,
+                "primeActivite": 413.67,
+                "rsa": 0.0,
+                "aideLogement": 188.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2341.65
+              }
+            },
+            {
+              "quotite": 1,
+              "avant": {
+                "salaireNet": 1477.95,
+                "primeActivite": 442.43,
+                "rsa": 0.0,
+                "aideLogement": 197.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2353.33
+              },
+              "apres": {
+                "salaireNet": 1583.19,
+                "primeActivite": 400.17,
+                "rsa": 0.0,
+                "aideLogement": 162.0,
+                "prestationsFamiliales": 235.95,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2381.31
+              }
+            }
+          ]
+        },
+        "couple": {
+          "nom": "Couple, un seul salaire, deux enfants de 6 et 10 ans",
+          "loyer": 458.1,
+          "cas": [
+            {
+              "quotite": 0.5,
+              "avant": {
+                "salaireNet": 738.98,
+                "primeActivite": 445.42,
+                "rsa": 283.01,
+                "aideLogement": 492.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2182.5
+              },
+              "apres": {
+                "salaireNet": 791.6,
+                "primeActivite": 476.91,
+                "rsa": 230.39,
+                "aideLogement": 492.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2213.98
+              }
+            },
+            {
+              "quotite": 0.55,
+              "avant": {
+                "salaireNet": 812.88,
+                "primeActivite": 507.93,
+                "rsa": 209.11,
+                "aideLogement": 492.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2245.01
+              },
+              "apres": {
+                "salaireNet": 870.76,
+                "primeActivite": 542.57,
+                "rsa": 151.23,
+                "aideLogement": 474.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2261.65
+              }
+            },
+            {
+              "quotite": 0.6,
+              "avant": {
+                "salaireNet": 886.77,
+                "primeActivite": 570.44,
+                "rsa": 135.21,
+                "aideLogement": 469.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2284.52
+              },
+              "apres": {
+                "salaireNet": 949.92,
+                "primeActivite": 608.23,
+                "rsa": 72.07,
+                "aideLogement": 450.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2303.31
+              }
+            },
+            {
+              "quotite": 0.65,
+              "avant": {
+                "salaireNet": 960.67,
+                "primeActivite": 632.96,
+                "rsa": 61.32,
+                "aideLogement": 448.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2326.03
+              },
+              "apres": {
+                "salaireNet": 1029.07,
+                "primeActivite": 673.9,
+                "rsa": 0.0,
+                "aideLogement": 426.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2352.06
+              }
+            },
+            {
+              "quotite": 0.7,
+              "avant": {
+                "salaireNet": 1034.57,
+                "primeActivite": 695.47,
+                "rsa": 0.0,
+                "aideLogement": 426.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2379.12
+              },
+              "apres": {
+                "salaireNet": 1108.23,
+                "primeActivite": 739.56,
+                "rsa": 0.0,
+                "aideLogement": 405.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2475.88
+              }
+            },
+            {
+              "quotite": 0.75,
+              "avant": {
+                "salaireNet": 1108.47,
+                "primeActivite": 757.99,
+                "rsa": 0.0,
+                "aideLogement": 402.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2491.55
+              },
+              "apres": {
+                "salaireNet": 1187.39,
+                "primeActivite": 805.2,
+                "rsa": 0.0,
+                "aideLogement": 381.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2596.69
+              }
+            },
+            {
+              "quotite": 0.8,
+              "avant": {
+                "salaireNet": 1182.37,
+                "primeActivite": 820.5,
+                "rsa": 0.0,
+                "aideLogement": 381.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2606.95
+              },
+              "apres": {
+                "salaireNet": 1266.55,
+                "primeActivite": 791.71,
+                "rsa": 0.0,
+                "aideLogement": 357.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2638.35
+              }
+            },
+            {
+              "quotite": 0.85,
+              "avant": {
+                "salaireNet": 1256.26,
+                "primeActivite": 814.12,
+                "rsa": 0.0,
+                "aideLogement": 359.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2652.47
+              },
+              "apres": {
+                "salaireNet": 1345.71,
+                "primeActivite": 778.21,
+                "rsa": 0.0,
+                "aideLogement": 333.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2680.01
+              }
+            },
+            {
+              "quotite": 0.9,
+              "avant": {
+                "salaireNet": 1330.17,
+                "primeActivite": 802.74,
+                "rsa": 0.0,
+                "aideLogement": 338.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2693.99
+              },
+              "apres": {
+                "salaireNet": 1424.87,
+                "primeActivite": 764.71,
+                "rsa": 0.0,
+                "aideLogement": 309.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2721.67
+              }
+            },
+            {
+              "quotite": 0.95,
+              "avant": {
+                "salaireNet": 1404.07,
+                "primeActivite": 791.35,
+                "rsa": 0.0,
+                "aideLogement": 314.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2732.51
+              },
+              "apres": {
+                "salaireNet": 1504.03,
+                "primeActivite": 751.21,
+                "rsa": 0.0,
+                "aideLogement": 285.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2763.33
+              }
+            },
+            {
+              "quotite": 1,
+              "avant": {
+                "salaireNet": 1477.95,
+                "primeActivite": 779.97,
+                "rsa": 0.0,
+                "aideLogement": 293.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2774.01
+              },
+              "apres": {
+                "salaireNet": 1583.19,
+                "primeActivite": 737.72,
+                "rsa": 0.0,
+                "aideLogement": 261.0,
+                "prestationsFamiliales": 223.09,
+                "impotRevenu": -0.0,
+                "revenuDisponible": 2805.0
+              }
+            }
+          ]
+        }
+      },
+      "financesPubliques": {
+        "smicHoraire2027": 12.5316,
+        "smicHoraireCible": 13.1865,
+        "hausseSmic": 0.0523,
+        "allegements2025Md": 76.46,
+        "allegements2025Experts": 76.8,
+        "hypotheses": {
+          "bas": {
+            "cout": -5.23,
+            "prelevements": 3.996,
+            "allegements": -1.634,
+            "transferts": -1.234,
+            "remunerationsPubliques": 0.0,
+            "emploisPerdus": 0.0,
+            "coutEmplois": 0.0,
+            "releves": 1850400.0
+          },
+          "central": {
+            "cout": -3.418,
+            "prelevements": 2.375,
+            "allegements": -1.092,
+            "transferts": -1.042,
+            "remunerationsPubliques": 0.0,
+            "emploisPerdus": 0.0,
+            "coutEmplois": 0.0,
+            "releves": 1850400.0
+          },
+          "haut": {
+            "cout": -3.057,
+            "prelevements": 2.206,
+            "allegements": -1.02,
+            "transferts": -0.851,
+            "remunerationsPubliques": 0.0,
+            "emploisPerdus": 40941.794,
+            "coutEmplois": 0.879,
+            "releves": 1850400.0
+          }
+        }
+      }
     }
   }
 };
@@ -843,11 +3161,70 @@ export const ENTREES = {
       "effet": null,
       "source": "programmeNFP",
       "haussePoint": {
-        "valeur": 0.1,
+        "hausse": 0.1,
+        "indexation": false,
         "source": "programmeNFP"
+      }
+    },
+    "LFI:avc2026-economie-ch2": {
+      "cible": {
+        "net": 1700
+      },
+      "effet": null,
+      "source": "avc2026-economie-ch2",
+      "haussePoint": {
+        "hausse": 0.1,
+        "indexation": true,
+        "source": "avc2026-economie-ch2"
+      },
+      "montaigne": {
+        "chiffre": null,
+        "verifie": "2026-11-29"
+      }
+    },
+    "PS:psProjet2026": {
+      "cible": {
+        "net": 1690
+      },
+      "effet": null,
+      "source": "psProjet2026",
+      "pointNonChiffre": "revalorisation du point ciblée sur les catégories C et B, sans taux",
+      "montaigne": {
+        "chiffre": null,
+        "verifie": "2026-11-29"
+      }
+    },
+    "Écologistes:ecoProg2026": {
+      "cible": {
+        "brut": 2000
+      },
+      "effet": "2027-01",
+      "source": "ecoProg2026",
+      "haussePoint": {
+        "hausse": 0.1,
+        "indexation": true,
+        "source": "ecoProg2026"
+      },
+      "montaigne": {
+        "chiffre": null,
+        "verifie": "2026-11-29"
       }
     }
   },
+  "sansNiveauNational": [
+    {
+      "parti": "RN",
+      "textes": [
+        "cbRn2027"
+      ],
+      "autresTextes": "les 64 propositions de loi et amendements du groupe RN de la 17e législature qui citent le Smic",
+      "lecture": "2026-11-29",
+      "hors": [
+        "amendement n° 554 au projet de loi Mayotte (19 juin 2025) : l'alignement du Smic de Mayotte, territorial",
+        "amendement n° 815 rectifié au PLFSS 2026 (rejeté) : un Smic minoré de 20,84 % pour calculer l'exonération TO-DE des saisonniers agricoles"
+      ]
+    }
+  ],
   "zone": "zone_2",
   "quotites": [
     0.5,

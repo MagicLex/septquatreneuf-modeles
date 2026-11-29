@@ -72,7 +72,7 @@ test("Smic NFP : un seul Smic NFP sur le site, 1 600 € net (R3)", () => {
   for (const k of ["programmeNFP", "montaigneSmic", "smicJuin2026", "plafondsLoyers2025"]) assert.ok(SOURCES[k]?.url, k);
 });
 
-test("Smic : chaque scénario nomme une cible nette ou brute, sa source et ses mois de 2027 ; aucun scénario par défaut", () => {
+test("Smic : chaque scénario nomme une cible nette ou brute, sa source et ses mois de 2027 ; aucun scénario par défaut", async () => {
   const cles = Object.keys(smic.SMIC.scenarios);
   assert.ok(cles.includes(smic.NFP_2024));
   for (const k of cles) {
@@ -81,11 +81,20 @@ test("Smic : chaque scénario nomme une cible nette ou brute, sa source et ses m
     assert.equal(Object.keys(s.cible).length, 1, k);
     assert.ok(["net", "brut"].includes(Object.keys(s.cible)[0]), k);
     assert.ok(SOURCES[s.source]?.url, `${k} : ${s.source}`);
+    if (s.haussePoint) assert.ok(SOURCES[s.haussePoint.source]?.url, `${k} : ${s.haussePoint.source}`);
+    else assert.ok(s.pointNonChiffre, k);
     assert.ok(s.moisEnVigueur2027 >= 0 && s.moisEnVigueur2027 <= 12, k);
   }
   assert.equal(smic.scenario(smic.NFP_2024).moisEnVigueur2027, 12);
+  const { ENTREES: SE } = await import("../data/smic.js");
+  for (const x of SE.sansNiveauNational) for (const t of x.textes) assert.ok(SOURCES[t]?.url, `${x.parti} : ${t}`);
   assert.throws(() => smic.gainMensuel());
   assert.throws(() => smic.scenario("NFP:inconnu"));
+});
+
+test("Smic : data/smic-points.json est la sortie de scripts/smic-points.js (point 2027 de chaque texte)", async () => {
+  const { texte, SORTIE } = await import("../scripts/smic-points.js");
+  assert.equal(readFileSync(SORTIE, "utf8"), texte());
 });
 
 test("Mésange : soldes et PIB des tableaux de la partie 4.1 (G2017/04)", () => {
@@ -1031,7 +1040,8 @@ test("évaluations ex post (principe 11) : une fiche par ligne chiffrée par un 
     .concat((await import("../models/retraites.js")).lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "retraites", cle: l.cle })))
     .concat(fp.lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "fonctionpublique", cle: l.cle })))
     .concat((await import("../models/economiesrn.js")).lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "economiesrn", cle: l.cle })))
-    .concat(residuels.lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "residuels", cle: l.cle })));
+    .concat(residuels.lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "residuels", cle: l.cle })))
+    .concat(Object.keys(smic.SMIC.scenarios).filter((k) => k !== smic.NFP_2024).map((k) => ({ modele: "smic", cle: `${k}:smic` })));
   assert.deepEqual(EXPOST.map(cle).sort(), lignes.map(cle).sort());
   for (const f of EXPOST.filter((f) => f.cle)) assert.ok(f.cle.startsWith(`${f.partie}:`), f.cle);
   for (const f of EXPOST) {

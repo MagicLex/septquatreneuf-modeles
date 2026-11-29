@@ -102,7 +102,7 @@ def test_point_nfp_avant_le_smic():
     # gap the Smic opens above it, +0,046 Md€ at the high bound (gate ruling on smic-scenarios-df8f0d8).
     s = lire((smic.RACINE / "data" / "smic.js").read_text())
     n = s["scenarios"][NFP]
-    assert n["haussePoint"] == {"valeur": 0.1, "source": "programmeNFP"}
+    assert n["haussePoint"] == {"hausse": 0.1, "indexation": False, "source": "programmeNFP", "valeur": 0.1}
     h = n["financesPubliques"]["hypotheses"]
     assert h["haut"]["remunerationsPubliques"] == 0.046
     assert h["central"]["remunerationsPubliques"] == 0 and h["bas"]["remunerationsPubliques"] == 0
@@ -111,3 +111,20 @@ def test_point_nfp_avant_le_smic():
 def test_hausse_de_point_mal_formee_arrete_le_calcul():
     with pytest.raises(ValueError):
         smic.valider("X:y", {"cible": {"net": 1600}, "effet": None, "source": "s", "haussePoint": {"valeur": 0.1}})
+
+
+def test_point_de_chaque_scenario():
+    # The point a scenario uses is the one scripts/smic-points.js wrote: 1,10 x F - 1 where the text indexes the point,
+    # 0 for a text with no rate (PS), 0,1 for the NFP of 2024.
+    s = lire((smic.RACINE / "data" / "smic.js").read_text())
+    p = json.loads(smic.POINTS.read_text())
+    e = json.loads(smic.ENTREES.read_text())
+    for cle, n in s["scenarios"].items():
+        if "haussePoint" in e["scenarios"][cle]:
+            assert n["haussePoint"]["valeur"] == p[cle]["valeur"], cle
+            if p[cle]["indexation"]:
+                assert abs(p[cle]["valeur"] - ((1 + p[cle]["hausse"]) * p[cle]["facteur"] - 1)) < 1e-9, cle
+        else:
+            assert n["haussePoint"] is None and n["pointNonChiffre"], cle
+    assert p["NFP:programme2024"]["valeur"] == 0.1
+    assert "PS:psProjet2026" not in p

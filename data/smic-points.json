@@ -1,0 +1,23 @@
+{
+  "NFP:programme2024": {
+    "hausse": 0.1,
+    "indexation": false,
+    "facteur": null,
+    "valeur": 0.1,
+    "source": "programmeNFP"
+  },
+  "LFI:avc2026-economie-ch2": {
+    "hausse": 0.1,
+    "indexation": true,
+    "facteur": 1.0124504161534047,
+    "valeur": 0.11369545776874523,
+    "source": "avc2026-economie-ch2"
+  },
+  "Écologistes:ecoProg2026": {
+    "hausse": 0.1,
+    "indexation": true,
+    "facteur": 1.0124504161534047,
+    "valeur": 0.11369545776874523,
+    "source": "ecoProg2026"
+  }
+}

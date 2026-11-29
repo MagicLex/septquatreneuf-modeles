@@ -66,11 +66,68 @@
       "effet": null,
       "source": "programmeNFP",
       "haussePoint": {
-        "valeur": 0.1,
+        "hausse": 0.1,
+        "indexation": false,
         "source": "programmeNFP"
+      }
+    },
+    "LFI:avc2026-economie-ch2": {
+      "cible": {
+        "net": 1700
+      },
+      "effet": null,
+      "source": "avc2026-economie-ch2",
+      "haussePoint": {
+        "hausse": 0.1,
+        "indexation": true,
+        "source": "avc2026-economie-ch2"
+      },
+      "montaigne": {
+        "chiffre": null,
+        "verifie": "2026-11-29"
+      }
+    },
+    "PS:psProjet2026": {
+      "cible": {
+        "net": 1690
+      },
+      "effet": null,
+      "source": "psProjet2026",
+      "pointNonChiffre": "revalorisation du point ciblée sur les catégories C et B, sans taux",
+      "montaigne": {
+        "chiffre": null,
+        "verifie": "2026-11-29"
+      }
+    },
+    "Écologistes:ecoProg2026": {
+      "cible": {
+        "brut": 2000
+      },
+      "effet": "2027-01",
+      "source": "ecoProg2026",
+      "haussePoint": {
+        "hausse": 0.1,
+        "indexation": true,
+        "source": "ecoProg2026"
+      },
+      "montaigne": {
+        "chiffre": null,
+        "verifie": "2026-11-29"
       }
     }
   },
+  "sansNiveauNational": [
+    {
+      "parti": "RN",
+      "textes": ["cbRn2027"],
+      "autresTextes": "les 64 propositions de loi et amendements du groupe RN de la 17e législature qui citent le Smic",
+      "lecture": "2026-11-29",
+      "hors": [
+        "amendement n° 554 au projet de loi Mayotte (19 juin 2025) : l'alignement du Smic de Mayotte, territorial",
+        "amendement n° 815 rectifié au PLFSS 2026 (rejeté) : un Smic minoré de 20,84 % pour calculer l'exonération TO-DE des saisonniers agricoles"
+      ]
+    }
+  ],
   "zone": "zone_2",
   "quotites": [
     0.5,

@@ -2,6 +2,7 @@ import { FISCALITE as FISC, ENTREES } from "./fiscalite.js";
 import { ENTREES as ENTREES_SMIC } from "./smic.js";
 import { scenario as scenarioSmic, NFP_2024 } from "../models/smic.js";
 import { SOURCES_TVA_MENAGE } from "./tva-menage.js";
+import { TEXTES } from "./partis.js";
 import { blocage } from "../models/prix.js";
 import { DONNEES as DONNEES_PRIX, SOURCES_PRIX } from "./prix.js";
 import { indexation } from "../models/fonctionpublique.js";
@@ -95,7 +96,11 @@ const SMIC_FP = scenarioSmic(NFP_2024).financesPubliques.hypotheses;
 const smicFP = { bas: SMIC_FP.bas.cout, central: SMIC_FP.central.cout, haut: SMIC_FP.haut.cout };
 const indexationFP = { bas: indexation("bas"), central: indexation("central"), haut: indexation("haut") };
 
+// Textes des partis d'aujourd'hui (data/partis.js), une seule liste ; une source déjà nommée sous le même id garde son titre.
+const SOURCES_TEXTES = Object.fromEntries(TEXTES.map((t) => [t.id, { titre: `${t.parti}, ${t.document ?? t.titre}, ${t.date}`, url: t.url }]));
+
 export const SOURCES = {
+  ...SOURCES_TEXTES,
   ...ENTREES.sources,
   ...ENTREES_SMIC.sources,
   ...SOURCES_TVA_MENAGE,

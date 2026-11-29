@@ -20,6 +20,8 @@ from openfisca_france import FranceTaxBenefitSystem
 RACINE = Path(__file__).resolve().parent.parent
 ENTREES = RACINE / "data" / "smic-entrees.json"
 SORTIE = RACINE / "data" / "smic.js"
+# Each party's 2027 point rise, written by scripts/smic-points.js from models/fonctionpublique.js.
+POINTS = RACINE / "data" / "smic-points.json"
 HEURES = 151.67
 SMIC = "marche_travail.salaire_minimum.smic.smic_b_horaire"
 PLAFONDS = "prestations_sociales.aides_logement.allocations_logement.locatif.formule.l_plafonds_loyers.par_zone"
@@ -107,8 +109,9 @@ def valider(cle, s):
     if not s.get("source"):
         raise ValueError(f"scénario {cle} : source absente")
     point = s.get("haussePoint")
-    if point is not None and not (isinstance(point.get("valeur"), (int, float)) and point.get("source")):
-        raise ValueError(f"scénario {cle} : haussePoint porte une valeur et une source")
+    if point is not None and not (isinstance(point.get("hausse"), (int, float)) and isinstance(point.get("indexation"), bool)
+                                  and point.get("source")):
+        raise ValueError(f"scénario {cle} : haussePoint porte une hausse, une indexation et une source")
     effet = s.get("effet")
     if effet is not None and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", effet):
         raise ValueError(f"scénario {cle} : effet {effet!r} n'est pas un mois AAAA-MM")
@@ -287,21 +290,25 @@ def grille_menages(e, smic, cible, mois):
     return grille
 
 
-def scenario(e, cle, s, smic, mois):
+def scenario(e, cle, s, smic, mois, points):
     valider(cle, s)
     # The household grid compares with the Smic in force at `mois`; a target below it is held at it, as in the cost.
     cible = max(horaire_scenario(s["cible"], mois, smic), smic)
     grille = grille_menages(e, smic, cible, mois)
     vigueur = mois_en_vigueur(s.get("effet"))
-    point = s["haussePoint"]["valeur"] if "haussePoint" in s else 0.0
+    if "haussePoint" in s and cle not in points:
+        raise ValueError(f"scénario {cle} : point absent de data/smic-points.json, relancer scripts/smic-points.js")
+    point = points[cle]["valeur"] if "haussePoint" in s else 0.0
     return {"cible": s["cible"], "effet": s.get("effet"), "source": s["source"], "moisEnVigueur2027": vigueur,
             "smicHoraireCible": cible, "smicNetCible": round(net_temps_plein(avec_smic(cible), cible, mois), 2),
-            "haussePoint": s.get("haussePoint"),
+            "haussePoint": {**s["haussePoint"], "valeur": point} if "haussePoint" in s else None,
+            "pointNonChiffre": s.get("pointNonChiffre"), "montaigne": s.get("montaigne"),
             "grille": grille, "financesPubliques": finances_publiques(e, smic, cible, grille, vigueur, point)}
 
 
 def main():
     e = json.loads(ENTREES.read_text())
+    points = json.loads(POINTS.read_text())
     mois = e["mois"]
     smic = parametre(TBS, SMIC, f"{mois}-01")
     sortie = {
@@ -310,7 +317,7 @@ def main():
         "heuresTempsPlein": HEURES,
         "smicHoraire": smic,
         "smicNet": round(net_temps_plein(TBS, smic, mois), 2),
-        "scenarios": {cle: scenario(e, cle, s, smic, mois) for cle, s in e["scenarios"].items()},
+        "scenarios": {cle: scenario(e, cle, s, smic, mois, points) for cle, s in e["scenarios"].items()},
     }
     js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)
     SORTIE.write_text(
