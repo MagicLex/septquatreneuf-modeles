@@ -37,9 +37,17 @@ export function marge(groupe) {
 // et de recette avec leurs montants.
 export const contreBudgetComplet = (t, annee) => t.type === "contreBudget" && t.anneeBudget === annee && t.depensesChiffrees === true && t.recettesChiffrees === true;
 
+// Un texte de programme est publié par le parti, par son candidat déclaré (déclaration lue sur son site),
+// ou par le groupe que le parti tient à l'Assemblée.
+export function editeurValide(t, parti, { candidats = {}, groupe } = {}) {
+  if (t.editeur === "parti") return true;
+  if (t.editeur === "candidat") return Boolean(candidats[parti]);
+  return t.editeur === `groupe:${groupe}`;
+}
+
 // Texte de programme : la plateforme 2027, sinon le contre-budget complet de l'année débattue.
-export function texteProgramme(parti, textes, annee) {
-  const siens = textes.filter((t) => t.parti === parti && !t.exclu);
+export function texteProgramme(parti, textes, annee, contexte) {
+  const siens = textes.filter((t) => t.parti === parti && !t.exclu && editeurValide(t, parti, contexte));
   const recent = (a, b) => b.date.localeCompare(a.date);
   return siens.filter((t) => t.type === "plateforme").sort(recent)[0] ?? siens.filter((t) => contreBudgetComplet(t, annee)).sort(recent)[0] ?? null;
 }
@@ -47,8 +55,8 @@ export function texteProgramme(parti, textes, annee) {
 // Un total n'est chiffré que pour un parti qui a un texte de programme, sur une seule année pour tous.
 export const ANNEE_CHIFFRAGE = 2027;
 
-export function total(parti, textes, lignes, annee) {
-  const texte = texteProgramme(parti, textes, annee);
+export function total(parti, textes, lignes, annee, contexte) {
+  const texte = texteProgramme(parti, textes, annee, contexte);
   if (!texte) return null;
   const chiffrees = lignes.filter((l) => l.md != null);
   return {

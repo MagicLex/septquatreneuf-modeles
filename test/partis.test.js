@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { entreeDuGroupe, partisCompares, marge, contreBudgetComplet, texteProgramme, total, ordre, ANNEE_CHIFFRAGE } from "../models/partis.js";
-import { PARTIS, TEXTES, POSITIONS, SUJETS, SCRUTINS, RATTACHEMENTS, ANNEE_DEBAT } from "../data/partis.js";
+import { entreeDuGroupe, partisCompares, marge, contreBudgetComplet, texteProgramme, editeurValide, total, ordre, ANNEE_CHIFFRAGE } from "../models/partis.js";
+import { PARTIS, TEXTES, POSITIONS, SUJETS, SCRUTINS, RATTACHEMENTS, ANNEE_DEBAT, CANDIDATS, DESCRIPTIONS } from "../data/partis.js";
+
+const contexte = (p) => ({ candidats: CANDIDATS, groupe: p.groupe });
 
 test("un groupe est tenu par l'entrée d'au moins la moitié de ses membres, aucune à égalité, jamais « Aucune déclaration »", () => {
   assert.equal(entreeDuGroupe({ A: 10, B: 9 }), "A");
@@ -52,7 +54,7 @@ test("contre-budget complet : dépenses et recettes chiffrées pour l'année dé
 });
 
 test("texte de programme aujourd'hui : plateforme d'abord, sinon contre-budget complet 2027 ; le contre-budget 2026 du RN n'en est pas un", () => {
-  const programme = Object.fromEntries(PARTIS.map((p) => [p.court, texteProgramme(p.court, TEXTES, ANNEE_DEBAT)?.type ?? null]));
+  const programme = Object.fromEntries(PARTIS.map((p) => [p.court, texteProgramme(p.court, TEXTES, ANNEE_DEBAT, contexte(p))?.type ?? null]));
   assert.deepEqual(programme, {
     LFI: "plateforme", PS: null, Écologistes: null, PCF: null, RN: null, UDR: null, LR: null,
     Renaissance: "plateforme", MoDem: "contreBudget", Horizons: "plateforme",
@@ -60,9 +62,9 @@ test("texte de programme aujourd'hui : plateforme d'abord, sinon contre-budget c
 });
 
 test("un total n'existe que pour un parti qui a un texte de programme, sur une seule année, avec ses mesures hors", () => {
-  const textes = [{ id: "pf", parti: "X", type: "plateforme", date: "2026-11-06" }];
+  const textes = [{ id: "pf", parti: "X", type: "plateforme", editeur: "candidat", date: "2026-11-06" }];
   const lignes = [{ mesure: "a", md: 2 }, { mesure: "b", md: 3 }, { mesure: "Impôt plancher de 2 %", md: null }];
-  const t = total("X", textes, lignes, 2027);
+  const t = total("X", textes, lignes, 2027, { candidats: { X: {} } });
   assert.equal(t.md, 5);
   assert.equal(t.annee, ANNEE_CHIFFRAGE);
   assert.deepEqual(t.hors, ["Impôt plancher de 2 %"]);
@@ -110,4 +112,24 @@ test("scrutins : chaque décompte par groupe somme au total publié ; chaque par
   const s988 = SCRUTINS.find((s) => s.legislature === 17 && s.numero === 988);
   assert.deepEqual(s988.total, { pour: 288, contre: 54, abstention: 132 });
   assert.equal(s988.parGroupe.RN.abstention, 114);
+});
+
+test("éditeur : chaque texte de programme a un éditeur valide ; une plateforme de candidat repose sur sa déclaration ; un groupe compte pour le parti qui le tient", () => {
+  for (const p of PARTIS) {
+    const t = texteProgramme(p.court, TEXTES, ANNEE_DEBAT, contexte(p));
+    if (!t) continue;
+    assert.ok(["parti", "candidat", `groupe:${p.groupe}`].includes(t.editeur), `${p.court} ${t.editeur}`);
+    if (t.editeur === "candidat") {
+      const c = CANDIDATS[p.court];
+      assert.match(c.url, /^https:\/\//);
+      assert.match(c.lu, /^\d{4}-\d{2}-\d{2}$/);
+      assert.match(c.citation, /candidat/i);
+    }
+  }
+  for (const t of TEXTES.filter((t) => ["plateforme", "contreBudget"].includes(t.type))) assert.ok(t.editeur, t.id);
+  // Sans déclaration de candidature, la plateforme ne compte pas ; un contre-budget d'un autre groupe non plus.
+  assert.equal(texteProgramme("Renaissance", TEXTES, ANNEE_DEBAT, { candidats: {}, groupe: "EPR" }), null);
+  assert.equal(editeurValide({ editeur: "groupe:DEM" }, "Renaissance", { groupe: "EPR" }), false);
+  assert.equal(texteProgramme("MoDem", TEXTES, ANNEE_DEBAT, contexte(PARTIS.find((p) => p.court === "MoDem"))).id, "modem2027");
+  assert.ok(DESCRIPTIONS.modem2027.length >= 1);
 });
