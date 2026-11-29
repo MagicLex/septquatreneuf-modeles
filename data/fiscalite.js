@@ -55,9 +55,13 @@ export const FISCALITE = {
       "central": 0.96,
       "haut": 0.99,
       "calage": [
-        0.9481,
-        0.8875
-      ]
+        0.9475,
+        0.8873
+      ],
+      "alphaPareto": {
+        "bas": 1.6968,
+        "haut": 1.4495
+      }
     },
     "successionsNfp": {
       "bas": -1.44,
@@ -633,9 +637,16 @@ export const ENTREES = {
     "partImposes": 0.24,
     "abattement": 100000,
     "queue": 0.001,
-    "alphaPareto": {
-      "bas": 1.7,
-      "haut": 1.45
+    "quantilesCae": {
+      "source": "caeFocus77",
+      "dmtg2010": {
+        "seuil": 1243896,
+        "moyenneAuDela": 4010991
+      },
+      "heritiersIsf2017": {
+        "seuil": 1267692,
+        "moyenneAuDela": 3087108
+      }
     },
     "baremeActuel": [
       [

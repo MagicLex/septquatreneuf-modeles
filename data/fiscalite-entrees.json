@@ -558,9 +558,16 @@
     "partImposes": 0.24,
     "abattement": 100000,
     "queue": 0.001,
-    "alphaPareto": {
-      "bas": 1.7,
-      "haut": 1.45
+    "quantilesCae": {
+      "source": "caeFocus77",
+      "dmtg2010": {
+        "seuil": 1243896,
+        "moyenneAuDela": 4010991
+      },
+      "heritiersIsf2017": {
+        "seuil": 1267692,
+        "moyenneAuDela": 3087108
+      }
     },
     "baremeActuel": [
       [

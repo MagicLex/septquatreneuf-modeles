@@ -291,6 +291,15 @@ def accise_electricite(e):
     return {"bas": a["rendement2026"] * min(baisse) / 1e9, "central": central / 1e9, "haut": a["rendement2026"] * max(baisse) / 1e9}
 
 
+def indices_pareto(s):
+    """Pareto index of the top inheritances from each CAE quantile: above a threshold x, a Pareto tail of index a
+    has mean x * a / (a - 1), so a = r / (r - 1) with r = mean above / threshold. DMTG 2010 gives the thicker
+    tail (high), ISF 2017 heirs the thinner one (low)."""
+    a = lambda q: (r := q["moyenneAuDela"] / q["seuil"]) / (r - 1)
+    q = s["quantilesCae"]
+    return {"bas": a(q["heritiersIsf2017"]), "haut": a(q["dmtg2010"])}
+
+
 def heritages(s, alpha, n=200_000):
     """Direct-line inheritances per heir, 2018: lognormal fitted to the mean and to the share above the allowance,
     Pareto tail above the top `queue` share. Returns (amount, weight) pairs and the number of heirs."""
@@ -320,7 +329,7 @@ def successions(e, rev):
     s = e["successions"]
     portage = s["successions2024"] / s["droitsTotal2018"] * rev["prix2025"] * rev["prix2026"] * rev["prix2027"] / 1e9
     rn, nfp, calage = [], [], []
-    for alpha in s["alphaPareto"].values():
+    for alpha in indices_pareto(s).values():
         points, heritiers = heritages(s, alpha)
         actuel = droits(points, heritiers, s["abattement"], s["baremeActuel"])
         k = s["droitsEnfants2018"] / actuel
@@ -389,7 +398,8 @@ def main():
             "part2eEnfant": {**borne({k: qf[k] * prix for k in ("bas", "haut")}), "indexationPlafond": round(qf["indexation"], 4)},
             "afFrancais": {**borne({k: af[k] * rev["prix2025"] * prix for k in ("bas", "haut")}), "partCouplesMixtes": round(af["partMixte"], 4)},
             "acciseElectricite": borne({k: v * rev["prix2027"] for k, v in accise_electricite(e).items()}),
-            "successionsRn": {**borne(succ["rn"]), "calage": [round(k, 4) for k in succ["calage"]]},
+            "successionsRn": {**borne(succ["rn"]), "calage": [round(k, 4) for k in succ["calage"]],
+                              "alphaPareto": {k: round(v, 4) for k, v in indices_pareto(e["successions"]).items()}},
             "successionsNfp": borne(succ["nfp"]),
             "isfClimat": {**borne(isf), "brut2017Modele": round(isf["brut2017Modele"] / 1e9, 2)},
         },

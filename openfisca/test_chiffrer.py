@@ -104,11 +104,22 @@ def test_heritages_ajustes_aux_ancres_du_tresor():
     of the Trésor's 7,1 Md€ before calibration."""
     e = _entrees()
     s = e["successions"]
-    for alpha in s["alphaPareto"].values():
+    for alpha in chiffrer.indices_pareto(s).values():
         points, heritiers = chiffrer.heritages(s, alpha)
         assert abs(sum(w for x, w in points if x > s["abattement"]) - s["partImposes"]) < 1e-3
         actuel = chiffrer.droits(points, heritiers, s["abattement"], s["baremeActuel"])
         assert abs(actuel / s["droitsEnfants2018"] - 1) < 0.15
+
+
+def test_indices_pareto_des_quantiles_cae():
+    """CAE Focus 77, tables 2 and 3: DMTG 2010, 0,1 % at 1 243 896 €, mean above 4 010 991 €, index 1,4495;
+    ISF 2017 heirs, 1 267 692 € and 3 087 108 €, index 1,6968. The tail mean comes back from each index."""
+    s = _entrees()["successions"]
+    a = chiffrer.indices_pareto(s)
+    assert round(a["haut"], 4) == 1.4495 and round(a["bas"], 4) == 1.6968
+    for k, q in (("haut", "dmtg2010"), ("bas", "heritiersIsf2017")):
+        x = s["quantilesCae"][q]
+        assert abs(x["seuil"] * a[k] / (a[k] - 1) - x["moyenneAuDela"]) < 1
 
 
 def test_bareme_successions_nfp_cas_type():
