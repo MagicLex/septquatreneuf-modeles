@@ -24,32 +24,32 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 49,6, NFP 151,1", () => {
-  proche(soldeStatique(RN), 49.62, 0.005);
-  proche(soldeStatique(NFP), 151.12, 0.005);
+test("solde statique : RN 51,1, NFP 161,2", () => {
+  proche(soldeStatique(RN), 51.12, 0.005);
+  proche(soldeStatique(NFP), 161.22, 0.005);
 });
 
-test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,3", () => {
+test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 19,0", () => {
   const r = simuler(RN);
-  proche(r.dPIB, 69.61, 0.005);
-  proche(r.deficit, 18.30, 0.005);
+  proche(r.dPIB, 71.41, 0.005);
+  proche(r.deficit, 18.99, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,5, NFP 66,0", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 23,2, NFP 71,0", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
-  proche(simuler(RN, h).deficit, 22.50, 0.005);
-  proche(simuler(NFP, h).deficit, 66.04, 0.005);
+  proche(simuler(RN, h).deficit, 23.24, 0.005);
+  proche(simuler(NFP, h).deficit, 71.02, 0.005);
 });
 
 test("le multiplicateur neutre annule bien le déficit", () => {
   for (const p of [RN, NFP]) proche(simuler(p, { mult: multiplicateurNeutre(p) }).deficit, 0, 1e-9);
 });
 
-test("sur 1 000 € de coût RN : 87 immigration, 116 autres, 798 reste, 100 cases", () => {
+test("sur 1 000 € de coût RN : 84 immigration, 113 autres, 802 reste, 100 cases", () => {
   const [im, au, re] = sur1000(RN);
-  proche(im.euros, 86.5, 0.1);
-  proche(au.euros, 115.8, 0.1);
-  proche(re.euros, 797.7, 0.1);
+  proche(im.euros, 84.5, 0.1);
+  proche(au.euros, 113.0, 0.1);
+  proche(re.euros, 802.5, 0.1);
   assert.equal(im.cases + au.cases + re.cases, 100);
 });
 
@@ -115,10 +115,10 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 20,2, NFP 55,6, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 20,8, NFP 59,8, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
-  proche(r.RN.mediane, 20.21, 0.01);
-  proche(r.NFP.mediane, 55.68, 0.01);
+  proche(r.RN.mediane, 20.82, 0.01);
+  proche(r.NFP.mediane, 59.75, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
 
@@ -228,13 +228,13 @@ test("restes NFP : chaque poste sans paramètre porte le chiffre Montaigne, affi
   // La gratuité ciblée garde la part Montaigne de sa ligne (1,2 = TVA 0,49 + gratuité 0,70).
   proche(M.find((x) => x.poste.startsWith("Gratuité ciblée")).md, 0.702, 0.001);
 });
-test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, flat tax 11,1, IR 14 tranches 4,05, IR avant 30 ans 5,0, part du 2e enfant 3,25, AF aux Français 1,68, accise 5,3, successions RN 0,96 et NFP −1,08, ISF 5,39 Md€, fourchettes ordonnées", async () => {
+test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, flat tax 11,1, IR 14 tranches 4,05 (bas −8,78), IR avant 30 ans 5,0, part du 2e enfant 3,25, AF aux Français 1,68, accise 5,3, successions RN 0,96 et NFP −1,08, ISF 5,39 Md€, fourchettes ordonnées", async () => {
   const { MESURES, FISCALITE } = await import("../models/fiscalite.js");
   proche(MESURES.tvaEnergie.central, 14.89, 1e-9);
   proche(MESURES.aahSmicNfp.central, 10.15, 1e-9);
   proche(MESURES.finFlatTax.central, 11.1, 1e-9);
   proche(MESURES.ir14Tranches.central, 4.05, 1e-9);
-  proche(MESURES.ir14Tranches.bas, 1.14, 1e-9);
+  proche(MESURES.ir14Tranches.bas, -8.78, 1e-9);
   proche(MESURES.irMoins30.central, 5.0, 1e-9);
   proche(MESURES.part2eEnfant.central, 3.25, 1e-9);
   proche(MESURES.afFrancais.central, 1.68, 1e-9);
@@ -340,14 +340,17 @@ test("retraites : abaque du COR, 0,2 point de PIB pour 0,3 an d'âge moyen, coh�
   assert.ok(Math.abs(parAnDrees / parAnCOR - 1) < 0.15, `${parAnDrees} contre ${parAnCOR}`);
 });
 
-test("retraites 2027, Md€ pour les finances publiques : RN 7,2, NFP 49,0, indexation 6,3", async () => {
+test("retraites 2027, Md€ pour les finances publiques : RN 8,7, NFP 59,1, indexation 6,3 ; ω et emploi de 2023 hors fourchette (principe 11)", async () => {
   const r = (await import("../models/retraites.js")).mesures();
-  proche(r.RN.financesPubliques.central, 7.22, 0.01);
-  proche(r.RN.financesPubliques.bas, 1.84, 0.01);
-  proche(r.RN.financesPubliques.haut, 16.49, 0.01);
+  proche(r.RN.financesPubliques.central, 8.72, 0.01);
+  proche(r.RN.financesPubliques.bas, 3.16, 0.01);
+  proche(r.RN.financesPubliques.haut, 17.94, 0.01);
   proche(r.RN.systeme.central, 7.92, 0.01);
   proche(r.RN.systeme.haut, 13.75, 0.01);
-  proche(r.NFP.financesPubliques.central, 49.03, 0.01);
+  proche(r.NFP.financesPubliques.central, 59.09, 0.01);
+  proche(r.RN.sensibilites.omega, -DONNEES_RETRAITES.autresDepenses.part * DONNEES_RETRAITES.carrieresLongues.partAvant20.central * (await import("../models/retraites.js")).r10(["age62", "duree2014"]).central, 1e-9);
+  proche(r.NFP.sensibilites.omega, -DONNEES_RETRAITES.autresDepenses.part * (await import("../models/retraites.js")).r10().central, 1e-9);
+  proche(r.NFP.sensibilites.emploi2023, 1.01, 0.01);
   proche(r.NFP.systeme.central, 52.82, 0.01);
   proche(r.NFPindexation.financesPubliques.central, 6.34, 0.01);
   proche(r.NFPindexation.cumul2025a2027, 8.49, 0.01);
@@ -372,7 +375,7 @@ test("retraites : durée à 160 trimestres, terme de la Cour au haut de fourchet
   const p = D.revalorisation[2025] * D.revalorisation[2026] * D.revalorisation[2027].haut;
   proche(d.systeme, (11 / 4) * 1.1 * p, 1e-9);
   proche(d.financesPubliques, d.systeme * (1 + 3.2 / 3.1), 1e-9);
-  proche(d.sensibiliteOmega, d.systeme * (1 - D.autresDepenses.part.bas + 3.2 / 3.1), 1e-9);
+  proche(d.sensibiliteOmega, d.systeme * (1 - D.autresDepenses.part + 3.2 / 3.1), 1e-9);
   const m = r.mesures().RN;
   const a = r.dureeAutres().systeme;
   proche(m.systeme.central, r.abrogationRN().central + a.central, 1e-12);
@@ -401,7 +404,7 @@ test("retraites : 42 annuités pour les autres, de 169 à 168 trimestres (Cour, 
   // ω = 0 dans la fourchette (règle R4, expost-pensions-r2) ; ω de 2010 en sensibilité.
   proche(x.financesPubliques.central, x.systeme.central * (1 + 3.2 / 3.9), 1e-12);
   proche(x.financesPubliques.haut, x.systeme.haut * (1 + 3.2 / 3.9), 1e-12);
-  proche(x.sensibiliteOmega.central, x.systeme.central * (1 - D.autresDepenses.part.central + 3.2 / 3.9), 1e-12);
+  proche(x.sensibiliteOmega.central, x.systeme.central * (1 - D.autresDepenses.part + 3.2 / 3.9), 1e-12);
   d.trimestresLoi = 170;
   try {
     proche(r.dureeAutres().systeme.central, 2 * x.systeme.central, 1e-12);
@@ -427,7 +430,7 @@ test("retraites : NFP 40 annuités, bas 0, centre un an · Δq / 4, haut un trim
   proche(x.systeme.central, 9 * un * p(D.revalorisation[2027].central), 1e-12);
   proche(x.systeme.haut, 10 * 0.45 * p(D.revalorisation[2027].haut), 1e-12);
   proche(x.financesPubliques.central, x.systeme.central * (1 + C / (A + B)), 1e-12);
-  proche(x.sensibiliteOmega.central, x.systeme.central * (1 - D.autresDepenses.part.central + C / (A + B)), 1e-12);
+  proche(x.sensibiliteOmega.central, x.systeme.central * (1 - D.autresDepenses.part + C / (A + B)), 1e-12);
   const m = r.mesures().NFP;
   proche(m.financesPubliques.central - m.composantes.fpAge.central - m.composantes.mico.central - m.composantes.aspa.central - m.composantes.rsa.central, x.financesPubliques.central, 1e-9);
   // Même fonction que le terme RN : effetDuree(1, 1 − s) redonne dureeAutres.
@@ -675,4 +678,26 @@ test("services publics NFP : lignes de programmes.js = modèle, périscolaire Mo
   }
   assert.equal(d[0].partMontaigne, D.montaigne.ecoleComposantes.periscolaire);
   assert.ok(PROGRAMMES.RN.depenses.every((x) => x.modele !== "servicespublics"));
+});
+
+test("évaluations ex post (principe 11) : une fiche par ligne chiffrée par un modèle, même champ pour les deux partis", async () => {
+  const { EXPOST } = await import("../data/expost.js");
+  const lignes = ["RN", "NFP"].flatMap((partie) => [...PROGRAMMES[partie].depenses, ...PROGRAMMES[partie].financements].filter((x) => x.modele).map((x) => ({ partie, modele: x.modele, poste: x.poste })));
+  const cle = (x) => `${x.partie}|${x.modele}|${x.poste}`;
+  assert.deepEqual(EXPOST.map(cle).sort(), lignes.map(cle).sort());
+  for (const f of EXPOST) {
+    assert.ok(["utilisée", "apparentée", "aucune"].includes(f.statut), cle(f));
+    assert.ok(f.texte.length > 0 && f.recherche.length > 0, cle(f));
+  }
+});
+
+test("élasticité du revenu imposable par groupe : Insee, Économie et statistique 467-468, tableau 4, modèle 6 (0,01 ; 0,00 ; 0,31), modèle 5 à 0,50", async () => {
+  const { MESURES } = await import("../models/fiscalite.js");
+  const e = ENTREES_FISC.elasticiteRevenuImposable;
+  assert.deepEqual(e.groupes.map((g) => [g.de, g.a, g.valeur]), [[10, 60, 0.01], [60, 90, 0], [90, 100, 0.31]]);
+  assert.equal(e.ensemble, 0.02);
+  assert.equal(e.alternativeP90, 0.5);
+  assert.ok(MESURES.ir14Tranches.basAlternativeP90 < MESURES.ir14Tranches.bas);
+  // RN, part du 2e enfant : familles au plafond sous le 9e décile, l'effet de comportement reste sous 0,01 Md€.
+  proche(MESURES.part2eEnfant.bas, MESURES.part2eEnfant.basStatique, 0.01);
 });

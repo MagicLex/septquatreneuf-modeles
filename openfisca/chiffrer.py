@@ -112,16 +112,41 @@ def taux_marginal(tbs, revenu, pas=100.0):
     return (impot_bareme(tbs, revenu + pas) - impot_bareme(tbs, revenu)) / pas
 
 
-def ir_14_tranches(e):
+def elasticite_groupe(e, centile):
+    """Insee group elasticity (ES 467-468, tableau 4, modèle 6) for a foyer starting at `centile`; 0 below the paper's field (P10)."""
+    for g in e["elasticiteRevenuImposable"]["groupes"]:
+        if g["de"] <= centile < g["a"]:
+            return g["valeur"]
+    return 0.0
+
+
+def centiles_cellules(ir):
+    """Lower centile of each cell of cellules_ir."""
+    debuts, c = [], 0.0
+    for cellule in cellules_ir(ir):
+        debuts.append(round(c, 6))
+        c += 100 * cellule["part"]
+    return debuts
+
+
+def centile_revenu_part(ir, revenuPart):
+    """Lower centile of the cell whose mean income per part is nearest to `revenuPart`."""
+    cellules = cellules_ir(ir)
+    k = min(range(len(cellules)), key=lambda i: abs(cellules[i]["rfrParPart"] - revenuPart))
+    return centiles_cellules(ir)[k]
+
+
+def ir_14_tranches(e, p90=None):
     """High and central: static. Low: taxable income responds to the net-of-tax marginal rate with the
-    elasticity Insee measured on income tax scale changes (r3)."""
+    elasticity Insee measured for the foyer's income group (PRINCIPLES 11)."""
     ir, b = e["ir2025"], e["ir14Tranches"]
-    elasticite = e["elasticiteRevenuImposable"]["valeur"]
     reforme = bareme_ir(b["seuils"], b["taux"])
+    debuts = centiles_cellules(ir)
     statique, comportement = [], []
     for n in e["partsParFoyer"].values():
         md = mdc = 0.0
-        for c in cellules_ir(ir):
+        for k, c in enumerate(cellules_ir(ir)):
+            elasticite = p90 if p90 is not None and debuts[k] >= 90 else elasticite_groupe(e, debuts[k])
             revenuPart = max(c["rfrParPart"] - c["horsBareme"] / ir["tauxPfu"] / n, 0.0)
             avant = impot_bareme(TBS, revenuPart)
             poids = ir["foyers"] * c["part"] * n / 1e9
@@ -195,15 +220,23 @@ def part_2e_enfant(e):
     reforme = part_deuxieme_enfant()
     plafond = lambda a: float(TBS.parameters(f"{a}-12-01").impot_revenu.calcul_impot_revenu.plaf_qf.plafond_avantages_procures_par_demi_part.general)
     indexation = plafond(2025) / plafond(an)
-    bas = haut = 0.0
+    bas = haut = statique = 0.0
     for c in q["cellules"]:
         k, n = c["enfants"], c["foyers"]
         cout = c["coutMEuros"] * 1e6 / n
         revenu = revenu_pour_cout_qf(cout, k, an)
-        bas += n * (ir_foyer(TBS, revenu, k, True, an=an) - ir_foyer(reforme, revenu, k, True, an=an))
+        avant = ir_foyer(TBS, revenu, k, True, an=an)
+        statique += n * (avant - ir_foyer(reforme, revenu, k, True, an=an))
+        # Low: income responds to the lower marginal rate with the Insee group elasticity (PRINCIPLES 11).
+        parts = 2 + 0.5 * min(k, 2) + max(k - 2, 0)
+        elasticite = elasticite_groupe(e, centile_revenu_part(e["ir2025"], revenu / parts))
+        pas = 100.0
+        tm = lambda tbs: (ir_foyer(tbs, revenu + pas, k, True, an=an) - ir_foyer(tbs, revenu, k, True, an=an)) / pas
+        nets = (1 - tm(reforme)) / (1 - tm(TBS))
+        bas += n * (avant - ir_foyer(reforme, revenu * nets ** elasticite, k, True, an=an))
         # High: the new half part is worth the mean of the child half parts the foyer has today.
         haut += n * min(plafond(an), cout / (2 * k - 2))
-    return {"bas": bas * indexation / 1e9, "haut": haut * indexation / 1e9, "indexation": indexation}
+    return {"bas": bas * indexation / 1e9, "haut": haut * indexation / 1e9, "basStatique": statique * indexation / 1e9, "indexation": indexation}
 
 
 # Family allowances for French nationals only (RN): Cnaf AF paid by family type, times the census share of
@@ -393,9 +426,11 @@ def main():
             "aahSmicNfp": {**borne(aah), "gainMensuel": round(aah["gainMensuel"], 2),
                            "aah2027": round(aah["base2027"], 2), "allocataires2027": round(aah["allocataires2027"])},
             "finFlatTax": borne(flat),
-            "ir14Tranches": borne({k: v * prix for k, v in ir_14_tranches(e).items()}),
+            "ir14Tranches": {**borne({k: v * prix for k, v in ir_14_tranches(e).items()}),
+                             "basAlternativeP90": round(ir_14_tranches(e, e["elasticiteRevenuImposable"]["alternativeP90"])["bas"] * prix, 2)},
             "irMoins30": borne({k: v * rev["prix2024"] * rev["prix2025"] * prix for k, v in ir_moins_30(e).items()}),
-            "part2eEnfant": {**borne({k: qf[k] * prix for k in ("bas", "haut")}), "indexationPlafond": round(qf["indexation"], 4)},
+            "part2eEnfant": {**borne({k: qf[k] * prix for k in ("bas", "haut")}), "basStatique": round(qf["basStatique"] * prix, 2),
+                             "indexationPlafond": round(qf["indexation"], 4)},
             "afFrancais": {**borne({k: af[k] * rev["prix2025"] * prix for k in ("bas", "haut")}), "partCouplesMixtes": round(af["partMixte"], 4)},
             "acciseElectricite": borne({k: v * rev["prix2027"] for k, v in accise_electricite(e).items()}),
             "successionsRn": {**borne(succ["rn"]), "calage": [round(k, 4) for k in succ["calage"]],

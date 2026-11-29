@@ -24,9 +24,10 @@ export const FISCALITE = {
       "haut": 11.1
     },
     "ir14Tranches": {
-      "bas": 1.14,
+      "bas": -8.78,
       "central": 4.05,
-      "haut": 6.48
+      "haut": 6.48,
+      "basAlternativeP90": -17.33
     },
     "irMoins30": {
       "bas": 2.45,
@@ -37,6 +38,7 @@ export const FISCALITE = {
       "bas": 2.31,
       "central": 3.25,
       "haut": 4.2,
+      "basStatique": 2.31,
       "indexationPlafond": 1.1651
     },
     "afFrancais": {
@@ -172,7 +174,7 @@ export const ENTREES = {
       "url": "https://www.insee.fr/fr/statistiques/2381382"
     },
     "inseeES467": {
-      "titre": "Insee, Économie et statistique n° 467-468, 2014, Cabannes, Houdré et Landais, « Comment le revenu imposable des ménages répond-il aux variations des taux marginaux supérieurs de l'impôt sur le revenu ? » : élasticité du revenu imposable d'environ 0,02 pour l'ensemble des ménages, 1997-2004",
+      "titre": "Insee, Économie et statistique n° 467-468, 2014, Cabannes, Houdré et Landais, « Comment le revenu imposable des ménages répond-il aux variations des taux marginaux supérieurs de l'impôt sur le revenu ? » : élasticité compensée du revenu imposable au taux de rétention, revenus 1998-2004, 0,02 pour l'ensemble des ménages ; tableau 4, p. 156-157, modèle 6 : 0,01 de P10 à P60, 0,00 de P60 à P90, 0,31 de P90 à P100 (modèle 5 : 0,50)",
       "url": "https://www.insee.fr/fr/statistiques/fichier/2122577/ES467F.pdf"
     },
     "creTrve2024": {
@@ -607,7 +609,25 @@ export const ENTREES = {
   },
   "elasticiteRevenuImposable": {
     "source": "inseeES467",
-    "valeur": 0.02
+    "ensemble": 0.02,
+    "groupes": [
+      {
+        "de": 10,
+        "a": 60,
+        "valeur": 0.01
+      },
+      {
+        "de": 60,
+        "a": 90,
+        "valeur": 0.0
+      },
+      {
+        "de": 90,
+        "a": 100,
+        "valeur": 0.31
+      }
+    ],
+    "alternativeP90": 0.5
   },
   "acciseElectricite": {
     "source": "vm2026, dgddiAccise2026, creObservatoireConso, lfiCF1312",

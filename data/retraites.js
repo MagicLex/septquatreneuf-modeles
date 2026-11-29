@@ -103,9 +103,9 @@ export const SOURCES_RETRAITES = {
     titre: "Insee Analyses n° 30, janvier 2017 (Dubois, Koubi) : effet de la réforme de 2010 sur l'emploi à 60 ans, figure 3",
     url: "https://www.insee.fr/fr/statistiques/2546882",
   },
-  cor2022: {
-    titre: "COR, séance plénière du 27 janvier 2022, documents 10 et 11 (Drees, Dares), cités dans le rapport 2026 p. 119 à 120",
-    url: "https://www.cor-retraites.fr/node/595",
+  rabateRochut2017: {
+    titre: "Rabaté et Rochut, « Employment and Substitution Effects of Raising the Statutory Eligibility Age in France », PSE Working Paper n° 2017-46 (document de travail), p. 31 et tableau 10 : réforme de 2010, environ 20 % des économies dépensés par les autres assurances sociales. Version publiée : Journal of Pension Economics and Finance 19(3), 2020, dont le texte n'a pas été lu",
+    url: "https://shs.hal.science/halshs-01622346",
   },
   cor2015: {
     titre: "COR, séance plénière du 27 mai 2015, document 13 : l'âge légal à 62 ans recule l'âge de départ de 11 mois (femmes) et 6 mois (hommes), génération 1980",
@@ -330,12 +330,13 @@ export const DONNEES = {
     masse2027: { bas: 0.10091 * 2991.1, central: 0.10091 * PIB2027, haut: 0.10091 * PIB2027 },
   },
 
-  // Autres dépenses sociales (chômage, invalidité, maladie, minima) : un tiers des économies d'un recul de l'âge (cor2022).
-  autresDepenses: { part: { bas: 0.25, central: 1 / 3, haut: 0.5 } },
+  // Autres dépenses sociales (chômage, invalidité, maladie, minima) : 20 % des économies de la réforme de 2010 (rabateRochut2017).
+  // Document de travail : hors fourchette, publié en sensibilité (principe 11).
+  autresDepenses: { part: 0.2 },
 
   // Emploi perdu en 2027 par l'abrogation.
   // 2023 : +100 000 emplois de 55-64 ans en 2025, +300 000 en 2030 (etudeImpact2023, art. 7, impacts économiques) ;
-  // 2027 interpolé. 2010 : probabilité d'emploi à 60 ans +17 points (hommes), +16 (femmes) (insee2017),
+  // 2027 interpolé. Prévision ex ante, aucune évaluation ex post de la réforme de 2023 : sensibilité, hors fourchette (principe 11). 2010 : probabilité d'emploi à 60 ans +17 points (hommes), +16 (femmes) (insee2017),
   // appliquée aux 60 et 61 ans : 859 589 et 865 613 personnes au 1er janvier 2026 (inseePop).
   emploi: {
     reforme2023: { bas: 100_000, central: 100_000 + (2 / 5) * 200_000, haut: 100_000 + (2 / 5) * 200_000 },

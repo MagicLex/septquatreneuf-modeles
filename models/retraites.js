@@ -71,12 +71,12 @@ export const abrogationRN = (autres = true) =>
 
 // Durée requise ramenée à 160 trimestres : haut de fourchette RN seulement (data/retraites.js, dureeRN).
 // D_haut = (Δq / 4) · c27 · p, dépenses seules ; F_D = D_haut · (1 + C / A). ω = 0 : une durée n'est pas l'âge de 60 à 62 ans
-// qu'évalue le chiffre de 2010 (cor2022) ; avec ω à sa borne basse, il est publié en sensibilité.
+// qu'évalue le chiffre de 2010 ; avec ω, il est publié en sensibilité.
 export function dureeRNHaut() {
   const d = D.dureeRN;
   const p = D.revalorisation[2025] * D.revalorisation[2026] * D.revalorisation[2027].haut;
   const systeme = ((d.trimestresLoi - d.trimestresRN) / 4) * d.depenses2027Md2024.haut * p;
-  return { systeme, financesPubliques: systeme * (1 + d.cour2035.C / d.cour2035.A), sensibiliteOmega: systeme * (1 - D.autresDepenses.part.bas + d.cour2035.C / d.cour2035.A) };
+  return { systeme, financesPubliques: systeme * (1 + d.cour2035.C / d.cour2035.A), sensibiliteOmega: systeme * (1 - D.autresDepenses.part + d.cour2035.C / d.cour2035.A) };
 }
 
 // Durée requise réduite de Δq trimestres pour une part des départs (data/retraites.js, courTrimestre), pour chaque parti :
@@ -173,14 +173,12 @@ export const cotisations = () =>
 // Contrôle de reproduction : un point sur la masse Urssaf 2014, face à la valeur publiée par la CCSS.
 export const pointDeplafonne = (masse) => masse / 100;
 
-// Du coût pour le système de retraite au coût pour les finances publiques (mesures d'âge).
+// Du coût pour le système de retraite au coût pour les finances publiques (mesures d'âge) : prélèvements perdus sur
+// l'emploi des 60 et 61 ans (évaluation ex post de 2010). Principe 11 : ni ω (document de travail) ni l'emploi de 2023
+// (étude d'impact, ex ante) n'entrent dans la fourchette ; chacun est publié en sensibilité.
+const prelevementsPerdus = (e, taux) => (e * D.salaires.smptNiveau2027 * taux) / 1e9;
 export const financesPubliques = (age, emploi) =>
-  fourchette(({ a, omega, e, taux }) => a - omega * a + (e * D.salaires.smptNiveau2027 * taux) / 1e9, {
-    a: age,
-    omega: D.autresDepenses.part,
-    e: emploi,
-    taux: D.prelevementsHorsRetraite.taux,
-  });
+  fourchette(({ a, e, taux }) => a + prelevementsPerdus(e, taux), { a: age, e: emploi, taux: D.prelevementsHorsRetraite.taux });
 
 const somme = (...xs) => ({ bas: xs.reduce((t, x) => t + x.bas, 0), central: xs.reduce((t, x) => t + x.central, 0), haut: xs.reduce((t, x) => t + x.haut, 0) });
 const fois = (x, k) => ({ bas: x.bas * k, central: x.central * k, haut: x.haut * k });
@@ -196,13 +194,16 @@ export function mesures() {
 
   const rn = abrogationRN();
   const rnBas = abrogationRN(false);
-  const fpRN = financesPubliques(rn, somme(e23, fois(e10, s)));
-  const fpRNbas = financesPubliques(rnBas, somme(fois(e23, s), fois(e10, s)));
+  const fpRN = financesPubliques(rn, fois(e10, s));
+  const fpRNbas = financesPubliques(rnBas, fois(e10, s));
   const duree = dureeRNHaut();
   const autres = dureeAutres();
 
   const age = somme(r23(), r10());
-  const fpAge = financesPubliques(age, somme(e23, e10));
+  const fpAge = financesPubliques(age, e10);
+  // Sensibilités hors fourchette, au centre : ω sur la part 2010 (60 à 62 ans), emploi de 2023 en plus.
+  const tauxC = D.prelevementsHorsRetraite.taux.central;
+  const sensibilites = (r10c, e23c) => ({ omega: -D.autresDepenses.part * r10c, emploi2023: prelevementsPerdus(e23c, tauxC) });
   const t = { mico: mico(), aspa: aspa(), rsa: rsa() };
   const dNFP = dureeNFP();
 
@@ -212,12 +213,14 @@ export function mesures() {
       systeme: { bas: rnBas.bas, central: rn.central + autres.systeme.central, haut: rn.haut + duree.systeme + autres.systeme.haut },
       financesPubliques: { bas: fpRNbas.bas, central: fpRN.central + autres.financesPubliques.central, haut: fpRN.haut + duree.financesPubliques + autres.financesPubliques.haut },
       composantes: { r23: r23(), r10: r10(["age62", "duree2014"]), dureeHaut: duree, dureeAutres: autres },
+      sensibilites: sensibilites(s * r10(["age62", "duree2014"]).central, e23.central),
     },
     NFP: {
       poste: "Retraite à 60 ans et minimum contributif",
       systeme: somme(age, t.mico, t.aspa, t.rsa, dNFP.systeme),
       financesPubliques: somme(fpAge, t.mico, t.aspa, t.rsa, dNFP.financesPubliques),
       composantes: { r23: r23(), r10: r10(), age, fpAge, ...t, duree: dNFP },
+      sensibilites: sensibilites(r10().central, e23.central),
     },
     NFPindexation: {
       poste: "Indexation des pensions sur les salaires",
