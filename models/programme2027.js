@@ -11,14 +11,22 @@ import { lignesPartis as lignesResiduels } from "./residuels.js";
 import { FISCALITE, ENTREES as ENTREES_FISC } from "../data/fiscalite.js";
 import { NON_CHIFFREES_2027, LIBELLES_FISCAUX_HORS } from "../data/lignes2027.js";
 
-// Fiscalité : un montant est une recette, sauf les prestations et la suppression de la CVAE (coûts). Une recette
-// négative sur toute sa fourchette est une perte de recette, donc un coût.
-export const COUTS_FISCAUX = new Set(["lfiAah", "psAah", "ecologistesAah", "cvae"]);
+// Fiscalité : un montant est une recette, sauf les prestations, les baisses d'impôt et la suppression de la CVAE
+// (coûts). Une recette négative sur toute sa fourchette est une perte de recette, donc un coût.
+export const COUTS_FISCAUX = new Set(["lfiAah", "psAah", "ecologistesAah", "cvae", "modemTvaTauxReduit", "part2eEnfant", "demiPartVeuves",
+  "dutreil", "tvaEnergie", "rnTvaEssentiels", "rnIrMoins30", "rnSuccessionsImmobilier", "rnSoignantsCumul"]);
+// Une économie de dépense, ni coût ni recette.
+export const ECONOMIES_FISCALES = new Set(["afFrancais"]);
 
 // Instrument Mésange (data/multiplicateurs.js) : celui de la ligne de 2024 du même instrument (data/programmes.js).
 const CAT_FISCALE = {
   ir14Tranches: "impotRevenu", isfClimat: "impotRevenu", finFlatTax: "impotRevenu", lfiSuccessions: "impotRevenu",
   lfiAah: "depensePublique", psAah: "depensePublique", ecologistesAah: "depensePublique", cvae: "cotisationsEmployeurs",
+  psSuccessions: "impotRevenu", psCsgRfr: "csg", ecologistesCotisationPss: "cotisationsVieillesse", partageValeur: "cotisationsEmployeurs",
+  heuresSup: "cotisationsSalaries", ecologistesIsf: "impotRevenu", ecologistesSuccessions: "impotRevenu", ecologistesIr60: "impotRevenu",
+  ecologistesCvae: "cotisationsEmployeurs", ecologistesCsgPoint: "csg", modemIrGel: "impotRevenu", modemTvaTauxReduit: "tva",
+  part2eEnfant: "impotRevenu", demiPartVeuves: "impotRevenu", afFrancais: "depensePublique", dutreil: "impotRevenu", tvaEnergie: "tva",
+  rnTvaEssentiels: "tva", rnIrMoins30: "impotRevenu", rnSuccessionsImmobilier: "impotRevenu", rnSoignantsCumul: "impotRevenu",
 };
 const CAT_MODELE = { retraites: "depensePublique", fonctionpublique: "depensePublique", economiesrn: "depensePublique", residuels: "depensePublique" };
 
