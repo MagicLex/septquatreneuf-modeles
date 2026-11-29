@@ -4,39 +4,29 @@
 // ils sont affichés à côté, jamais ajoutés. Montants en milliards d'euros.
 
 import { COUT_ETAT, FEP_BRUT } from "./ukraine.js";
+import { COFOG } from "./cofog-series.js";
 
-// Insee, Comptes de la Nation 2024, tableau 3.301, toutes administrations publiques (S13), 2024.
-export const COFOG_2024 = {
-  annee: 2024,
-  total: 1671.794,
-  fonctions: {
-    "01": 181.103, "02": 54.199, "03": 52.113, "04": 166.073, "05": 30.285,
-    "06": 42.129, "07": 261.156, "08": 43.068, "09": 148.64, "10": 693.029,
-  },
-  groupes: {
-    "01.1": 42.818, "01.2": 4.881, "01.3": 53.78, "01.4": 19.881, "01.5": 0.006, "01.6": 0.867, "01.7": 58.87, "01.8": 0,
-    "02.1": 47.702, "02.2": 0.229, "02.3": 2.007, "02.4": 1.682, "02.5": 2.58,
-    "03.1": 28.896, "03.2": 7.937, "03.3": 8.295, "03.4": 5.12, "03.5": 0, "03.6": 1.865,
-    "04.1": 45.257, "04.2": 6.199, "04.3": 15.461, "04.4": 1.625, "04.5": 60.689, "04.6": 1.621, "04.7": 11.183, "04.8": 21.429, "04.9": 2.609,
-    "05.1": 15.862, "05.2": 5.2, "05.3": 4.269, "05.4": 1.678, "05.5": 1.76, "05.6": 1.516,
-    "06.1": 8.415, "06.2": 27.23, "06.3": 2.848, "06.4": 1.819, "06.5": 0, "06.6": 1.817,
-    "07.1": 43.715, "07.2": 91.789, "07.3": 109.338, "07.4": 7.958, "07.5": 6.708, "07.6": 1.648,
-    "08.1": 15.569, "08.2": 18.963, "08.3": 7.56, "08.4": 0.744, "08.5": 0, "08.6": 0.232,
-    "09.1": 42.176, "09.2": 63.779, "09.3": 1.156, "09.4": 12.308, "09.5": 8.622, "09.6": 20.023, "09.7": 0, "09.8": 0.575,
-    "10.1": 83.899, "10.2": 391.954, "10.3": 40.608, "10.4": 66.711, "10.5": 48.521, "10.6": 21.147, "10.7": 36.461, "10.8": 0, "10.9": 3.728,
-  },
-  // Subventions (D.3) de toutes les administrations, toutes fonctions.
-  subventions: 57.67,
-};
+// Insee, tableau 3.301, toutes administrations publiques (S13), généré par scripts/series-cofog.js.
+// Subventions (D.3) de toutes les administrations, toutes fonctions, dans le même objet.
+export const COFOG_2024 = COFOG.annees[2024];
 
 export const THEMES = [
   {
-    nom: "Retraites",
+    nom: "Vieillesse et survivants",
     groupes: ["10.2", "10.3"],
     comprend: "les pensions de tous les régimes obligatoires, de base et complémentaires, fonctionnaires et militaires compris, les pensions de réversion, le minimum vieillesse et les aides aux personnes âgées (APA)",
     exclut: "l'épargne retraite privée",
+    // DREES, champ PRRO : pensions des régimes légalement obligatoires français, hors minimum vieillesse et dépendance (fiche 10, encadré 1).
+    pensions: { libelle: "Pensions de retraite des régimes obligatoires, réversion comprise (DREES)", md: 395.3, source: "dreesRetraites2026" },
+    // Dans les 395,3 : pensions versées directement par des employeurs (1,9 droit direct, 0,2 droit dérivé), secteur non publié.
+    pensionsEmployeurs: { md: 2.1, source: "dreesRetraites2026" },
+    // Prestations publiques de vieillesse hors pensions, rangées en 10.2 par la définition COFOG (Eurostat 2019, 10.20).
+    horsPensions: [
+      { libelle: "Minimum vieillesse", md: 4.9, source: "dreesRetraites2026" },
+      { libelle: "Prestations liées à la dépendance des personnes âgées, APA notamment", md: 11.3, source: "dreesRetraites2026" },
+    ],
     debat: [
-      { libelle: "Pensions de retraite versées par les régimes obligatoires, réversion comprise (DREES)", md: 395, source: "dreesRetraites2026" },
+      { libelle: "Pensions de retraite versées par les régimes obligatoires, réversion comprise (DREES)", md: 395.3, source: "dreesRetraites2026" },
       { libelle: "Prestations vieillesse-survie de la protection sociale, publiques et privées (DREES)", md: 426.7, source: "dreesCps05" },
     ],
   },

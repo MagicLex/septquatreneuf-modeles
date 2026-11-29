@@ -150,8 +150,16 @@ export const SOURCES = {
     url: "https://www.insee.fr/fr/statistiques/8574707?sommaire=8574832",
   },
   dreesRetraites2026: {
-    titre: "DREES, Les retraités et les retraites, édition 2026 : pensions de vieillesse et de survie, 395 milliards d'euros en 2024",
-    url: "https://drees.solidarites-sante.gouv.fr/publications-communique-de-presse/panoramas-de-la-drees/les-retraites-et-les-retraites-edition-2026",
+    titre: "DREES, Les retraités et les retraites, édition 2026, fiche 10, Les masses financières relatives aux pensions de retraite, encadré 1",
+    url: "https://drees.solidarites-sante.gouv.fr/sites/default/files/2026-10/RR2026%20-%20Fiche%2010%20-%20Les%20masses%20financi%C3%A8res%20relatives%20aux%20pensions%20de%20retraite.pdf",
+  },
+  eurostatCofog2019: {
+    titre: "Eurostat, Manual on sources and methods for the compilation of COFOG statistics, édition 2019 (KS-GQ-19-010), annexe, groupes 10.1 à 10.3",
+    url: "https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/-/ks-gq-19-010",
+  },
+  inseeCofogSerie: {
+    titre: "Insee, Comptes nationaux annuels base 2020, tableau 3.301, Dépenses des administrations publiques (S13) ventilées par fonction, 1995 à 2024",
+    url: "https://www.insee.fr/fr/statistiques/8574707",
   },
   dreesCps05: {
     titre: "DREES, La protection sociale en France et en Europe en 2024, fiche 05, Le risque vieillesse-survie : 426,7 milliards d'euros",

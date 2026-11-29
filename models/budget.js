@@ -5,6 +5,7 @@
 import { FRANCE } from "../data/programmes.js";
 import { COFOG_2024, THEMES, TRANSVERSAUX, DEPENSES_FISCALES } from "../data/themes.js";
 import { APU } from "../data/apu-series.js";
+import { COFOG } from "../data/cofog-series.js";
 
 export const SUR = 1000;
 
@@ -73,4 +74,33 @@ export function transversaux(c = COFOG_2024, liste = TRANSVERSAUX) {
 // Dépenses fiscales : recettes non perçues, montrées à côté des 1 000 € de dépense.
 export function depensesFiscales(c = COFOG_2024, d = DEPENSES_FISCALES) {
   return { ...d, euros: eurosCofog(c)(d.md) };
+}
+
+// Un thème en euros sur 1 000 € de dépense publique, chaque année de DEBUT_SERIE à la dernière publiée,
+// sur la somme des groupes de l'année, la même base que themes() : l'année COFOG_2024 donne le même chiffre.
+export function themeParAn(nom, debut = DEBUT_SERIE, serie = COFOG) {
+  return Object.values(serie.annees).filter((c) => c.annee >= debut).map((c) => {
+    const t = themes(c).find((x) => x.nom === nom);
+    if (!t) throw new Error(`thème « ${nom} » absent`);
+    return { annee: c.annee, md: t.md, euros: t.euros };
+  });
+}
+
+// Le thème Vieillesse et survivants, sa part de pensions (DREES) et ce qui n'est pas des pensions, en euros sur 1 000 €.
+export function vieillesse(c = COFOG_2024, liste = THEMES) {
+  const t = themes(c, liste).find((x) => x.nom === "Vieillesse et survivants");
+  const euros = eurosCofog(c);
+  const pensions = { ...t.pensions, euros: euros(t.pensions.md) };
+  const horsPensions = t.horsPensions.map((x) => ({ ...x, euros: euros(x.md) }));
+  const resteMd = t.md - pensions.md;
+  return { ...t, pensions, horsPensions, reste: { md: resteMd, euros: euros(resteMd) } };
+}
+
+// Euros sur 1 000 en cases de 10 € : arrondi au plus fort reste, pour que la grille de 100 tombe juste.
+export function casesGaufre(euros) {
+  const brut = euros.map((e) => e / 10), cases = brut.map(Math.floor);
+  const ordre = brut.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]);
+  const manque = 100 - cases.reduce((t, c) => t + c, 0);
+  for (let k = 0; k < manque; k++) cases[ordre[k][1]]++;
+  return cases;
 }

@@ -342,7 +342,7 @@ test("budget par thème : chaque groupe COFOG est dans un seul thème, les thèm
   const t = b.themes();
   proche(t.reduce((s, x) => s + x.euros, 0), 1000, 1e-9);
   const e = Object.fromEntries(t.map((x) => [x.nom, x.euros]));
-  proche(e["Retraites"], 258.74, 0.01);
+  proche(e["Vieillesse et survivants"], 258.74, 0.01);
   proche(e["Santé"], 156.21, 0.01);
   proche(e["Intérêts de la dette"], 35.21, 0.01);
   proche(e["Défense"], 32.42, 0.01);
@@ -1318,4 +1318,68 @@ test("programme 2027 : lignes chiffrées de LFI rangées comme en 2024, solde en
   const s = mc.simuler({ LFI: p }).LFI;
   assert.ok(s.p10 <= s.mediane && s.mediane <= s.p90);
   assert.equal(mc.simuler({ LFI: p }).comparaison, undefined);
+});
+
+// Les valeurs saisies avant la série générée (Insee 3.301, 2024) : aucun chiffre publié ne bouge.
+const COFOG_2024_SAISI = {
+  total: 1671.794, subventions: 57.67,
+  fonctions: { "01": 181.103, "02": 54.199, "03": 52.113, "04": 166.073, "05": 30.285, "06": 42.129, "07": 261.156, "08": 43.068, "09": 148.64, "10": 693.029 },
+  groupes: {
+    "01.1": 42.818, "01.2": 4.881, "01.3": 53.78, "01.4": 19.881, "01.5": 0.006, "01.6": 0.867, "01.7": 58.87, "01.8": 0,
+    "02.1": 47.702, "02.2": 0.229, "02.3": 2.007, "02.4": 1.682, "02.5": 2.58,
+    "03.1": 28.896, "03.2": 7.937, "03.3": 8.295, "03.4": 5.12, "03.5": 0, "03.6": 1.865,
+    "04.1": 45.257, "04.2": 6.199, "04.3": 15.461, "04.4": 1.625, "04.5": 60.689, "04.6": 1.621, "04.7": 11.183, "04.8": 21.429, "04.9": 2.609,
+    "05.1": 15.862, "05.2": 5.2, "05.3": 4.269, "05.4": 1.678, "05.5": 1.76, "05.6": 1.516,
+    "06.1": 8.415, "06.2": 27.23, "06.3": 2.848, "06.4": 1.819, "06.5": 0, "06.6": 1.817,
+    "07.1": 43.715, "07.2": 91.789, "07.3": 109.338, "07.4": 7.958, "07.5": 6.708, "07.6": 1.648,
+    "08.1": 15.569, "08.2": 18.963, "08.3": 7.56, "08.4": 0.744, "08.5": 0, "08.6": 0.232,
+    "09.1": 42.176, "09.2": 63.779, "09.3": 1.156, "09.4": 12.308, "09.5": 8.622, "09.6": 20.023, "09.7": 0, "09.8": 0.575,
+    "10.1": 83.899, "10.2": 391.954, "10.3": 40.608, "10.4": 66.711, "10.5": 48.521, "10.6": 21.147, "10.7": 36.461, "10.8": 0, "10.9": 3.728,
+  },
+};
+
+test("série COFOG : 2024 égale chaque valeur saisie avant elle, 30 années de 1995 à 2024", async () => {
+  const { COFOG } = await import("../data/cofog-series.js");
+  assert.deepEqual(Object.keys(COFOG.annees).map(Number), Array.from({ length: 30 }, (_, i) => 1995 + i));
+  const { annee, ...c } = COFOG_2024;
+  assert.equal(annee, 2024);
+  assert.deepEqual(c, COFOG_2024_SAISI);
+  for (const a of Object.values(COFOG.annees)) {
+    assert.equal(Object.keys(a.groupes).length, 69, String(a.annee));
+    // 69 groupes arrondis au million par l'Insee : l'écart à son total reste sous 69 × 0,0005 Md€.
+    proche(Object.values(a.groupes).reduce((s, x) => s + x, 0), a.total, 0.0345);
+  }
+});
+
+test("série COFOG : chaque année, les thèmes font 1 000 € ; Vieillesse et survivants de 1995 à 2024", async () => {
+  const b = await import("../models/budget.js");
+  const { COFOG } = await import("../data/cofog-series.js");
+  for (const c of Object.values(COFOG.annees)) proche(b.themes(c).reduce((s, x) => s + x.euros, 0), 1000, 1e-9);
+  const s = Object.fromEntries(b.themeParAn("Vieillesse et survivants").map((x) => [x.annee, x.euros]));
+  assert.equal(Object.keys(s).length, 30);
+  proche(s[1995], 226.0, 0.05);
+  proche(s[2019], 267.6, 0.05);
+  proche(s[2020], 257.3, 0.05);
+  proche(s[2024], 258.74, 0.01);
+  proche(s[2024], b.themes().find((t) => t.nom === "Vieillesse et survivants").euros, 1e-12);
+  assert.throws(() => b.themeParAn("Retraites"));
+});
+
+test("vieillesse : pensions DREES 395,3 Md€, 236,4 € ; le reste n'est pas appelé contenu de 10.2 et 10.3", async () => {
+  const b = await import("../models/budget.js");
+  const v = b.vieillesse();
+  proche(v.md, 432.562, 1e-9);
+  proche(v.pensions.euros, 236.45, 0.01);
+  proche(v.reste.md, 37.262, 1e-9);
+  proche(v.reste.euros, v.euros - v.pensions.euros, 1e-9);
+  assert.deepEqual(v.horsPensions.map((x) => x.md), [4.9, 11.3]);
+  assert.ok(v.horsPensions.reduce((s, x) => s + x.md, 0) < v.reste.md);
+});
+
+test("cases de 10 € : la grille fait 100 au plus fort reste", async () => {
+  const b = await import("../models/budget.js");
+  const v = b.vieillesse();
+  assert.deepEqual(b.casesGaufre([v.euros, 1000 - v.euros]), [26, 74]);
+  assert.deepEqual(b.casesGaufre([333.4, 333.3, 333.3]), [34, 33, 33]);
+  assert.deepEqual(b.casesGaufre([5, 995]), [1, 99]);
 });
