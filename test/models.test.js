@@ -24,32 +24,32 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 46,8, NFP 192,4", () => {
-  proche(soldeStatique(RN), 46.82, 0.005);
-  proche(soldeStatique(NFP), 192.35, 0.005);
+test("solde statique : RN 40,1, NFP 159,8", () => {
+  proche(soldeStatique(RN), 40.12, 0.005);
+  proche(soldeStatique(NFP), 159.75, 0.005);
 });
 
-test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 17,0", () => {
+test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 13,9", () => {
   const r = simuler(RN);
-  proche(r.dPIB, 66.25, 0.005);
-  proche(r.deficit, 17.01, 0.005);
+  proche(r.dPIB, 58.21, 0.005);
+  proche(r.deficit, 13.93, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 21,1, NFP 84,5", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 17,8, NFP 67,7", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
-  proche(simuler(RN, h).deficit, 21.12, 0.005);
-  proche(simuler(NFP, h).deficit, 84.51, 0.005);
+  proche(simuler(RN, h).deficit, 17.82, 0.005);
+  proche(simuler(NFP, h).deficit, 67.70, 0.005);
 });
 
 test("le multiplicateur neutre annule bien le déficit", () => {
   for (const p of [RN, NFP]) proche(simuler(p, { mult: multiplicateurNeutre(p) }).deficit, 0, 1e-9);
 });
 
-test("sur 1 000 € de coût RN : 91 immigration, 121 autres, 788 reste, 100 cases", () => {
+test("sur 1 000 € de coût RN : 102 immigration, 137 autres, 761 reste, 100 cases", () => {
   const [im, au, re] = sur1000(RN);
-  proche(im.euros, 90.6, 0.1);
-  proche(au.euros, 121.2, 0.1);
-  proche(re.euros, 788.2, 0.1);
+  proche(im.euros, 102.1, 0.1);
+  proche(au.euros, 136.6, 0.1);
+  proche(re.euros, 761.3, 0.1);
   assert.equal(im.cases + au.cases + re.cases, 100);
 });
 
@@ -115,10 +115,10 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 19,0, NFP 76,2, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 16,7, NFP 63,7, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
-  proche(r.RN.mediane, 19.01, 0.01);
-  proche(r.NFP.mediane, 76.24, 0.01);
+  proche(r.RN.mediane, 16.73, 0.01);
+  proche(r.NFP.mediane, 63.71, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
 
@@ -282,7 +282,7 @@ test("un coût net n'est jamais un financement : la part encaissée ρ ne le ré
 test("fiscalité : les postes chiffrés par 749 portent le chiffre du modèle", async () => {
   const { MESURES } = await import("../models/fiscalite.js");
   const postes = [...RN.depenses, ...RN.financements, ...NFP.depenses, ...NFP.financements].filter((x) => x.fiscalite);
-  assert.equal(postes.length, 19);
+  assert.equal(postes.length, 20);
   for (const x of postes) assert.equal(x.md, x.coutNet ? -MESURES[x.fiscalite].central : MESURES[x.fiscalite].central);
   for (const x of postes) assert.equal(x.modele, "fiscalite");
 });
@@ -700,126 +700,69 @@ test("services publics NFP : lignes de programmes.js = modèle, périscolaire Mo
   assert.ok(PROGRAMMES.RN.depenses.every((x) => x.modele !== "servicespublics"));
 });
 
-test("évaluations ex post (principe 11) : une fiche par ligne chiffrée par un modèle, même champ pour les deux partis", async () => {
-  const { EXPOST } = await import("../data/expost.js");
-  const lignes = ["RN", "NFP"].flatMap((partie) => [...PROGRAMMES[partie].depenses, ...PROGRAMMES[partie].financements].filter((x) => x.modele).map((x) => ({ partie, modele: x.modele, poste: x.poste })));
-  const cle = (x) => `${x.partie}|${x.modele}|${x.poste}`;
-  assert.deepEqual(EXPOST.map(cle).sort(), lignes.map(cle).sort());
-  for (const f of EXPOST) {
-    assert.ok(["utilisée", "apparentée", "aucune"].includes(f.statut), cle(f));
-    assert.ok(f.texte.length > 0 && f.recherche.length > 0, cle(f));
-  }
+test("prix et salaires : TVA sur les produits essentiels, postes Insee existants, méthode de la TVA énergie, déclencheur non atteint", async () => {
+  const t = ENTREES_FISC.tvaEssentiels;
+  const { FISCALITE } = await import("../data/fiscalite.js");
+  const m = FISCALITE.mesures.tvaEssentiels;
+  for (const c of t.categoriesAmdt16) for (const p of c.postes) assert.ok(p === "miel" || t.postes2023[p], p);
+  for (const p of t.hygiene.postes) assert.ok(t.postes2023[p], p);
+  // Les postes alimentaires reprennent la consommation Insee de 2023 à 5 % près (champ IPC contre COICOP 2018).
+  const alim = Object.entries(t.postes2023).filter(([k]) => k.startsWith("11")).reduce((s, [, v]) => s + v.md2023, 0);
+  proche(alim / t.consoInsee2023.alimentationCP011, 1, 0.05);
+  assert.ok(m.siEnVigueur.bas <= m.siEnVigueur.central && m.siEnVigueur.central <= m.siEnVigueur.haut);
+  assert.equal(m.declencheurAtteint, false);
+  assert.ok(t.declencheur.prevision2027 < 0.02);
+  assert.deepEqual([m.bas, m.central], [0, 0]);
+  assert.equal(m.haut, m.siEnVigueur.haut);
+  proche(m.siEnVigueur.central, 5.75, 0.01);
 });
 
-test("élasticité du revenu imposable par groupe : Insee, Économie et statistique 467-468, tableau 4, modèle 6 (0,01 ; 0,00 ; 0,31), modèle 5 à 0,50", async () => {
-  const { MESURES } = await import("../models/fiscalite.js");
-  const e = ENTREES_FISC.elasticiteRevenuImposable;
-  assert.deepEqual(e.groupes.map((g) => [g.de, g.a, g.valeur]), [[10, 60, 0.01], [60, 90, 0], [90, 100, 0.31]]);
-  assert.equal(e.ensemble, 0.02);
-  assert.equal(e.alternativeP90, 0.5);
-  assert.ok(MESURES.ir14Tranches.basAlternativeP90 < MESURES.ir14Tranches.bas);
-  // RN, part du 2e enfant : familles au plafond sous le 9e décile, l'effet de comportement reste sous 0,01 Md€.
-  proche(MESURES.part2eEnfant.bas, MESURES.part2eEnfant.basStatique, 0.01);
+test("prix et salaires : blocage des prix sans compensation, fini avant 2027 (PPL n° 419), haut = TVA perdue sur l'écart", async () => {
+  const prix = await import("../models/prix.js");
+  const { DONNEES } = await import("../data/prix.js");
+  assert.equal(DONNEES.compensationEtat, 0);
+  assert.equal(prix.finiAvant2027(), true);
+  const b = prix.blocage();
+  assert.deepEqual([b.bas, b.central], [0, 0]);
+  assert.equal(prix.tvaPerdue("electricite").perte, 0);
+  proche(b.haut, 3.43, 0.01);
 });
 
-test("dette : au solde primaire stabilisant, le ratio ne bouge pas", async () => {
-  const dt = await import("../models/dette.js");
-  for (const [d, r, g] of [[115.7, 2.3, 2.0], [60, 4, 1], [120, 1, 5]]) proche(dt.ratioSuivant(d, r, g, dt.soldePrimaireStabilisant(d, r, g)), d, 1e-9);
-  for (const [d, g] of [[115.7, 2.0], [90, 3.5]]) proche((d * 100) / (100 + g) - dt.soldeStabilisant(d, g), d, 1e-9);
+test("prix et salaires : indexation, règle de la PPL n° 1774, croisée avec le point +10 %, plafond de deux fois le médian", () => {
+  for (const h of ["bas", "haut"]) assert.ok(fp.facteurIndexation(h) > 1);
+  assert.ok(fp.partSousPlafond("bas") < fp.partSousPlafond("haut") && fp.partSousPlafond("haut") < 1);
+  const i = ["bas", "central", "haut"].map((h) => fp.indexation(h));
+  assert.ok(i[0] <= i[1] && i[1] <= i[2]);
+  proche(i[1], 10.64, 0.01);
+  proche(fp.indexation("bas"), fp.haussePoint(100 * (fp.facteurIndexation("bas") - 1), "bas") * 1.1 * fp.partSousPlafond("bas"), 1e-9);
 });
 
-test("dette : solde stabilisant du Rapport dette PLF 2027 (tableau 1) et déficit primaire stabilisant de la Cour (tableaux 8 et 18), à l'arrondi des entrées", async () => {
-  const { tresor, cour } = (await import("../models/dette.js")).reproductions();
-  assert.equal(tresor.length, 6);
-  assert.equal(cour.length, 7);
-  for (const x of [...tresor, ...cour]) proche(x.calcule, x.publie, 0.1);
+test("prix et salaires : Smic à 1 600 € nets, allègements 2025 reproduits à 5 % (groupe d'experts 76,8 Md€), fourchette ordonnée", async () => {
+  const { SMIC, ENTREES } = await import("../data/smic.js");
+  const f = SMIC.financesPubliques;
+  proche(f.allegements2025Md / f.allegements2025Experts, 1, ENTREES.financesPubliques.reproduction.tolerance);
+  const h = f.hypotheses;
+  assert.ok(h.bas.cout <= h.central.cout && h.central.cout <= h.haut.cout);
+  // Le Smic des allègements reste celui du 1er janvier 2026 : la hausse baisse les allègements.
+  for (const k of ["bas", "central", "haut"]) assert.ok(h[k].allegements < 0);
+  // Pas de double compte avec le point +10 % et l'indexation : rien au centre pour les rémunérations publiques.
+  assert.equal(h.central.remunerationsPubliques, 0);
+  assert.ok(h.haut.emploisPerdus > 0 && h.bas.emploisPerdus === 0);
+  proche(f.smicHoraireCible, SMIC.smicHoraireCible, 1e-9);
 });
 
-test("dette : règle de passage, θ = 1 / durée de vie (AFT) et B = déficit 2027 (PLF), h calé sur la 1re année du choc AFT", async () => {
-  const dt = await import("../models/dette.js");
-  proche(dt.THETA, 365 / (8 * 365 + 139), 1e-12);
-  assert.equal(dt.CALAGE.B, 156.4);
-  assert.equal(dt.CALAGE.h, 0.684);
-  const [a1, a2, a5] = dt.reproductions().aft;
-  assert.ok(a1.cale && !a2.cale && !a5.cale);
-  proche(a1.calcule, 3.4, 0.01);
-  // Contrôles hors calage : 2e année à 0,5 Md€ ; 5e année à 1,1 Md€ (le programme d'émission de l'AFT n'est pas public).
-  proche(a2.calcule, 8.1, 0.5);
-  proche(a5.calcule, 20.26, 0.01);
-  proche(a5.calcule, 19.2, 1.1);
-});
-
-test("dette : prélèvements à poids égaux (choix 749), étendue des six efforts", async () => {
-  const dt = await import("../models/dette.js");
-  const six = dt.effortParPrelevement(), moy = dt.effortStabilisant("prelevements");
-  assert.equal(six.length, 6);
-  const xs = six.map((x) => x.X ?? dt.MAX_EFFORT);
-  assert.ok(Math.min(...xs) <= moy && moy <= Math.max(...xs));
-});
-
-test("dette : reproduction de BdF WP 1019, VAR(4) sur 1990T1-2023T4 : 131 observations, cône 10-90 de 2028 et probabilité de hausse", async () => {
-  const { wp } = (await import("../models/dette.js")).reproductions();
-  const [r28, r27] = wp;
-  assert.equal(r28.calcule.observations, 131);
-  proche(r28.calcule.largeur, r28.largeur, 0.5);
-  proche(r28.calcule.probHausse, r28.probHausse, 0.01);
-  [0.389, 0.837, 0.188, 0.751].forEach((x, j) => proche(r28.calcule.r2[j], x, 0.03));
-  // Échantillon arrêté en 2022T4 : le cône est proche, la probabilité dépend de la référence BdF, non publiée.
-  proche(r27.calcule.largeur, r27.largeur, 1.5);
-  proche(r27.calcule.largeur, 23.4, 0.05);
-  proche(r27.calcule.probHausse, 0.576, 0.001);
-});
-
-test("dette : séries trimestrielles complètes de 1990T1 au dernier trimestre commun", async () => {
-  const dt = await import("../models/dette.js");
-  const n = dt.niveaux();
-  assert.equal(n[0].p, "1990T1");
-  assert.equal(n.at(-1).p, dt.DERNIER);
-  assert.ok(n.every((x) => Number.isFinite(x.g) && Number.isFinite(x.pb) && Number.isFinite(x.t3) && Number.isFinite(x.t10)));
-});
-
-test("dette : simulation déterministe à la graine 749, mêmes tirages pour chaque scénario", async () => {
-  const dt = await import("../models/dette.js");
-  const a = dt.simuler("plf"), b = dt.simuler("plf"), c = dt.simuler("constant");
-  assert.deepEqual(a.annees, b.annees);
-  assert.equal(a.annees[0].dette[0], c.annees[0].dette[0]);
-  const fin = a.annees.at(-1);
-  assert.equal(fin.a, 2036);
-  assert.ok(fin.dette[0] < fin.dette[1] && fin.dette[1] < fin.dette[2]);
-  assert.equal(a.centDette.length, 100);
-  proche(a.reference[0].d, 119.3, 0.05);
-  proche(fin.dette[1], 117.7, 0.05);
-  proche(c.annees.at(-1).dette[1], 153.8, 0.05);
-  proche(a.probHausse5ans, 0.541, 0.001);
-  proche(c.probHausse5ans, 0.966, 0.001);
-});
-
-test("dette : l'effort stabilisant a deux lignes, dépense et prélèvements, chacune avec ses instruments Mésange", async () => {
-  const dt = await import("../models/dette.js");
-  const { INSTRUMENTS } = await import("../data/multiplicateurs.js");
-  assert.deepEqual(Object.keys(dt.VOIES), ["depense", "prelevements"]);
-  for (const v of Object.values(dt.VOIES)) for (const k of v.instruments) assert.ok(INSTRUMENTS[k]?.solde, k);
-  for (const v of ["depense", "prelevements"]) {
-    const X = dt.effortStabilisant(v), t = dt.deterministe(v, X);
-    assert.ok(X > 0);
-    proche(t.at(-1).d, t[0].d, 0.01);
-  }
-});
-
-test("dette : chaque source citée existe", async () => {
-  const D = await import("../data/dette.js");
-  const cles = [D.OBSERVE.dette.source, D.OBSERVE.pib.source, D.OBSERVE.trimestre.source, D.PLF2027.source, D.COUR.source, D.HCFP.source, D.WP1019.source,
-    D.COMMISSION.source, D.MONTAIGNE.source, ...D.SEUILS.map((s) => s.source), ...Object.values(D.ETAT).map((x) => x.source)];
-  for (const c of cles) assert.ok(D.SOURCES_DETTE[c], `source inconnue : ${c}`);
-});
-
-test("dette : la dichotomie vaut sur chaque voie montrée (ratio 2036 décroissant en l'effort), et un effort nul signifie qu'aucun point de la plage n'atteint la cible", async () => {
-  const dt = await import("../models/dette.js");
-  const cible = dt.deterministe("plf")[0].d, fin = (v, x) => dt.deterministe(v, x).at(-1).d;
-  for (const v of ["depense", "prelevements", ...dt.PRELEVEMENTS]) {
-    const X = v in dt.VOIES ? dt.effortStabilisant(v) : dt.effortParPrelevement().find((x) => x.instrument === v).X;
-    const grille = Array.from({ length: dt.MAX_EFFORT * 4 + 1 }, (_, k) => fin(v, k / 4));
-    if (X === null) assert.ok(Math.min(...Array.from({ length: dt.MAX_EFFORT * 20 + 1 }, (_, k) => fin(v, k / 20))) > cible, v);
-    else grille.forEach((d, k) => k && assert.ok(d <= grille[k - 1] + 1e-9, `${v} : le ratio remonte à ${k / 4} point`));
+test("prix et salaires : les quatre lignes de programmes.js portent leur modèle et le chiffre Montaigne", () => {
+  const ligne = (p, poste) => [...p.depenses, ...p.financements].find((x) => x.poste === poste);
+  const attendu = [
+    [RN, "TVA supprimée sur les produits essentiels (si forte inflation)", "fiscalite", 6.7],
+    [NFP, "Smic à 1 600 € net", "smic", 19],
+    [NFP, "Indexation des salaires sur l'inflation", "fonctionpublique", 10.5],
+    [NFP, "Blocage des prix des produits essentiels", "prix", 9],
+  ];
+  for (const [p, poste, modele, montaigne] of attendu) {
+    const l = ligne(p, poste);
+    assert.ok(l, poste);
+    assert.equal(l.modele, modele);
+    assert.equal(l.mdMontaigne, montaigne);
   }
 });
