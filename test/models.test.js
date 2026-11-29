@@ -24,20 +24,20 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 51,1, NFP 161,2", () => {
-  proche(soldeStatique(RN), 51.12, 0.005);
+test("solde statique : RN 46,8, NFP 161,2", () => {
+  proche(soldeStatique(RN), 46.82, 0.005);
   proche(soldeStatique(NFP), 161.22, 0.005);
 });
 
-test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 19,0", () => {
+test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 17,0", () => {
   const r = simuler(RN);
-  proche(r.dPIB, 71.41, 0.005);
-  proche(r.deficit, 18.99, 0.005);
+  proche(r.dPIB, 66.25, 0.005);
+  proche(r.deficit, 17.01, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 23,2, NFP 71,0", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 21,1, NFP 71,0", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
-  proche(simuler(RN, h).deficit, 23.24, 0.005);
+  proche(simuler(RN, h).deficit, 21.12, 0.005);
   proche(simuler(NFP, h).deficit, 71.02, 0.005);
 });
 
@@ -45,11 +45,11 @@ test("le multiplicateur neutre annule bien le déficit", () => {
   for (const p of [RN, NFP]) proche(simuler(p, { mult: multiplicateurNeutre(p) }).deficit, 0, 1e-9);
 });
 
-test("sur 1 000 € de coût RN : 84 immigration, 113 autres, 802 reste, 100 cases", () => {
+test("sur 1 000 € de coût RN : 91 immigration, 121 autres, 788 reste, 100 cases", () => {
   const [im, au, re] = sur1000(RN);
-  proche(im.euros, 84.5, 0.1);
-  proche(au.euros, 113.0, 0.1);
-  proche(re.euros, 802.5, 0.1);
+  proche(im.euros, 90.6, 0.1);
+  proche(au.euros, 121.2, 0.1);
+  proche(re.euros, 788.2, 0.1);
   assert.equal(im.cases + au.cases + re.cases, 100);
 });
 
@@ -115,9 +115,9 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 20,8, NFP 59,8, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 19,0, NFP 59,8, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
-  proche(r.RN.mediane, 20.82, 0.01);
+  proche(r.RN.mediane, 19.01, 0.01);
   proche(r.NFP.mediane, 59.75, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
@@ -228,7 +228,7 @@ test("restes NFP : chaque poste sans paramètre porte le chiffre Montaigne, affi
   // La gratuité ciblée garde la part Montaigne de sa ligne (1,2 = TVA 0,49 + gratuité 0,70).
   proche(M.find((x) => x.poste.startsWith("Gratuité ciblée")).md, 0.702, 0.001);
 });
-test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, flat tax 11,1, IR 14 tranches 4,05 (bas −8,78), IR avant 30 ans 5,0, part du 2e enfant 3,25, AF aux Français 1,68, accise 5,3, successions RN 0,96 et NFP −1,08, ISF 5,39 Md€, fourchettes ordonnées", async () => {
+test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, flat tax 11,1, IR 14 tranches 4,05 (bas −8,78), IR avant 30 ans 5,0, part du 2e enfant 3,25, AF aux Français 1,68, accise 5,3, successions RN 0,96 et NFP −1,08, ISF 5,39, CVAE 4,11, Dutreil 1,39, demi-part des veuves 1,10 Md€, fourchettes ordonnées", async () => {
   const { MESURES, FISCALITE } = await import("../models/fiscalite.js");
   proche(MESURES.tvaEnergie.central, 14.89, 1e-9);
   proche(MESURES.aahSmicNfp.central, 10.15, 1e-9);
@@ -242,6 +242,9 @@ test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, flat tax 11,1, IR 14 tranch
   proche(MESURES.successionsRn.central, 0.96, 1e-9);
   proche(MESURES.successionsNfp.central, -1.08, 1e-9);
   proche(MESURES.isfClimat.central, 5.39, 1e-9);
+  proche(MESURES.cvae.central, 4.11, 1e-9);
+  proche(MESURES.dutreil.central, 1.39, 1e-9);
+  proche(MESURES.demiPartVeuves.central, 1.1, 1e-9);
   for (const [k, m] of Object.entries(MESURES)) assert.ok(m.bas <= m.central && m.central <= m.haut, k);
   proche(MESURES.aahSmicNfp.aah2027 + MESURES.aahSmicNfp.gainMensuel, 1600, 0.011);
   const pin = readFileSync(new URL("../openfisca/requirements.txt", import.meta.url), "utf8");
