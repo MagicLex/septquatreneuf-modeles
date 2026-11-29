@@ -914,6 +914,53 @@ test("prix et salaires : indexation des partis d'aujourd'hui, première hausse a
   assert.equal(fp.facteurIndexation("bas", "2028-03"), 1);
 });
 
+test("fonctionpublique : parts B et C, REP, infirmiers scolaires et lignes des partis d'aujourd'hui (fonctionpublique-partis r2 et r4), pins de 2024 inchangés", async () => {
+  // Pins de 2024 : les arguments ajoutés sont optionnels.
+  proche(fp.haussePoint(10), 24.49, 0.01);
+  proche(fp.indexation("central"), 10.642, 0.001);
+  assert.deepEqual(fp.classes("central"), fp.classes("central", fp.LECTURES.central));
+  // Part B et C de la masse brute des fonctionnaires : État 25,3 % (figure 7) et 36,6 % (figure 2), central au milieu ; T 79,1 %, H 47,0 %.
+  const pct = (x) => Math.round(1000 * x) / 10;
+  assert.deepEqual(["bas", "central", "haut"].map((h) => pct(fp.partBC(h).E)), [25.3, 30.9, 36.6]);
+  assert.deepEqual([pct(fp.partBC().T), pct(fp.partBC().H)], [79.1, 47.0]);
+  // Élèves en REP et REP+ : la répartition entre niveaux conserve le total publié.
+  const rep = fp.elevesRep();
+  assert.equal(Math.round(rep.preelementaire + rep.elementaire), 435693 + 662564);
+  // Infirmiers scolaires : 7 500 postes, entrée et coût global de la catégorie 1117, CAS sur l'échelon 1.
+  assert.deepEqual(["bas", "central", "haut"].map((h) => Math.round((7500 * fp.coutInfirmier(h)) / 1e6) / 1e3), [0.468, 0.504, 0.54]);
+  const l = Object.fromEntries(fp.lignesPartis().map((x) => [x.cle, x]));
+  const md = (k) => Math.round(1000 * l[k].md) / 1000;
+  assert.deepEqual(Object.keys(l).map((k) => [k, l[k].md == null ? null : md(k)]), [
+    ["LFI:avc2026-economie-ch2:Point d'indice +10 %", 24.493],
+    ["LFI:avc2026-economie-ch2:Indexation des traitements sur l'inflation", 2.857],
+    ["LFI:avc2026-futur-ch2:Classes sous 19 élèves", 5.506],
+    ["PS:psProjet2026:Point d'indice ciblé sur les catégories C et B", null],
+    ["PS:psProjet2026:Classes de 19 élèves au plus", 5.506],
+    ["Écologistes:ecoProg2026:Indexation du point d'indice sur l'inflation", 2.726],
+    ["Écologistes:ecoProg2026:Rémunération des catégories C et B +10 %", 12.099],
+    ["Écologistes:ecoProg2026:Rémunération des catégories A qui ont perdu en pouvoir d'achat", null],
+    ["Écologistes:ecoProg2026:Salaires des enseignants +15 % en cinq ans", 1.911],
+    ["Écologistes:ecoProg2026:Classes de 19 élèves, 12 en REP et REP+", 0.761],
+    ["Écologistes:ecoProg2026:7 500 infirmiers scolaires", 0.504],
+    ["Renaissance:attalMesure-revalorisation-salaires-professeurs:Enseignants +200 € nets par mois", 1.426],
+    ["Renaissance:attalMesure-revalorisation-salaires-professeurs:Enseignants en milieu de carrière jusqu'à +500 € nets", null],
+    ["Renaissance:attalMesure-vingt-eleves-par-classe:Moins de 20 élèves par classe en primaire", 0.087],
+    ["Horizons:philippe-ecole:Salaires des enseignants +20 % sur le quinquennat", 2.549],
+    ["Horizons:philippe-ecole:Classes réduites en maternelle et primaire", null],
+    ["Horizons:philippe-sante:10 000 infirmiers en pratique avancée", 0.104],
+  ]);
+  // Règle de calendrier : « en cinq ans » compte 1/5 en 2027 (+15 % donne 3 %) ; « dès la rentrée 2027 », 4 mois sur 12.
+  proche(l["Écologistes:ecoProg2026:Salaires des enseignants +15 % en cinq ans"].md, 3 * fp.unPourCentEnseignants(), 1e-12);
+  assert.equal(l["Renaissance:attalMesure-revalorisation-salaires-professeurs:Enseignants +200 € nets par mois"].part2027, 4 / 12);
+  const { TEXTES } = await import("../data/partis.js");
+  for (const x of Object.values(l)) {
+    assert.ok(TEXTES.some((t) => t.id === x.texte && t.parti === x.parti), x.cle);
+    assert.equal(x.montaigne.chiffre, null, x.cle);
+    if (x.md == null) assert.ok(x.raison.length > 0, x.cle);
+    else assert.ok(x.bas <= x.central && x.central <= x.haut, x.cle);
+  }
+});
+
 test("prix et salaires : Smic à 1 600 € nets, allègements 2025 reproduits à 5 % (groupe d'experts 76,8 Md€), fourchette ordonnée", async () => {
   const { SMIC, ENTREES } = await import("../data/smic.js");
   const f = SMIC.scenarios["NFP:programme2024"].financesPubliques;
@@ -950,7 +997,8 @@ test("évaluations ex post (principe 11) : une fiche par ligne chiffrée par un 
   // Juin 2024 : une fiche par ligne RN et NFP chiffrée par un modèle. Partis d'aujourd'hui : une fiche par ligne chiffrée de chaque modèle, sous la clé de la ligne.
   const lignes = ["RN", "NFP"].flatMap((partie) => [...PROGRAMMES[partie].depenses, ...PROGRAMMES[partie].financements].filter((x) => x.modele).map((x) => ({ partie, modele: x.modele, poste: x.poste })))
     .concat(ENTREES_FISC.partis.lignes.filter((l) => l.mesure).map((l) => ({ modele: "fiscalite", cle: l.cle })))
-    .concat((await import("../models/retraites.js")).lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "retraites", cle: l.cle })));
+    .concat((await import("../models/retraites.js")).lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "retraites", cle: l.cle })))
+    .concat(fp.lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "fonctionpublique", cle: l.cle })));
   assert.deepEqual(EXPOST.map(cle).sort(), lignes.map(cle).sort());
   for (const f of EXPOST.filter((f) => f.cle)) assert.ok(f.cle.startsWith(`${f.partie}:`), f.cle);
   for (const f of EXPOST) {

@@ -7,7 +7,7 @@ export const SOURCES = {
     url: "https://www.senat.fr/rap/a23-134-5/a23-134-51.html",
   },
   dgafpRA2026: {
-    titre: "DGAFP, Rapport annuel sur l'état de la fonction publique, Faits et chiffres, édition 2026, octobre 2026 : effectifs par statut (figure 1), salaires des fonctionnaires par versant (figure 10), valeur du point",
+    titre: "DGAFP, Rapport annuel sur l'état de la fonction publique, Faits et chiffres, édition 2026, octobre 2026 : effectifs par statut (figure 1, p. 24), répartition par catégorie hiérarchique (figure 2, p. 25), structure par catégorie des fonctionnaires de l'État (figure 7, p. 112), salaires des fonctionnaires par versant et catégorie (figure 10, p. 115), valeur du point",
     url: "https://www.fonction-publique.gouv.fr/files/files/publications/rapport-annuel/rapport_annuel_2026.pdf",
   },
   insee2023: {
@@ -55,7 +55,7 @@ export const SOURCES = {
     url: "https://www.assemblee-nationale.fr/dyn/contenu/visualisation/1128234/file/x.pdf",
   },
   rers2026ch2: {
-    titre: "DEPP, Repères et références statistiques 2026, chapitre 2, fiches 2.02 et 2.05 : classes du premier degré et divisions du second degré, rentrée 2025, public",
+    titre: "DEPP, Repères et références statistiques 2026, chapitre 2, fiches 2.02, 2.05 et 2.18 : classes du premier degré, élèves par classe en REP et REP+ (p. 35), divisions du second degré, élèves des écoles en REP et REP+ (p. 67), rentrée 2025, public",
     url: "https://www.education.gouv.fr/sites/default/files/document/2-les-etablissementspdf-519279.pdf",
   },
   rers2026ch3: {
@@ -118,6 +118,18 @@ export const SOURCES = {
     titre: "Institut Montaigne, Législatives 2024, micro-chiffrages du Rassemblement national, juillet 2024",
     url: "https://institutmontaigne.org/ressources/documents/synthese-legislatives-2024-micro-chiffrages-institut-montaigne-rn.pdf",
   },
+  papP2302027: {
+    titre: "PLF 2027, projet annuel de performances, mission Enseignement scolaire, programme 230 Vie de l'élève, p. 140 : coût moyen chargé HCAS de la catégorie 1117 « Personnels éducatifs et médicaux sociaux » (CPE, infirmiers, médecins, assistants de service social), entrée 40 822 €, global 50 432 €",
+    url: "https://www.assemblee-nationale.fr/dyn/contenu/visualisation/1128234/file/x.pdf",
+  },
+  decretInfirmiers2024: {
+    titre: "Décret n° 2024-291 du 30 mars 2024, art. 2 : grade « Infirmiers » de l'Éducation nationale, échelon 1, indice brut 510, indice majoré 444",
+    url: "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000049345794",
+  },
+  montaigneReperes2027: {
+    titre: "Institut Montaigne, Les Repères de Montaigne, présidentielle 2027, lu le 29 novembre 2026 : aucun chiffrage d'un programme ou d'une mesure de parti ; chiffrage des candidats annoncé pour le premier trimestre 2027 (communiqué du 6 octobre 2026)",
+    url: "https://www.institutmontaigne.org/presidentielle-2027/les-reperes-de-montaigne/",
+  },
   montaigne19: {
     titre: "Institut Montaigne, Présidentielle 2022, Jean-Luc Mélenchon, Réduire les effectifs à 19 élèves par classe",
     url: "https://www.institutmontaigne.org/presidentielle-2022/jean-luc-melenchon/reduire-les-effectifs-a-19-eleves-par-classe/",
@@ -152,13 +164,40 @@ export const ASSIETTE_CNRACL = { rendementMd: 1.8, points: 0.03 };
 // Mesures générales 2023 à 2025 hors de la tendance (dgafpRA2026).
 export const POINT = { juillet2022: 4.85003, juillet2023: 4.92278 }; // euros par mois
 export const POINTS_2024 = 5; // points d'indice majoré au 1er janvier 2024
-export const TRAITEMENT_MOYEN_2024 = 2582; // euros par mois, fonctionnaires, figure 10
+export const TRAITEMENT_MOYEN_2024 = 2582; // euros par mois, fonctionnaires des trois versants (« Ensemble FP »), figure 10
 
-// Effectifs au 31 décembre 2024, milliers, et traitement brut mensuel moyen des fonctionnaires, euros (dgafpRA2026).
+// Effectifs au 31 décembre 2024, milliers (figure 1, p. 24), et salaires mensuels moyens des fonctionnaires en EQTP,
+// euros (figure 10, p. 115 ; hors militaires) (dgafpRA2026).
 export const EFFECTIFS = {
+  E: { fonctionnaires: 1501.7, traitement: 2962, brut: 4025, net: 3267 },
   T: { fonctionnaires: 1417.1, contractuels: 538.9, traitement: 2194 },
   H: { fonctionnaires: 827.0, contractuels: 270.8, traitement: 2532, brut: 3314 },
 };
+
+// Salaire brut mensuel moyen des fonctionnaires par catégorie, 2024, euros (dgafpRA2026, figure 10, p. 115).
+export const SALAIRES_CATEGORIE = {
+  E: { A: 4359, B: 3515, C: 2789 },
+  T: { A: 4403, B: 3140, C: 2615 },
+  H: { A: 3840, B: 3114, C: 2661 },
+};
+// Poids des catégories A, B, C, en %, 2024 (dgafpRA2026). E : fonctionnaires de l'État hors militaires, en EQTP
+// (figure 7, p. 112), la population des salaires ; Etous : tous statuts, militaires compris (figure 2, p. 25).
+// T et H : tous statuts, contractuels compris, la seule pondération publiée pour ces versants (figure 2, p. 25).
+export const POIDS_CATEGORIE = {
+  E: { A: 69, B: 21, C: 10 },
+  Etous: { A: 56, B: 25, C: 19 },
+  T: { A: 14, B: 15, C: 71 },
+  H: { A: 46, B: 29, C: 25 },
+};
+
+// Élèves des écoles publiques en REP+ et REP, rentrée 2025 (rers2026ch2, fiche 2.18, p. 67). La source ne les sépare
+// pas entre préélémentaire et élémentaire.
+export const REP = { elevesRepPlus: 435693, elevesRep: 662564 };
+
+// Infirmiers scolaires : coût moyen chargé hors CAS de la catégorie 1117 du programme 230 (papP2302027, p. 140), qui
+// mêle CPE, infirmiers, médecins et assistants de service social ; indice majoré de l'échelon 1 du grade
+// « Infirmiers » (decretInfirmiers2024), assiette de la contribution au CAS Pensions.
+export const INFIRMIERS = { coutEntreeHCAS: 40822, coutGlobalHCAS: 50432, indiceMajoreEntree: 444 };
 
 // Enseignants, PLF 2027 (papScolaire2027). Euros par an.
 export const ENSEIGNANTS = {
@@ -206,3 +245,53 @@ export const INDEXATION = {
   elasticiteEmploi: -0.25, // bijnens2023
 };
 export const MONTAIGNE_INDEXATION = { md: 10.5, methode: "2 Md€ par point × 1,75 % × 3 ans", source: "montaigneIndexation" };
+
+// Partis d'aujourd'hui, 2027 : paramètres lus dans leurs textes (data/partis.js, TEXTES), rang 1. Règle de calendrier,
+// la même pour tous (fonctionpublique-partis-design, règle transversale) : une mesure étalée sur n ans sans rythme
+// compte pour 1/n en 2027 ; une mesure sans date compte en entier ; une mesure datée compte à partir de sa date.
+export const PARTIS_2027 = {
+  LFI: {
+    // « Revaloriser la valeur du point d'indice des fonctionnaires de 10 % »
+    point: { texte: "avc2026-economie-ch2", pct: 10 },
+    // « indexer les salaires sur l'inflation dans le privé comme dans la fonction publique »
+    indexation: { texte: "avc2026-economie-ch2" },
+    // « Réduire partout les effectifs par classe pour faire mieux que la moyenne européenne de 19 élèves par classe »
+    classes: { texte: "avc2026-futur-ch2" },
+  },
+  PS: {
+    // « Augmenter le traitement des fonctionnaires à travers la revalorisation du point d'indice, ciblée sur les catégories C et B. »
+    pointCB: { texte: "psProjet2026" },
+    // « Réduire le nombre d'élèves par classe, en fixant un objectif de 19 élèves maximum par classe. »
+    classes: { texte: "psProjet2026", cible: 19 },
+  },
+  Ecologistes: {
+    // « Améliorer les traitements des fonctionnaires par l'indexation du point d'indice des fonctionnaires sur l'inflation. »
+    indexation: { texte: "ecoProg2026" },
+    // « Augmenter de 10 % la rémunération des catégories C et B et des catégories A qui ont perdu en pouvoir d'achat ces 20 dernières années »
+    pointCB: { texte: "ecoProg2026", pct: 10 },
+    // « en augmentant les salaires des enseignant·es de 15 % en 5 ans »
+    enseignants: { texte: "ecoProg2026", pct: 15, ans: 5 },
+    // « en réduisant la taille des classes à 19 élèves en 2032 et à 12 élèves dans les établissements en réseau
+    // d'éducation prioritaire (REP et REP+) » : de 2027 à 2032, six années.
+    classes: { texte: "ecoProg2026", cible: 19, cibleRep: 12, ans: 2032 - 2027 + 1 },
+    // « Recruter 7500 infirmier·es scolaires. »
+    infirmiers: { texte: "ecoProg2026", postes: 7500 },
+  },
+  Renaissance: {
+    // « Gabriel Attal propose une nouvelle revalorisation de 200 euros nets par mois pour les professeurs dès la rentrée 2027 »
+    enseignants: { texte: "attalMesure-revalorisation-salaires-professeurs", netMensuel: 200, moisDebut: 9 },
+    // « servent à ramener les classes du primaire à moins de vingt élèves en moyenne d'ici cinq ans »
+    classes: { texte: "attalMesure-vingt-eleves-par-classe", cible: 20, ans: 5 },
+  },
+  Horizons: {
+    // « Augmenter de 20 % en moyenne le salaire des enseignants pendant le quinquennat. »
+    enseignants: { texte: "philippe-ecole", pct: 20, ans: 5 },
+    // « Diminuer la taille des classes en maternelle et en primaire. »
+    classes: { texte: "philippe-ecole" },
+    // « Il veut aussi recruter 20 000 assistants médicaux et 10 000 infirmiers en pratique avancée. » ; résumé de la
+    // même page : « 10 000 infirmiers en pratique avancée recrutés » sur le quinquennat.
+    soignants: { texte: "philippe-sante", postes: 10000, ans: 5 },
+  },
+  // Partis d'aujourd'hui : aucune ligne chiffrée par Montaigne à la date de lecture (montaigneReperes2027).
+  montaigne: { chiffre: null, lu: "2026-11-29", source: "montaigneReperes2027" },
+};
