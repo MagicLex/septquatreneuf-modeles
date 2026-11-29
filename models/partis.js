@@ -37,11 +37,11 @@ export function marge(groupe) {
 // et de recette avec leurs montants.
 export const contreBudgetComplet = (t, annee) => t.type === "contreBudget" && t.anneeBudget === annee && t.depensesChiffrees === true && t.recettesChiffrees === true;
 
-// Un texte de programme est publié par le parti, par son candidat déclaré (déclaration lue sur son site),
-// ou par le groupe que le parti tient à l'Assemblée.
+// Un texte de programme est publié par le parti, par son candidat déclaré (déclaration de candidature et page qui lie
+// le candidat au parti, lues à leur source), ou par le groupe que le parti tient à l'Assemblée.
 export function editeurValide(t, parti, { candidats = {}, groupe } = {}) {
   if (t.editeur === "parti") return true;
-  if (t.editeur === "candidat") return Boolean(candidats[parti]);
+  if (t.editeur === "candidat") return Boolean(candidats[parti]?.citation && candidats[parti]?.designation);
   return t.editeur === `groupe:${groupe}`;
 }
 
