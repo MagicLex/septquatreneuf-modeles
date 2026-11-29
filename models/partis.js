@@ -70,3 +70,6 @@ export function total(parti, textes, lignes, annee, contexte) {
 
 // Ordre d'affichage : le parti de la page d'abord, sinon l'ordre alphabétique du nom court.
 export const ordre = (partis, premier) => [...partis].sort((a, b) => (b.court === premier) - (a.court === premier) || a.court.localeCompare(b.court, "fr"));
+
+// Pages des partis : une par parti comparé, dans l'ordre d'affichage, au chemin parti-<slug>.html.
+export const pagesPartis = (partis, groupes) => ordre(partisCompares(partis, groupes)).map((p) => ({ court: p.court, slug: p.slug, chemin: `parti-${p.slug}.html` }));

@@ -11,22 +11,22 @@ export const ANNEE_DEBAT = 2027;
 // Un parti par groupe : son entrée dans la liste des rattachements, et son sigle de groupe aux 16e et 17e législatures.
 // partage : pour un groupe dont l'entrée est partagée avec un autre groupe, la page du parti qui nomme ce groupe.
 export const PARTIS = [
-  { court: "LFI", nom: "La France insoumise", entree: "La France Insoumise", groupe: "LFI-NFP", groupe16: "LFI-NUPES" },
-  { court: "PS", nom: "Parti socialiste", entree: "Parti socialiste", groupe: "SOC", groupe16: "SOC" },
-  { court: "Écologistes", nom: "Les Écologistes", entree: "Les Écologistes - EELV", groupe: "ECOS", groupe16: "ECOLO" },
-  { court: "PCF", nom: "Parti communiste français", entree: "Parti communiste français", groupe: "GDR", groupe16: "GDR-NUPES" },
-  { court: "RN", nom: "Rassemblement national", entree: "Rassemblement national", groupe: "RN", groupe16: "RN" },
-  { court: "UDR", nom: "Union des droites pour la République", entree: "UDR - Union des Droites pour la République", groupe: "UDR", groupe16: null },
-  { court: "LR", nom: "Les Républicains", entree: "Les Républicains", groupe: "DR", groupe16: "LR" },
+  { court: "LFI", slug: "lfi", nom: "La France insoumise", entree: "La France Insoumise", groupe: "LFI-NFP", groupe16: "LFI-NUPES" },
+  { court: "PS", slug: "ps", nom: "Parti socialiste", entree: "Parti socialiste", groupe: "SOC", groupe16: "SOC" },
+  { court: "Écologistes", slug: "ecologistes", nom: "Les Écologistes", entree: "Les Écologistes - EELV", groupe: "ECOS", groupe16: "ECOLO" },
+  { court: "PCF", slug: "pcf", nom: "Parti communiste français", entree: "Parti communiste français", groupe: "GDR", groupe16: "GDR-NUPES" },
+  { court: "RN", slug: "rn", nom: "Rassemblement national", entree: "Rassemblement national", groupe: "RN", groupe16: "RN" },
+  { court: "UDR", slug: "udr", nom: "Union des droites pour la République", entree: "UDR - Union des Droites pour la République", groupe: "UDR", groupe16: null },
+  { court: "LR", slug: "lr", nom: "Les Républicains", entree: "Les Républicains", groupe: "DR", groupe16: "LR" },
   {
-    court: "Renaissance", nom: "Renaissance", entree: "Ensemble ! (majorité présidentielle)", groupe: "EPR", groupe16: "RE",
+    court: "Renaissance", slug: "renaissance", nom: "Renaissance", entree: "Ensemble ! (majorité présidentielle)", groupe: "EPR", groupe16: "RE",
     partage: { url: "https://parti-renaissance.fr/le-parti", lu: "2026-11-29", citation: "Gabriel Attal Ancien Premier ministre et Président du groupe Ensemble pour la République à l'Assemblée nationale" },
   },
   {
-    court: "MoDem", nom: "Mouvement démocrate", entree: "Ensemble ! (majorité présidentielle)", groupe: "DEM", groupe16: "DEM",
+    court: "MoDem", slug: "modem", nom: "Mouvement démocrate", entree: "Ensemble ! (majorité présidentielle)", groupe: "DEM", groupe16: "DEM",
     partage: { url: "https://www.mouvementdemocrate.fr", lu: "2026-11-29", citation: "Marc Fesneau Président du groupe Les Démocrates à l'Assemblée nationale, premier vice-président du Mouvement Démocrate" },
   },
-  { court: "Horizons", nom: "Horizons", entree: "Horizons", groupe: "HOR", groupe16: "HOR" },
+  { court: "Horizons", slug: "horizons", nom: "Horizons", entree: "Horizons", groupe: "HOR", groupe16: "HOR" },
 ];
 
 // Candidats déclarés : déclaration lue sur le site du candidat. designation : page où le parti nomme le candidat comme le sien,
@@ -35,8 +35,19 @@ export const CANDIDATS = {
   LFI: { nom: "Jean-Luc Mélenchon", url: "https://melenchon2027.fr", lu: "2026-11-29", citation: "Mélenchon 2027 : Soutenez ma candidature à l'élection présidentielle", designation: null },
   Renaissance: { nom: "Gabriel Attal", url: "https://attalpresident.fr", lu: "2026-11-29", citation: "Je suis candidat à l'élection présidentielle pour débloquer l'avenir et faire en sorte que chaque génération vive mieux que la précédente.",
     designation: { url: "https://attalpresident.fr", lu: "2026-11-29", citation: "Vos données (prénom, code postal, adresse e-mail) sont transmises au parti Renaissance, responsable du traitement (association loi 1901, n° W943004354), pour vous tenir informé(e) de la campagne pour l'élection présidentielle de 2027" } },
+  PS: { nom: "Raphaël Glucksmann", url: "https://parti-socialiste.fr/a-la-une/le-grand-meeting-de-raphael-glucksmann-cest-le-6-decembre-%f0%9f%9a%80/", lu: "2026-11-29", citation: "vous avez choisi Raphaël Glucksmann pour être le candidat de notre famille politique à l'élection Présidentielle de 2027", designation: null },
+  PCF: { nom: "Fabien Roussel", url: "https://www.pcf.fr/", lu: "2026-11-29", citation: "Élection présidentielle - Rendez-vous sur le site de campagne fabienroussel2027.fr !", designation: null },
+  RN: { nom: "Marine Le Pen", url: "https://rassemblementnational.fr/communiques/communique-de-presse-de-julien-sanchezdirecteur-de-campagne-de-marine-le-pen-2", lu: "2026-11-29", citation: "Nouvelles nominations au sein de l’équipe de campagne de Marine LE PEN", designation: null },
   Horizons: { nom: "Édouard Philippe", url: "https://www.edouardphilippe.fr/edouard-philippe", lu: "2026-11-29", citation: "Depuis deux ans, je suis candidat à l'élection présidentielle",
     designation: { url: "https://horizonsleparti.fr/discours-dedouard-philippe-lors-de-son-grand-meeting-a-ladidas-arena-5-juillet-2026/", lu: "2026-11-29", citation: "Ici, avec vous tous, aujourd’hui, nous lançons cette campagne présidentielle !" } },
+};
+
+// Partis sans candidat déclaré sur leur site : la personne que le site du parti nomme, avec la citation.
+export const DIRIGEANTS = {
+  "Écologistes": { nom: "Marine Tondelier", url: "https://lesecologistes.fr/posts/RfKNJbeudXeSN34d0kq1L/lettre-ouverte-de-marine-tondelier-aux-chef-fes-de-partis-du-front-republicain", lu: "2026-11-29", citation: "Marine Tondelier, Secrétaire nationale des Écologistes - Europe Ecologie Les Verts" },
+  MoDem: { nom: "François Bayrou", url: "https://mouvementdemocrate.fr/fiche/francois-bayrou-2366", lu: "2026-11-29", citation: "Président du Mouvement Démocrate, président du Parti Démocrate européen" },
+  UDR: { nom: "Éric Ciotti", url: "https://www.udr.fr/", lu: "2026-11-29", citation: "Avec Éric Ciotti, rejoignez le parti qui rassemble les droites" },
+  LR: { nom: "Bruno Retailleau", url: "https://republicains.fr/actualites/2026/09/08/bruno-retailleau-presente-son-equipe-de-porte-paroles/", lu: "2026-11-29", citation: "Bruno Retailleau / Président des Républicains / Sénateur de Vendée / Ancien Ministre de l'intérieur" },
 };
 
 // Un contre-budget qui se décrit lui-même par rapport au budget du Gouvernement : la page cite sa description à côté du test.

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { entreeDuGroupe, partisCompares, marge, contreBudgetComplet, texteProgramme, editeurValide, total, ordre, ANNEE_CHIFFRAGE } from "../models/partis.js";
-import { PARTIS, TEXTES, POSITIONS, SUJETS, SCRUTINS, RATTACHEMENTS, ANNEE_DEBAT, CANDIDATS, DESCRIPTIONS } from "../data/partis.js";
+import { entreeDuGroupe, partisCompares, marge, contreBudgetComplet, texteProgramme, editeurValide, total, ordre, pagesPartis, ANNEE_CHIFFRAGE } from "../models/partis.js";
+import { PARTIS, TEXTES, POSITIONS, SUJETS, SCRUTINS, RATTACHEMENTS, ANNEE_DEBAT, CANDIDATS, DIRIGEANTS, DESCRIPTIONS } from "../data/partis.js";
 
 const contexte = (p) => ({ candidats: CANDIDATS, groupe: p.groupe });
 
@@ -144,4 +144,30 @@ test("éditeur : chaque texte de programme a un éditeur valide ; une plateforme
   assert.equal(editeurValide({ editeur: "groupe:DEM" }, "Renaissance", { groupe: "EPR" }), false);
   assert.equal(texteProgramme("MoDem", TEXTES, ANNEE_DEBAT, contexte(PARTIS.find((p) => p.court === "MoDem"))).id, "modem2027");
   assert.ok(DESCRIPTIONS.modem2027.length >= 1);
+});
+
+test("pages des partis : une par parti comparé, ordre alphabétique, chemin parti-<slug>.html en ASCII minuscule", () => {
+  const pages = pagesPartis(PARTIS, RATTACHEMENTS.groupes);
+  assert.deepEqual(pages.map((x) => x.court), ordre(partisCompares(PARTIS, RATTACHEMENTS.groupes)).map((p) => p.court));
+  assert.equal(pages.length, 10);
+  for (const x of pages) assert.match(x.chemin, /^parti-[a-z]+\.html$/);
+  assert.equal(new Set(pages.map((x) => x.slug)).size, pages.length);
+  assert.equal(pages.find((x) => x.court === "Écologistes").chemin, "parti-ecologistes.html");
+});
+
+test("personne de chaque parti : candidat déclaré, sinon dirigeant, jamais les deux, chacun cité à sa source", () => {
+  for (const p of partisCompares(PARTIS, RATTACHEMENTS.groupes)) {
+    const c = CANDIDATS[p.court], d = DIRIGEANTS[p.court];
+    assert.ok(!(c && d), p.court);
+    for (const x of [c, d].filter(Boolean)) {
+      assert.match(x.url, /^https:\/\//);
+      assert.match(x.lu, /^\d{4}-\d{2}-\d{2}$/);
+      assert.ok(x.citation.length > 20 && x.nom.length > 3, p.court);
+    }
+  }
+});
+
+test("texte de programme : ajouter des candidats sans texte publié par eux ne change aucun parti de rang 1", () => {
+  const rang1 = Object.fromEntries(partisCompares(PARTIS, RATTACHEMENTS.groupes).map((p) => [p.court, texteProgramme(p.court, TEXTES, ANNEE_DEBAT, contexte(p))?.id ?? null]));
+  assert.deepEqual(rang1, { LFI: "avc2026-economie-ch2", PS: "psProjet2026", "Écologistes": "ecoProg2026", PCF: null, RN: null, UDR: null, LR: null, Renaissance: "attalMesure-aucune-hausse-impot-heritage", MoDem: "modem2027", Horizons: "philippe-programme" });
 });
