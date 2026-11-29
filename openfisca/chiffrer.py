@@ -192,6 +192,34 @@ def ir_moins_30(e):
     return {"bas": min(resultats), "haut": max(resultats)}
 
 
+# Doctors in cumul emploi-retraite (RN): IR with and without their average BNC, on top of their average pension.
+# One declarant (high bound) or a couple whose spouse has no income (low bound); incomes brought to 2025 by prices.
+
+def medecins_cumul(e, rev):
+    m = e["medecinsCumul"]
+    bnc = m["bncMoyen"] * rev["prix2025"]
+    retraite = m["retraiteMoyenne"] / rev["prix2026"]
+    naissance = f"{int(AN) - m['age']}-01-01"
+
+    def ir(couple, avecBnc):
+        declarants = ["a", "b"] if couple else ["a"]
+        individus = {d: {"date_naissance": {"ETERNITY": naissance}} for d in declarants}
+        individus["a"]["retraite_imposable"] = {AN: retraite}
+        if avecBnc:
+            individus["a"]["abnc_impo"] = {AN: bnc}
+        case = {
+            "individus": individus,
+            "foyers_fiscaux": {"f": {"declarants": declarants}},
+            "menages": {"m": {"personne_de_reference": ["a"], **({"conjoint": ["b"]} if couple else {})}},
+            "familles": {"x": {"parents": declarants}},
+        }
+        return -float(SimulationBuilder().build_from_entities(TBS, case).calculate("impot_revenu_restant_a_payer", AN)[0])
+
+    parMedecin = {couple: ir(couple, True) - ir(couple, False) for couple in (False, True)}
+    md = {couple: m["nombre"] * x / 1e9 for couple, x in parMedecin.items()}
+    return {"bas": md[True], "haut": md[False], "parMedecinSeul": parMedecin[False], "parMedecinCouple": parMedecin[True]}
+
+
 # Full tax share from the 2nd child (RN): IGF cells by number of children, rules for 2018 incomes, cap ratio to 2025.
 
 def part_deuxieme_enfant():
@@ -625,6 +653,7 @@ def main():
     sc = surcotisation(e)
     cp = csg_progressive(e, sc["alpha"])
     ess = tva_essentiels(e, rev)
+    med = medecins_cumul(e, rev)
     sortie = {
         "openfiscaFrance": version("openfisca-france"),
         "annee": 2027,
@@ -663,6 +692,8 @@ def main():
             "csgProgressive": {**borne(cp), "ratio": round(cp["ratio"], 4), "personnes2023": round(cp["personnes2023"]),
                                "modele2023": round(cp["modele2023"] / 1e9, 1), "ccss2023": round(cp["ccss2023"] / 1e9, 1),
                                "casType": round(cp["casType"]), "casTypeActuel": round(cp["casTypeActuel"])},
+            "medecinsCumul": {**borne({k: med[k] * prix for k in ("bas", "haut")}),
+                              "parMedecinSeul": round(med["parMedecinSeul"] * prix), "parMedecinCouple": round(med["parMedecinCouple"] * prix)},
         },
     }
     js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)

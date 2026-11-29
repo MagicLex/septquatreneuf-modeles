@@ -165,6 +165,13 @@ export const FISCALITE = {
       "ccss2023": 88.5,
       "casType": 1454,
       "casTypeActuel": 2712
+    },
+    "medecinsCumul": {
+      "bas": 0.26,
+      "central": 0.3,
+      "haut": 0.34,
+      "parMedecinSeul": 22197,
+      "parMedecinCouple": 16737
     }
   }
 };
@@ -326,6 +333,18 @@ export const ENTREES = {
     "dgfipIs2025": {
       "titre": "DGFiP Statistiques n° 51, septembre 2026, l'impôt sur le bénéfice 2025 des entreprises, tableau 2 : grandes entreprises, résultat fiscal 59,44 Md€ ; DGFiP Statistiques n° 06, mai 2022 : 22,3 Md€ en 2020, −65,12 % sur 2019",
       "url": "https://www.impots.gouv.fr/sites/default/files/media/9_statistiques/0_etudes_et_stats/0_publications/dgfip_statistiques/2026/num51_09/dgfip_stat_51_is-2025.xlsx"
+    },
+    "carmfCumul2026": {
+      "titre": "CARMF, Chiffres clés 2026, Médecins en cumul retraite / activité libérale, 15 septembre 2026 : 15 322 au 1er juillet 2026 (15 060 au 1er juillet 2025), retraite moyenne 43 140 € par an",
+      "url": "https://www.carmf.fr/page.php?page=chiffrescles/stats/2026/med_cumul.htm"
+    },
+    "carmfCumul2025": {
+      "titre": "CARMF, Chiffres clés 2025, Médecins en cumul retraite / activité libérale, 31 juillet 2025 : 14 285 au 1er janvier 2025",
+      "url": "https://www.carmf.fr/page.php?page=chiffrescles/stats/2025/med_cumul.htm"
+    },
+    "an476": {
+      "titre": "Assemblée nationale, rapport n° 476 sur la proposition de loi n° 263 (RN), 23 octobre 2024, p. 15 : BNC moyen de 64 000 € des médecins libéraux en cumul emploi-retraite en 2024, selon la DSS",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/rapports/cion_fin/l17b0476_rapport-fond"
     },
     "lfiI2359": {
       "titre": "Assemblée nationale, PLF 2025, amendement n° I-2359, 18 octobre 2024, déposé par M. Bompard et le groupe LFI-NFP (membre du Nouveau Front populaire) : contribution sur les bénéfices exceptionnels, chiffre d'affaires au-delà de 750 M€, résultat au-delà de 1,25 fois la moyenne 2017-2019, taux 20, 25 et 33 %",
@@ -1835,5 +1854,17 @@ export const ENTREES = {
         "public": 20669000000
       }
     }
+  },
+  "medecinsCumul": {
+    "source": "carmfCumul2026",
+    "nombre": 15322,
+    "retraiteMoyenne": 43140,
+    "sourceBnc": "an476",
+    "bncMoyen": 64000,
+    "age": 70,
+    "nombreJuillet2025": 15060,
+    "nombreJanvier2025": 14285,
+    "sourceJanvier2025": "carmfCumul2025",
+    "infirmiers2023": 683
   }
 };

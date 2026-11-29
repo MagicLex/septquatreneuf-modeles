@@ -54,6 +54,38 @@ export const SOURCES_RESIDUELS = {
     titre: "Sénat, rapport d'information n° 828 (2025-2026) sur la tarification des établissements culturels, 1er juillet 2026, p. 6, 24, 55 et 65",
     url: "https://www.senat.fr/rap/r25-828/r25-8281.pdf",
   },
+  montaigneRNmicro: {
+    titre: "Institut Montaigne, Synthèses des micro-chiffrages, Rassemblement national, juillet 2024, p. 1 à 8",
+    url: "https://www.institutmontaigne.org/ressources/documents/synthese-legislatives-2024-micro-chiffrages-institut-montaigne-rn.pdf",
+  },
+  rnPpl263: {
+    titre: "Assemblée nationale, proposition de loi n° 263 visant à exonérer de l'impôt sur le revenu les médecins et infirmières en cumul emploi-retraite, M. Renault, Mme Le Pen et le groupe Rassemblement national, 17 septembre 2024, article 1er (CGI, art. 81, 40°, revenus mentionnés à l'article L. 643-6 du CSS)",
+    url: "https://www.assemblee-nationale.fr/dyn/17/textes/l17b0263_proposition-loi",
+  },
+  ccPlan15000: {
+    titre: "Cour des comptes, Le plan 15 000 places de prison : une ambition forte, une concrétisation laborieuse, 17 décembre 2025 : coût prévisionnel réévalué à 5,7 Md€ (juin 2025), 15 838 places nettes programmées en 2025 (tableau 3), coût d'une place nette livrée 0,27 M€ en moyenne et 0,45 M€ en centre pénitentiaire (tableau 5), 3,2 Md€ d'engagements restant à financer et achèvement repoussé à 2031-2032 (p. 25)",
+    url: "https://www.ccomptes.fr/fr/publications/le-plan-15000-places-de-prison-une-ambition-forte-une-concretisation-laborieuse",
+  },
+  rnIICF1374: {
+    titre: "Assemblée nationale, PLF 2025, amendement n° II-CF1374, 24 octobre 2024, groupe Rassemblement national, rejeté : « rétablir les budgets de l'immobilier pénitentiaire pour enfin réaliser le plan 15 000 places de prisons »",
+    url: "https://www.assemblee-nationale.fr/dyn/17/amendements/0324C/CION_FIN/CF1374.pdf",
+  },
+  rnIICL161: {
+    titre: "Assemblée nationale, PLF 2027, amendement n° II-CL161, 16 octobre 2026, groupe Rassemblement national, rejeté : « un programme de construction de 30 000 places de prison »",
+    url: "https://www.assemblee-nationale.fr/dyn/17/amendements/3210C/CION_LOIS/CL161.pdf",
+  },
+  igfIgasVitale2023: {
+    titre: "IGF et IGAS, Les évolutions de la carte Vitale et la carte Vitale biométrique, avril 2023, § 3.3.2 et 3.3.1 (p. 30 à 31) : empreintes digitales, au moins 1,2 Md€ sur 5 ans ; reconnaissance faciale, au moins 965 M€ sur 10 ans ; hors chiffrage, 129 M€ par an de feuilles de soins non sécurisées en plus (CNAM)",
+    url: "https://www.vie-publique.fr/rapport/289655-les-evolutions-de-la-carte-vitale-et-la-carte-vitale-biometrique",
+  },
+  unedicConvention2024: {
+    titre: "Unédic, La convention d'assurance chômage du 15 novembre 2024 est agréée (arrêté du 19 décembre 2024, JO du 20 décembre) : applicable du 1er janvier 2025, pour quatre ans. Le décret de la réforme annoncée en juillet 2024 n'a pas été publié ; le décret n° 2024-648 du 30 juin 2024 a prolongé les règles de 2019",
+    url: "https://www.unedic.org/actualites/la-convention-d-assurance-chomage-du-15-novembre-2024-est-agreee",
+  },
+  interieurPolicesMunicipales2024: {
+    titre: "Ministère de l'Intérieur, Enquête polices municipales 2024, liste des communes ayant un service de police municipale (data.gouv.fr) : Lille n'y figure pas, alors que Lomme, commune associée, y figure",
+    url: "https://www.data.gouv.fr/datasets/police-municipale-effectifs-par-commune",
+  },
 };
 
 export const DONNEES = {
@@ -96,6 +128,8 @@ export const DONNEES = {
     billetterie2025: { operateurs175: 418.8, avecGrandPalais: 428.0, cmn: 93.1 },
     grands2025: { louvre: 134.1, versailles: 95.5, orsay: 0.454 * 104.2, pompidou: 0.057 * 183.2, quaiBranly: 0.08 * 57.3, picasso: 5.9 },
   },
+  // Coûts totaux, M€ 2023 (igfIgasVitale2023), et durée de chaque scénario en années.
+  carteVitale: { empreintes: { cout: 1200, annees: 5 }, faciale: { cout: 965, annees: 10 }, feuillesNonSecurisees: 129 },
 };
 
 // Chiffres Montaigne, Md€ par an. Les postes sans paramètre dans aucun texte du NFP gardent ce chiffre (docs/PHILOSOPHY.md).
@@ -120,4 +154,23 @@ export const MONTAIGNE_NFP = {
   isolation: 0.46,
   batimentsPublics: 0.2,
   fraude: 0.1,
+};
+
+// Chiffres Montaigne du reste RN, Md€ par an (montaigneRN, montaigneRNmicro). L'étudiant en médecine vaut 0,1 sur la
+// page web et « marginal » sur la fiche PDF (p. 8). Le PTZ du 3e enfant n'entre pas dans les 85 Md€ de la synthèse :
+// sa liste fait 97,41 avec lui, 84,81 sans lui (règle G1).
+export const MONTAIGNE_RN = {
+  medecins: 0.95,
+  hausses10: 0.8,
+  chomage: 0,
+  ptz3: 12.6,
+  enseignants: 5.8,
+  prisons: 1.5,
+  apprentissage: 1.2,
+  isJeunes: 0.7,
+  carteVitale: 0.4,
+  police: 0.3,
+  cantines: 0.3,
+  etudiantsMedecine: 0.1,
+  importations: 0.06,
 };

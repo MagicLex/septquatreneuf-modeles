@@ -11,12 +11,15 @@
 //   VSS         = 2,6 Md€ − dépense actuelle (bas : axe du DPT ; haut : actions 25 et 26 du programme 137)
 //   TVA         = dépenses des ménages TTC × (10 % − 5,5 %) / 1,10
 //   Musées      = billetterie des musées nationaux
+//   RN Prisons  = 0 : le texte du RN le plus proche du programme demande le plan 15 000, déjà voté
+//   RN Vitale   = coût d'un scénario biométrique IGF-IGAS / sa durée
 
 import { DONNEES as D } from "../data/residuels.js";
 import { DONNEES as DR } from "../data/retraites.js";
 import { PIB_2024 } from "../data/immigration.js";
+import { DONNEES as DE } from "../data/economiesrn.js";
 
-const PIB = { 2024: PIB_2024.md, 2025: DR.pib.md2025, 2026: DR.pib.md2026, 2027: DR.pib.md2027 };
+const PIB = { 2023: DE.pib2023, 2024: PIB_2024.md, 2025: DR.pib.md2025, 2026: DR.pib.md2026, 2027: DR.pib.md2027 };
 const vers2027 = (m, annee) => (m * PIB[2027]) / PIB[annee];
 const md = (x) => x / 1000;
 const somme = (o) => Object.values(o).reduce((s, x) => s + x, 0);
@@ -87,6 +90,24 @@ export function musees() {
   const f = (x) => md(vers2027(x, 2025));
   return { bas: f(somme(D.musees.grands2025)), central: f(B.operateurs175 - B.cmn), haut: f(B.avecGrandPalais - B.cmn) };
 }
+
+// RN. Places de prison : le plan 15 000 que demande le texte retenu (rnIICF1374) est dans la loi en vigueur.
+export const prisons = () => ({ bas: 0, central: 0, haut: 0 });
+
+// RN. Carte Vitale biométrique, coût annuel du renouvellement : reconnaissance faciale au bas, empreintes au haut avec les
+// feuilles de soins non sécurisées que le rapport laisse hors chiffrage, central entre les deux techniques.
+export function carteVitale() {
+  const V = D.carteVitale;
+  const f = (x) => md(vers2027(x, 2023));
+  const faciale = V.faciale.cout / V.faciale.annees;
+  const empreintes = V.empreintes.cout / V.empreintes.annees;
+  return { bas: f(faciale), central: f((faciale + empreintes) / 2), haut: f(empreintes + V.feuillesNonSecurisees) };
+}
+
+// RN. Abrogation de la réforme de l'assurance chômage de juillet 2024 : jamais appliquée, rien à abroger en 2027.
+export const chomage = () => ({ bas: 0, central: 0, haut: 0 });
+
+export const mesuresRN = () => ({ prisons: prisons(), carteVitale: carteVitale(), chomage: chomage() });
 
 export const mesuresNFP = () => ({
   apl: apl(),

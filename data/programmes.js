@@ -31,8 +31,8 @@ import { SOURCES_UKRAINE } from "./ukraine.js";
 import { mesures as mesuresRetraites } from "../models/retraites.js";
 import { DONNEES as DONNEES_RETRAITES } from "./retraites.js";
 import { mesures as mesuresEconomies } from "../models/economiesrn.js";
-import { mesuresNFP as mesuresResiduelsNFP } from "../models/residuels.js";
-import { MONTAIGNE_NFP, SOURCES_RESIDUELS } from "./residuels.js";
+import { mesuresNFP as mesuresResiduelsNFP, mesuresRN as mesuresResiduelsRN } from "../models/residuels.js";
+import { MONTAIGNE_NFP, MONTAIGNE_RN, SOURCES_RESIDUELS } from "./residuels.js";
 import { DONNEES as DONNEES_ECONOMIES } from "./economiesrn.js";
 import { abrogation } from "../models/asile.js";
 import { mesures as mesuresServices } from "../models/servicespublics.js";
@@ -61,10 +61,27 @@ const MONTAIGNE_RETRAITES = { RN: DONNEES_RETRAITES.montaigne.RN.total, NFP: DON
 const ABROGATION = abrogation().total;
 // Mesures des restes « Autres mesures » : modèle 749 (models/residuels.js), mdMontaigne le chiffre Montaigne remplacé.
 const RESIDUELS_NFP = mesuresResiduelsNFP();
-const ligneResidu = (k, poste, cat) => {
-  const m = RESIDUELS_NFP[k];
-  return { poste, md: dixiemes(m.central), bas: dixiemes(m.bas), haut: dixiemes(m.haut), modele: "residuels", residu: k, mdMontaigne: MONTAIGNE_NFP[k], cat };
+const RESIDUELS_RN = mesuresResiduelsRN();
+const ligneResidu = (k, poste, cat, mesures = RESIDUELS_NFP, montaigne = MONTAIGNE_NFP) => {
+  const m = mesures[k];
+  return { poste, md: dixiemes(m.central), bas: dixiemes(m.bas), haut: dixiemes(m.haut), modele: "residuels", residu: k, mdMontaigne: montaigne[k], cat };
 };
+// Postes RN sans paramètre dans aucun texte du parti, ou sans base officielle : chiffre Institut Montaigne, affiché comme tel.
+const RN_MONTAIGNE = [
+  ["enseignants", "Revalorisation du métier d'enseignant"],
+  ["hausses10", "Hausses de salaire de 10 % sans cotisations patronales en plus", "cotisationsEmployeurs", "montaigneRN"],
+  ["apprentissage", "Soutien à l'apprentissage"],
+  ["isJeunes", "Impôt sur les sociétés supprimé 5 ans pour les entreprises créées avant 30 ans", "impotSocietes", "montaigneRN"],
+  ["police", "Police municipale obligatoire au-delà de 10 000 habitants"],
+  ["cantines", "80 % de produits français dans les cantines"],
+  ["etudiantsMedecine", "Plus d'étudiants en médecine"],
+  ["importations", "Contrôles des importations renforcés"],
+].map(([k, poste, cat = "depensePublique", source = "montaigneRNmicro"]) => ({ poste, md: MONTAIGNE_RN[k], cat, chiffreMontaigne: true, source, residu: k }));
+// R1 : le reste RN de Montaigne (32,3) moins le chiffre Montaigne de chaque poste sorti, sauf le PTZ du 3e enfant que
+// les 85 Md€ ne comptent pas (G1). Ce qui reste est un arrondi, retiré des totaux.
+export const RESTE_RN = 32.3
+  - [MONTAIGNE.irMoins30, MONTAIGNE.part2eEnfant, MONTAIGNE.successionsRn, MONTAIGNE.cvaeC3s, MONTAIGNE.transmissions, MONTAIGNE.donationsRn, MONTAIGNE.demiPartVeuves].reduce((s, m) => s + m.md, 0)
+  - ["medecins", "chomage", "prisons", "carteVitale", ...RN_MONTAIGNE.map((l) => l.residu)].reduce((s, k) => s + MONTAIGNE_RN[k], 0);
 const ligneRetraite = (k, cat) => {
   const m = RETRAITES[k];
   return { poste: m.poste, md: dixiemes(m.financesPubliques.central), bas: dixiemes(m.financesPubliques.bas), haut: dixiemes(m.financesPubliques.haut), systeme: dixiemes(m.systeme.central), mdMontaigne: MONTAIGNE_RETRAITES[k], modele: "retraites", cat };
@@ -324,8 +341,14 @@ export const PROGRAMMES = {
       // Assiette non mesurée par les données officielles (dons par montant et par donateur) : chiffre Institut Montaigne, affiché comme tel.
       { poste: "Donations exonérées jusqu'à 100 000 € tous les 10 ans", md: MONTAIGNE.donationsRn.md, cat: "impotRevenu", chiffreMontaigne: true },
       { poste: "Demi-part des veuves et des veufs rétablie", md: FISCALITE.demiPartVeuves.central, modele: "fiscalite", fiscalite: "demiPartVeuves", mdMontaigne: MONTAIGNE.demiPartVeuves.md, cat: "impotRevenu" },
-      // R1 : Montaigne 32,3 moins ses chiffres pour les sept postes sortis (3,7, 3,4, 1, 5,1, 5,3, 1 et 0,5, synthèse RN).
-      { poste: "Autres mesures", md: dixiemes(32.3 - [MONTAIGNE.irMoins30, MONTAIGNE.part2eEnfant, MONTAIGNE.successionsRn, MONTAIGNE.cvaeC3s, MONTAIGNE.transmissions, MONTAIGNE.donationsRn, MONTAIGNE.demiPartVeuves].reduce((t, m) => t + m.md, 0)), cat: "depensePublique", residuel: true },
+      // Reste « Autres mesures » de Montaigne (32,3) : chaque poste est une ligne ; il reste 0,19, retiré comme arrondi (G1, RESTE_RN).
+      { poste: "Impôt sur le revenu supprimé pour les médecins retraités en activité", md: FISCALITE.medecinsCumul.central, modele: "fiscalite", fiscalite: "medecinsCumul", mdMontaigne: MONTAIGNE_RN.medecins, cat: "impotRevenu" },
+      ligneResidu("prisons", "Construction de places de prison", "investissementPublic", RESIDUELS_RN, MONTAIGNE_RN),
+      ligneResidu("carteVitale", "Carte Vitale biométrique", "depensePublique", RESIDUELS_RN, MONTAIGNE_RN),
+      ligneResidu("chomage", "Abrogation de la réforme de l'assurance chômage de juillet 2024", "depensePublique", RESIDUELS_RN, MONTAIGNE_RN),
+      // Aucune donnée officielle ne compte les couples primo-accédants chaque année : chiffre Institut Montaigne (G1).
+      { poste: "PTZ transformé en subvention au 3e enfant", md: MONTAIGNE_RN.ptz3, cat: "depensePublique", chiffreMontaigne: true, source: "montaigneRNmicro", residu: "ptz3" },
+      ...RN_MONTAIGNE,
     ],
     financements: [
       ligneEconomie("rsa", "RSA réservé aux étrangers ayant 5 ans de travail", MONTAIGNE_ECO.rsa, { phare: IMMIGRATION, immigration: true }),
