@@ -272,8 +272,13 @@ export function lignesPartis() {
     ligne("Écologistes", E.classes.texte, "Classes de 19 élèves, 12 en REP et REP+", () => classes("central", { preelementaire: E.classes.cible, elementaire: E.classes.cible, rep: E.classes.cibleRep }).md, 1 / E.classes.ans),
     ligne("Écologistes", E.infirmiers.texte, "7 500 infirmiers scolaires", (h) => (E.infirmiers.postes * coutInfirmier(h)) / 1e9, 1, { proxy: "coût moyen de la catégorie du PAP, approché" }),
     ligne("Renaissance", P.Renaissance.enseignants.texte, "Enseignants +200 € nets par mois", () => pctEnseignants(P.Renaissance.enseignants.netMensuel) * unPourCentEnseignants(), (12 - P.Renaissance.enseignants.moisDebut + 1) / 12),
-    hors("Renaissance", P.Renaissance.enseignants.texte, "Enseignants en milieu de carrière jusqu'à +500 € nets", "« une revalorisation qui atteindra 500 euros nets par mois pour les enseignants en milieu de carrière » : le texte ne délimite pas le milieu de carrière (échelons ou ancienneté), base de la hausse"),
-    ligne("Renaissance", P.Renaissance.classes.texte, "Moins de 20 élèves par classe en primaire", () => classes("central", { elementaire: P.Renaissance.classes.cible }).md, 1 / P.Renaissance.classes.ans),
+    hors("Renaissance", P.Renaissance.enseignants.texte, "Enseignants en milieu de carrière jusqu'à +500 € nets", "« une revalorisation qui atteindra 500 euros nets par mois pour les enseignants en milieu de carrière » : aucun texte du parti ne délimite le milieu de carrière (échelons ou ancienneté), base de la hausse. Recherche du 29 novembre 2026 : les 195 pages de attalpresident.fr, les 161 propositions de loi et les amendements du groupe EPR de la 17e législature ; seules touches, II-AC391 et II-CF2675 (PLF 2027), qui portent sur une autre mesure (avancement plus rapide aux échelons 5 à 8, taux de promotion à la hors classe)"),
+    ligne("Renaissance", P.Renaissance.classes.texte, "Moins de 20 élèves par classe en primaire", (h) => {
+      // « primaire » : élémentaire seul (bas) ou préélémentaire et élémentaire (haut) ; 20 est la borne de « moins de vingt ».
+      const c = P.Renaissance.classes.cible;
+      const r = { bas: classes("central", { elementaire: c }).md, haut: classes("central", { preelementaire: c, elementaire: c }).md };
+      return h === "central" ? (r.bas + r.haut) / 2 : r[h];
+    }, 1 / P.Renaissance.classes.ans),
     ligne("Horizons", P.Horizons.enseignants.texte, "Salaires des enseignants +20 % sur le quinquennat", () => P.Horizons.enseignants.pct * unPourCentEnseignants(), 1 / P.Horizons.enseignants.ans),
     hors("Horizons", P.Horizons.classes.texte, "Classes réduites en maternelle et primaire", "le texte ne donne pas le nombre d'élèves visé, et aucun autre texte du parti ne le donne"),
     ligne("Horizons", P.Horizons.soignants.texte, "10 000 infirmiers en pratique avancée", () => dixMilleSoignants() * (P.Horizons.soignants.postes / 10000), 1 / P.Horizons.soignants.ans),
