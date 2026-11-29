@@ -192,7 +192,9 @@ def finances_publiques(e, smic, cible, grille):
                  - (c["apres"]["impotRevenu"] - c["avant"]["impotRevenu"]) for k, c in menages.items()}
 
     # bas: within-quarter spillover, couple household; central: one-year spillover, mean household;
-    # haut (adverse): no spillover, single household, plus the Kramarz and Philippon job losses.
+    # haut (adverse): no spillover, single household. The Kramarz and Philippon job losses are computed on the
+    # adverse scenario as a sensitivity outside the range: the figures come from the working paper, and the
+    # published JPubE text has not been read (gate rule R8, the same as the pension lines).
     scenarios = {"bas": ("haut", "couple", False), "central": ("central", None, False), "haut": ("bas", "seul", True)}
     res = {}
     for hyp, (diff, menage, emplois_perdus) in scenarios.items():
@@ -220,7 +222,7 @@ def finances_publiques(e, smic, cible, grille):
                     n = p * k["probaSortie"] * -k["elasticite"] * (a1["cout"] / a0["cout"] - 1)
                     emplois += n
                     perte_emplois += n * 12 * (a1["prelevements"] + are_mensuelle(apres, a1["brut"], instant)) / 1e9
-        cout = -prelev + transferts + public + perte_emplois
+        cout = -prelev + transferts + public
         res[hyp] = {"cout": cout, "prelevements": prelev, "allegements": allegement, "transferts": transferts,
                     "remunerationsPubliques": public, "emploisPerdus": emplois, "coutEmplois": perte_emplois, "releves": releves}
     return {"smicHoraire2027": round(s0, 4), "smicHoraireCible": s1, "hausseSmic": round(d_smic, 4),

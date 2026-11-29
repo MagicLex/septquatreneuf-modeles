@@ -748,7 +748,7 @@ export const SMIC = {
         "releves": 2035440.0
       },
       "haut": {
-        "cout": -3.017,
+        "cout": -4.139,
         "prelevements": 2.764,
         "allegements": -1.267,
         "transferts": -1.421,
@@ -804,7 +804,7 @@ export const ENTREES = {
       "url": "https://www.banque-france.fr/system/files/2023-04/wp_720.pdf"
     },
     "kramarzPhilippon2001": {
-      "titre": "F. Kramarz et T. Philippon, « The impact of differential payroll tax subsidies on minimum wage employment », Journal of Public Economics 82(1), 2001, p. 115-146 (version IZA DP 219, tableau 1) : de 1990 à 1992, probabilité d'être sans emploi un an après de 0,16 pour les salariés rattrapés par la hausse du coût minimum, élasticité différentielle de −1,64",
+      "titre": "F. Kramarz et T. Philippon, The impact of differential payroll tax subsidies on minimum wage employment, document de travail IZA DP 219 (2000), tableau 1, p. 25 : de 1990 à 1992, probabilité d'être sans emploi un an après de 0,16 pour les salariés rattrapés par la hausse du coût minimum, élasticité différentielle de −1,64. Version publiée : Journal of Public Economics 82(1), 2001, p. 115-146, non lue",
       "url": "https://repub.eur.nl/pub/830/rm0006.pdf"
     },
     "jo20261020": {
