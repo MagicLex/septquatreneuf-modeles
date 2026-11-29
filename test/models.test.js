@@ -1278,6 +1278,24 @@ test("programme 2027 : chaque ligne fiscale chiffrée a un instrument Mésange, 
   }
 });
 
+test("programme 2027 : chaque ligne de chaque parti a sa rubrique dans SUJET_2027, null ou une clé de SUJETS", async () => {
+  const { programme2027 } = await import("../models/programme2027.js");
+  const { SUJET_2027 } = await import("../data/lignes2027.js");
+  const { PARTIS, SUJETS } = await import("../data/partis.js");
+  let n = 0;
+  for (const { court } of PARTIS) {
+    const prog = programme2027(court);
+    for (const x of [...prog.depenses, ...prog.financements, ...prog.nonChiffrees]) {
+      n++;
+      assert.notEqual(x.sujet, undefined, `${court} : ${x.poste ?? x.mesure} sans entrée dans SUJET_2027`);
+      assert.ok(x.sujet === null || x.sujet in SUJETS, `${court} : ${x.poste ?? x.mesure} -> ${x.sujet}`);
+    }
+  }
+  assert.ok(n >= 80, `${n} lignes`);
+  for (const v of Object.values(SUJET_2027)) assert.ok(v === null || v in SUJETS, v);
+  assert.equal(programme2027("PS").depenses.concat(programme2027("PS").financements).find((x) => x.cle.endsWith(":csg")).sujet, "csg");
+});
+
 test("programme 2027 : lignes chiffrées de LFI rangées comme en 2024, solde en somme des bornes, mesures sans chiffre listées", async () => {
   const { programme2027 } = await import("../models/programme2027.js");
   const p = programme2027("LFI");

@@ -9,7 +9,7 @@ import { lignesPartis as lignesFonctionPublique } from "./fonctionpublique.js";
 import { lignesPartis as lignesEconomies } from "./economiesrn.js";
 import { lignesPartis as lignesResiduels } from "./residuels.js";
 import { FISCALITE, ENTREES as ENTREES_FISC } from "../data/fiscalite.js";
-import { NON_CHIFFREES_2027, LIBELLES_FISCAUX_HORS } from "../data/lignes2027.js";
+import { NON_CHIFFREES_2027, LIBELLES_FISCAUX_HORS, SUJET_2027 } from "../data/lignes2027.js";
 
 // Fiscalité : un montant est une recette, sauf les prestations, les baisses d'impôt et la suppression de la CVAE
 // (coûts). Une recette négative sur toute sa fourchette est une perte de recette, donc un coût.
@@ -59,16 +59,19 @@ export function lignes2027(parti) {
   ];
 }
 
+// Identité d'une ligne, clé de SUJET_2027.
+export const idLigne = (l) => (l.modele === "fiscalite" ? `fiscalite:${l.cle.split(":")[2]}` : `${l.modele}:${l.mesure}`);
+
 export function programme2027(parti) {
   const L = lignes2027(parti);
   const chiffrees = L.filter((l) => l.md != null);
-  const poste = (l, s) => ({ poste: l.mesure, md: s * l.md, bas: s * (s > 0 ? l.bas : l.haut), haut: s * (s > 0 ? l.haut : l.bas), cat: l.cat, modele: l.modele, cle: l.cle });
+  const poste = (l, s) => ({ poste: l.mesure, md: s * l.md, bas: s * (s > 0 ? l.bas : l.haut), haut: s * (s > 0 ? l.haut : l.bas), cat: l.cat, modele: l.modele, cle: l.cle, sujet: SUJET_2027[idLigne(l)] });
   const depenses = chiffrees.filter((l) => l.md > 0).map((l) => poste(l, 1));
   const financements = chiffrees.filter((l) => l.md <= 0).map((l) => poste(l, -1));
   const somme = (k) => chiffrees.reduce((s, l) => s + l[k], 0);
   const nonChiffrees = [
-    ...L.filter((l) => l.md == null).map((l) => ({ mesure: l.mesure, modele: l.modele, raison: l.raison })),
-    ...(NON_CHIFFREES_2027[parti] ?? []),
+    ...L.filter((l) => l.md == null).map((l) => ({ mesure: l.mesure, modele: l.modele, raison: l.raison, sujet: SUJET_2027[idLigne(l)] })),
+    ...(NON_CHIFFREES_2027[parti] ?? []).map((l) => ({ ...l, sujet: SUJET_2027[`nonChiffree:${l.mesure}`] })),
   ];
   return {
     court: parti,
