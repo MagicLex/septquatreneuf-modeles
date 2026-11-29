@@ -24,9 +24,9 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 50,2, NFP 159,8", () => {
+test("solde statique : RN 50,2, NFP 160,2", () => {
   proche(soldeStatique(RN), 50.18, 0.005);
-  proche(soldeStatique(NFP), 159.75, 0.005);
+  proche(soldeStatique(NFP), 160.15, 0.005);
 });
 
 test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,6", () => {
@@ -35,10 +35,10 @@ test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,6", () => {
   proche(r.deficit, 18.55, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,8, NFP 67,7", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,8, NFP 68,0", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
   proche(simuler(RN, h).deficit, 22.78, 0.005);
-  proche(simuler(NFP, h).deficit, 67.70, 0.005);
+  proche(simuler(NFP, h).deficit, 67.96, 0.005);
 });
 
 test("le multiplicateur neutre annule bien le déficit", () => {
@@ -131,10 +131,10 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 21,2, NFP 63,7, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 21,2, NFP 63,8, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
   proche(r.RN.mediane, 21.17, 0.01);
-  proche(r.NFP.mediane, 63.71, 0.01);
+  proche(r.NFP.mediane, 63.81, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
 

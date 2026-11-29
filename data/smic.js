@@ -15,6 +15,10 @@ export const SMIC = {
       "moisEnVigueur2027": 12,
       "smicHoraireCible": 13.3264,
       "smicNetCible": 1600.0,
+      "haussePoint": {
+        "valeur": 0.1,
+        "source": "programmeNFP"
+      },
       "grille": {
         "seul": {
           "nom": "Personne seule",
@@ -736,30 +740,30 @@ export const SMIC = {
         "allegements2025Experts": 76.8,
         "hypotheses": {
           "bas": {
-            "cout": -6.993,
+            "cout": -6.512,
             "prelevements": 4.868,
             "allegements": -1.983,
-            "transferts": -2.125,
+            "transferts": -1.644,
             "remunerationsPubliques": 0.0,
             "emploisPerdus": 0.0,
             "coutEmplois": 0.0,
             "releves": 2035440.0
           },
           "central": {
-            "cout": -4.715,
+            "cout": -4.344,
             "prelevements": 2.942,
             "allegements": -1.343,
-            "transferts": -1.773,
+            "transferts": -1.402,
             "remunerationsPubliques": 0.0,
             "emploisPerdus": 0.0,
             "coutEmplois": 0.0,
             "releves": 2035440.0
           },
           "haut": {
-            "cout": -4.139,
+            "cout": -3.878,
             "prelevements": 2.764,
             "allegements": -1.267,
-            "transferts": -1.421,
+            "transferts": -1.16,
             "remunerationsPubliques": 0.046,
             "emploisPerdus": 51257.831,
             "coutEmplois": 1.122,
@@ -837,7 +841,11 @@ export const ENTREES = {
         "net": 1600
       },
       "effet": null,
-      "source": "programmeNFP"
+      "source": "programmeNFP",
+      "haussePoint": {
+        "valeur": 0.1,
+        "source": "programmeNFP"
+      }
     }
   },
   "zone": "zone_2",
@@ -1038,7 +1046,6 @@ export const ENTREES = {
       "source": "jo20261020",
       "indiceMinimum2027": 372,
       "pointMensuel": 4.92278,
-      "haussePointNfp": 0.1,
       "agentsPresMinimum": 400000,
       "tauxEmployeur": 0.4
     },

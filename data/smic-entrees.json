@@ -64,7 +64,11 @@
         "net": 1600
       },
       "effet": null,
-      "source": "programmeNFP"
+      "source": "programmeNFP",
+      "haussePoint": {
+        "valeur": 0.1,
+        "source": "programmeNFP"
+      }
     }
   },
   "zone": "zone_2",
@@ -265,7 +269,6 @@
       "source": "jo20261020",
       "indiceMinimum2027": 372,
       "pointMensuel": 4.92278,
-      "haussePointNfp": 0.1,
       "agentsPresMinimum": 400000,
       "tauxEmployeur": 0.4
     },

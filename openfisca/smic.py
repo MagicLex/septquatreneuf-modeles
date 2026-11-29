@@ -106,6 +106,9 @@ def valider(cle, s):
         raise ValueError(f"scénario {cle} : la cible porte exactement une clé, net ou brut, pas {sorted(cible)}")
     if not s.get("source"):
         raise ValueError(f"scénario {cle} : source absente")
+    point = s.get("haussePoint")
+    if point is not None and not (isinstance(point.get("valeur"), (int, float)) and point.get("source")):
+        raise ValueError(f"scénario {cle} : haussePoint porte une valeur et une source")
     effet = s.get("effet")
     if effet is not None and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", effet):
         raise ValueError(f"scénario {cle} : effet {effet!r} n'est pas un mois AAAA-MM")
@@ -190,7 +193,7 @@ def are_mensuelle(tbs, brut, instant):
     return jour * 30.42
 
 
-def finances_publiques(e, smic, cible, grille, vigueur=12):
+def finances_publiques(e, smic, cible, grille, vigueur=12, hausse_point=0.0):
     f = e["financesPubliques"]
     mois, instant = "2027-06", "2027-06-01"
     effectif = f["eqtp2025Milliers"]["valeur"] * 1000
@@ -214,9 +217,15 @@ def finances_publiques(e, smic, cible, grille, vigueur=12):
     t25 = travailleurs(TBS, bruts25, "2025-06", bandeaux=True)
     reduction2025 = sum(w * effectif * 12 * t["allegement"] for (_, w), t in zip(cel, t25)) / 1e9
 
-    menages = {k: g["cas"][-1] for k, g in grille.items()}
-    transfert = {k: sum(c["apres"][p] - c["avant"][p] for p in ("primeActivite", "aideLogement", "prestationsFamiliales", "rsa"))
-                 - (c["apres"]["impotRevenu"] - c["avant"]["impotRevenu"]) for k, c in menages.items()}
+    # Household transfers per raised worker, full time, from the 2027 forecast s0 to s1 at 2027 rules: the same
+    # base as every other term, so a target at s0 gives 0. The household grid (2026 Smic) is for display only.
+    transfert = {}
+    for k, menage in e["menages"].items():
+        loyer = grille[k]["loyer"]
+        av = simuler(avec_smic(s0), menage, s0 * HEURES, 1, mois, loyer, e["zone"])
+        ap = simuler(apres, menage, s1 * HEURES, 1, mois, loyer, e["zone"])
+        transfert[k] = sum(ap[p] - av[p] for p in ("primeActivite", "aideLogement", "prestationsFamiliales", "rsa")) \
+            - (ap["impotRevenu"] - av["impotRevenu"])
 
     # bas: within-quarter spillover, couple household; central: one-year spillover, mean household;
     # haut (adverse): no spillover, single household. The Kramarz and Philippon job losses are computed on the
@@ -226,9 +235,6 @@ def finances_publiques(e, smic, cible, grille, vigueur=12):
     res = {}
     termes = ("cout", "prelevements", "allegements", "transferts", "remunerationsPubliques", "emploisPerdus", "coutEmplois", "releves")
     for hyp, (diff, menage, emplois_perdus) in scenarios.items():
-        if s1 == s0:
-            res[hyp] = dict.fromkeys(termes, 0.0)
-            continue
         nouveaux = []
         for x, b in zip(x0, avant):
             if x < 1:
@@ -239,12 +245,14 @@ def finances_publiques(e, smic, cible, grille, vigueur=12):
         poids = [w * effectif for _, w in cel]
         prelev = sum(p * 12 * (b["prelevements"] - a["prelevements"]) for p, a, b in zip(poids, t0, t1)) / 1e9
         allegement = sum(p * 12 * (b["allegement"] - a["allegement"]) for p, a, b in zip(poids, t0, t1)) / 1e9
-        releves = sum(p for p, x in zip(poids, x0) if x < s1 / s0)
+        releves = sum(p for p, x in zip(poids, x0) if x < s1 / s0) if s1 > s0 else 0.0
         tr = (transfert["couple"] + transfert["seul"]) / 2 if menage is None else transfert[menage]
         transferts = releves * 12 * tr / 1e9
+        # Minimum public pay: the party's point rise first (costed on its own line), then the Smic. The Smic line
+        # pays only the gap its rise opens above minimum index pay at that point, so no rise costs 0.
         a = f["agentsPublics"]
-        ecart_public = max(0.0, s1 * HEURES - a["indiceMinimum2027"] * a["pointMensuel"] * (1 + a["haussePointNfp"]))
-        public = a["agentsPresMinimum"] * ecart_public * 12 * (1 + a["tauxEmployeur"]) / 1e9 if hyp == "haut" else 0.0
+        ecart = lambda s: max(0.0, s * HEURES - a["indiceMinimum2027"] * a["pointMensuel"] * (1 + hausse_point))
+        public = a["agentsPresMinimum"] * (ecart(s1) - ecart(s0)) * 12 * (1 + a["tauxEmployeur"]) / 1e9 if hyp == "haut" else 0.0
         emplois, perte_emplois = 0.0, 0.0
         if emplois_perdus:
             k = f["kramarzPhilippon"]
@@ -285,9 +293,11 @@ def scenario(e, cle, s, smic, mois):
     cible = max(horaire_scenario(s["cible"], mois, smic), smic)
     grille = grille_menages(e, smic, cible, mois)
     vigueur = mois_en_vigueur(s.get("effet"))
+    point = s["haussePoint"]["valeur"] if "haussePoint" in s else 0.0
     return {"cible": s["cible"], "effet": s.get("effet"), "source": s["source"], "moisEnVigueur2027": vigueur,
             "smicHoraireCible": cible, "smicNetCible": round(net_temps_plein(avec_smic(cible), cible, mois), 2),
-            "grille": grille, "financesPubliques": finances_publiques(e, smic, cible, grille, vigueur)}
+            "haussePoint": s.get("haussePoint"),
+            "grille": grille, "financesPubliques": finances_publiques(e, smic, cible, grille, vigueur, point)}
 
 
 def main():

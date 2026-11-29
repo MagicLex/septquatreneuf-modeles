@@ -70,17 +70,44 @@ def test_cible_brute_egale_cible_nette_sur_le_smic_nfp():
     n = s["scenarios"][NFP]
     horaire = smic.horaire_scenario({"brut": n["smicHoraireCible"] * smic.HEURES}, s["mois"], s["smicHoraire"])
     assert abs(horaire - n["smicHoraireCible"]) < 1e-9
-    f = smic.finances_publiques(e, s["smicHoraire"], horaire, n["grille"], n["moisEnVigueur2027"])
+    f = smic.finances_publiques(e, s["smicHoraire"], horaire, n["grille"], n["moisEnVigueur2027"], n["haussePoint"]["valeur"])
     for hyp, d in n["financesPubliques"]["hypotheses"].items():
         for k, v in d.items():
             assert abs(f["hypotheses"][hyp][k] - v) < 1e-6, (hyp, k)
 
 
-def test_cible_sous_le_smic_prevu_coute_zero():
+def test_cout_tend_vers_zero_pres_du_smic_prevu():
+    # Every term has the 2027 forecast s0 as base: at s0 the cost is 0, and it shrinks with the rise.
     s = lire((smic.RACINE / "data" / "smic.js").read_text())
     e = json.loads(smic.ENTREES.read_text())
     n = s["scenarios"][NFP]
-    f = smic.finances_publiques(e, s["smicHoraire"], s["smicHoraire"], n["grille"])
-    assert f["hausseSmic"] == 0
-    for d in f["hypotheses"].values():
-        assert d["cout"] == 0 and d["emploisPerdus"] == 0
+    # The unrounded forecast, as finances_publiques computes it (the stored smicHoraire2027 is rounded to 4 decimals).
+    s0 = s["smicHoraire"] * (1 + e["financesPubliques"]["revalorisationSmic2027"]["valeur"])
+    point = n["haussePoint"]["valeur"]
+    a_s0 = smic.finances_publiques(e, s["smicHoraire"], s0, n["grille"], 12, point)
+    for d in a_s0["hypotheses"].values():
+        assert all(v == 0 for v in d.values()), d
+    precedent = None
+    for eps in (0.02, 0.002):
+        f = smic.finances_publiques(e, s["smicHoraire"], s0 * (1 + eps), n["grille"], 12, point)["hypotheses"]
+        ampleur = abs(f["central"]["cout"]) + abs(f["central"]["transferts"]) + abs(f["haut"]["remunerationsPubliques"])
+        if precedent is not None:
+            assert ampleur < precedent / 5, (eps, ampleur, precedent)
+        precedent = ampleur
+    assert precedent < 0.5
+
+
+def test_point_nfp_avant_le_smic():
+    # NFP 2024: the 10 % point rise brings minimum index pay above the 2027 forecast, so the public term is the
+    # gap the Smic opens above it, +0,046 Md€ at the high bound (gate ruling on smic-scenarios-df8f0d8).
+    s = lire((smic.RACINE / "data" / "smic.js").read_text())
+    n = s["scenarios"][NFP]
+    assert n["haussePoint"] == {"valeur": 0.1, "source": "programmeNFP"}
+    h = n["financesPubliques"]["hypotheses"]
+    assert h["haut"]["remunerationsPubliques"] == 0.046
+    assert h["central"]["remunerationsPubliques"] == 0 and h["bas"]["remunerationsPubliques"] == 0
+
+
+def test_hausse_de_point_mal_formee_arrete_le_calcul():
+    with pytest.raises(ValueError):
+        smic.valider("X:y", {"cible": {"net": 1600}, "effet": None, "source": "s", "haussePoint": {"valeur": 0.1}})
