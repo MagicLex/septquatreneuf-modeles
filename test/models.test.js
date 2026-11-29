@@ -779,12 +779,18 @@ test("immigration : asile par habitant, France 220,2 pour 100 000, 8e de l'UE ; 
   assert.equal(a.rangFrance, 8);
 });
 
-test("immigration : OCDE en Md€ au PIB 2025, de -25,4 à +30,5 Md€", async () => {
+test("immigration : OCDE en Md€ au PIB 2025, de -25,4 à +30,5 Md€ ; études françaises de -14,66 à +1,5 Md€", async () => {
   const im = await import("../models/immigration.js");
   const o = Object.fromEntries(im.ocde().map((x) => [x.cle, x.md]));
   proche(o.C2, -25.4, 0.05);
   proche(o.A, 30.5, 0.05);
-  proche(im.etudesFr().haut, 15.0, 0.05);
+  proche(im.etudesFr().bas, -14.66, 0.01);
+  proche(im.etudesFr().haut, 1.5, 0.01);
+});
+
+test("immigration : études françaises, CEPII tableau 4 (1979 à 2011), de -0,49 à +0,05 % du PIB", async () => {
+  const D = await import("../data/immigration.js");
+  assert.deepEqual([D.ETUDES_FR.bas, D.ETUDES_FR.haut, D.ETUDES_FR.periode], [-0.49, 0.05, "1979-2011"]);
 });
 
 test("immigration : séries cohérentes (titres, sources connues)", async () => {
@@ -1125,4 +1131,44 @@ test("fraude fiscale : aucune classe additionnée, chaque ligne du graphique de 
     if (l.classe === "nonPublie") assert.equal(l.valeur, null);
   }
   assert.equal(lignes.filter((l) => l.classe === "nonPublie").length, 3);
+});
+
+test("immigration-economie : Nations unies 2024, monde 2,9 % en 1990 et 3,7 % en 2024, France 10,3 % et 13,8 %", async () => {
+  const ie = await import("../models/immigration-economie.js");
+  const m = ie.migrants();
+  proche(m.debut.monde, 2.889, 0.001);
+  proche(m.fin.monde, 3.725, 0.001);
+  proche(m.debut.france, 10.335, 0.001);
+  proche(m.fin.france, 13.805, 0.001);
+  assert.deepEqual(m.effectifs, { monde: [153916063, 304021813], france: [5890023, 9186757] });
+});
+
+test("immigration-economie : CEPII tableau 4, contribution nette des immigrés de -0,49 à +0,05 % du PIB, négative 6 années sur 7", async () => {
+  const ie = await import("../models/immigration-economie.js");
+  const c = ie.contributions();
+  assert.deepEqual([c.bas, c.haut, c.negatives, c.n], [-0.49, 0.05, 6, 7]);
+  assert.deepEqual(c.annees.map((x) => x.annee), [1979, 1984, 1989, 1995, 2001, 2006, 2011]);
+});
+
+test("immigration-economie : d'Albis et al. tableau 1, PIB par habitant +0,17 à +0,32 %, chômage -0,16 à -0,12 point aux horizons 0 à 2", async () => {
+  const ie = await import("../models/immigration-economie.js");
+  const r = ie.reponses(), a = ie.reponses("asile");
+  assert.deepEqual(r.pib.fourchette, [0.17, 0.32]);
+  assert.deepEqual(r.chomage.fourchette, [-0.16, -0.12]);
+  assert.deepEqual(r.solde.fourchette, [0.11, 0.11]);
+  assert.equal(a.pib.fourchette, null);
+  assert.deepEqual(a.chomage.fourchette, [-0.21, -0.08]);
+});
+
+test("immigration-economie : effets publiés sur les salaires (Hunt, Edo, Ortega et Verdugo), sources connues", async () => {
+  const ie = await import("../models/immigration-economie.js");
+  const D = await import("../data/immigration-economie.js");
+  const t = ie.travail();
+  assert.equal(t.lignes.length, 3);
+  assert.match(t.lignes[0].effet, /\+0,3 point au plus/);
+  assert.match(t.lignes[0].effet, /jusqu'à -1,3 %/);
+  assert.match(t.lignes[1].effet, /1976/);
+  assert.match(t.lignes[2].effet, /\+3,3 %/);
+  for (const k of [...D.TRAVAIL.map((x) => x.source), D.MIGRANTS_MONDE.source, D.DALBIS2018.source, D.EXERGUE.source, "chojnicki2013"]) assert.ok(D.SOURCES_IMMIGRATION_ECONOMIE[k], `source inconnue : ${k}`);
+  assert.equal(D.CEPII_T4.source, "cepii2018");
 });

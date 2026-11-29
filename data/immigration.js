@@ -1,6 +1,8 @@
 // Immigration et asile en chiffres. Chaque objet porte sa source (clé de SOURCES, data/programmes.js).
 // Une série vient d'un seul document ; le chiffre divergent d'un autre document est dans `ecart`.
 
+import { CEPII_T4 } from "./immigration-economie.js";
+
 // Insee, population immigrée et étrangère, milliers et % de la population.
 // Métropole jusqu'en 1982, France hors Mayotte de 1990 à 2013, avec Mayotte depuis 2014.
 // 2024 et 2025 provisoires ; rupture de série en 2024 (nouveau protocole de recensement).
@@ -170,8 +172,14 @@ export const EMPLOI = {
 // A : postes individuels seuls ; B : plus les biens publics congestibles par tête ; C2 : plus les biens publics purs (défense, dette).
 export const OCDE = { source: "ocdeIMO2021", periode: "2006-2018", A: 1.02, B: 0.25, C2: -0.85 };
 
-// Études françaises : contribution nette « généralement comprise entre ± 0,5 % du PIB ».
-export const ETUDES_FR = { source: ["caeFocus72", "cepii2018"], bas: -0.5, haut: 0.5 };
+// Études françaises : contribution nette des immigrés, plus basse et plus haute des sept années du CEPII (1979 à 2011),
+// en % du PIB. La synthèse du CAE l'écrit « ± 0,5 % du PIB » ; aucune année n'atteint +0,5.
+export const ETUDES_FR = {
+  source: [CEPII_T4.source],
+  periode: `${CEPII_T4.annees[0]}-${CEPII_T4.annees.at(-1)}`,
+  bas: Math.min(...CEPII_T4.immigres.pib),
+  haut: Math.max(...CEPII_T4.immigres.pib),
+};
 
 // PIB 2024 aux prix courants, Md€ : base des conversions vers 2027 (models/residuels.js, models/servicespublics.js).
 export const PIB_2024 = { annee: 2024, md: 2935.2362, source: "eurostatPib" };
