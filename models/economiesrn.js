@@ -2,7 +2,7 @@
 //
 //   RSA = RSA_2027 · f · u            bas u = 0,5 ; haut u = 1 et prime d'activité, ASS à la même part f
 //   AME = AME_2027 · (1 − k)          bas : crédits du PLF 2027 et k = 0,8 ; haut : k = 0,5
-//   Audiovisuel = (FT + RF) · φ       φ part privatisée en 2027
+//   Audiovisuel = Σ avances hors France Médias Monde · φ       φ part privatisée en 2027
 // Une dépense d'une année passée est portée en 2027 à part de PIB constante (hypothèse 749).
 
 import { DONNEES as D } from "../data/economiesrn.js";
@@ -28,7 +28,7 @@ export const ame = () =>
 
 export const audiovisuel = () => {
   const a = D.audiovisuel;
-  const base = (a.franceTelevisions + a.radioFrance) / 1000;
+  const base = Object.values(a.perimetre).reduce((t, x) => t + x, 0) / 1000;
   return { bas: base * a.partPrivatisee.bas, central: base * a.partPrivatisee.central, haut: base * a.partPrivatisee.haut };
 };
 

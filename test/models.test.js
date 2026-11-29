@@ -23,20 +23,20 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 49,4, NFP 160,7", () => {
-  proche(soldeStatique(RN), 49.42, 0.005);
+test("solde statique : RN 48,9, NFP 160,7", () => {
+  proche(soldeStatique(RN), 48.92, 0.005);
   proche(soldeStatique(NFP), 160.72, 0.005);
 });
 
-test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,4", () => {
+test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,0", () => {
   const r = simuler(RN);
-  proche(r.dPIB, 68.97, 0.005);
-  proche(r.deficit, 18.38, 0.005);
+  proche(r.dPIB, 68.77, 0.005);
+  proche(r.deficit, 17.97, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,5, NFP 70,7", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,2, NFP 70,7", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
-  proche(simuler(RN, h).deficit, 22.48, 0.005);
+  proche(simuler(RN, h).deficit, 22.16, 0.005);
   proche(simuler(NFP, h).deficit, 70.70, 0.005);
 });
 
@@ -44,11 +44,11 @@ test("le multiplicateur neutre annule bien le déficit", () => {
   for (const p of [RN, NFP]) proche(simuler(p, { mult: multiplicateurNeutre(p) }).deficit, 0, 1e-9);
 });
 
-test("sur 1 000 € de coût RN : 87 immigration, 109 autres, 804 reste, 100 cases", () => {
+test("sur 1 000 € de coût RN : 87 immigration, 117 autres, 795 reste, 100 cases", () => {
   const [im, au, re] = sur1000(RN);
   proche(im.euros, 87.5, 0.1);
-  proche(au.euros, 108.9, 0.1);
-  proche(re.euros, 803.6, 0.1);
+  proche(au.euros, 117.1, 0.1);
+  proche(re.euros, 795.4, 0.1);
   assert.equal(im.cases + au.cases + re.cases, 100);
 });
 
@@ -114,9 +114,9 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 20,1, NFP 59,6, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 19,9, NFP 59,6, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
-  proche(r.RN.mediane, 20.10, 0.01);
+  proche(r.RN.mediane, 19.93, 0.01);
   proche(r.NFP.mediane, 59.57, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
@@ -354,7 +354,7 @@ test("retraites : durée à 160 trimestres, terme de la Cour au haut de fourchet
   proche(m.systeme.haut, r.abrogationRN().haut + d.systeme, 1e-12);
 });
 
-test("économies RN : entrées citées (Drees 12 218, Cnaf 15,6 %, AME 1 340 et 1 137,3, hôpital 61,5 %, FT 2 378,65, RF 645,6)", async () => {
+test("économies RN : entrées citées (Drees 12 218, Cnaf 15,6 %, AME 1 340 et 1 137,3, hôpital 61,5 %, audiovisuel hors France Médias Monde 3 509,52)", async () => {
   const { DONNEES: E } = await import("../data/economiesrn.js");
   assert.equal(E.rsa.depenses2023, 12218);
   assert.deepEqual(E.rsa.autres2023, { primeActivite: 10545, ass: 1727 });
@@ -363,11 +363,13 @@ test("économies RN : entrées citées (Drees 12 218, Cnaf 15,6 %, AME 1 340 et 
   assert.equal(E.ame.droitCommun2025, 1340);
   assert.equal(E.ame.credits2027, 1137.3);
   assert.equal(E.ame.partGardee.central, 0.615);
-  assert.equal(E.audiovisuel.franceTelevisions, 2378.65);
-  assert.equal(E.audiovisuel.radioFrance, 645.6);
+  assert.deepEqual(E.audiovisuel.perimetre, { franceTelevisions: 2378.65, radioFrance: 645.6, arteFrance: 298.11, ina: 102.92, tv5Monde: 84.24 });
+  // Sénat, PLF 2027 : total 3 816,51 M€ moins France Médias Monde 306,98, au centime d'arrondi près.
+  proche(Object.values(E.audiovisuel.perimetre).reduce((t, x) => t + x, 0), 3816.51 - E.audiovisuel.franceMediasMonde, 0.011);
+  assert.ok(!("franceMediasMonde" in E.audiovisuel.perimetre));
 });
 
-test("économies RN 2027 : RSA 1,59, AME 0,54, France Télévisions et Radio France 3,02 Md€, fourchettes ordonnées", async () => {
+test("économies RN 2027 : RSA 1,59, AME 0,54, audiovisuel hors France Médias Monde 3,51 Md€, fourchettes ordonnées", async () => {
   const m = await import("../models/economiesrn.js");
   const { DONNEES: E } = await import("../data/economiesrn.js");
   const r = m.mesures();
@@ -376,8 +378,8 @@ test("économies RN 2027 : RSA 1,59, AME 0,54, France Télévisions et Radio Fra
   proche(r.rsa.bas, rsa27 * 0.156 * 0.5, 1e-9);
   proche(r.ame.central, (m.ame2027() * (1 - 0.615)) / 1000, 1e-9);
   proche(r.ame.bas, (1137.3 * 0.2) / 1000, 1e-9);
-  proche(r.audiovisuel.central, 3.02425, 1e-9);
-  proche(r.audiovisuel.bas, 3.02425 / 2, 1e-9);
+  proche(r.audiovisuel.central, 3.50952, 1e-9);
+  proche(r.audiovisuel.bas, 3.50952 / 2, 1e-9);
   proche(r.rsa.central, 1.59, 0.005);
   proche(r.rsa.haut, 4.24, 0.005);
   proche(r.ame.central, 0.54, 0.005);
@@ -387,7 +389,7 @@ test("économies RN 2027 : RSA 1,59, AME 0,54, France Télévisions et Radio Fra
 test("économies RN : lignes de programmes.js = modèle, chiffres Montaigne étiquetés, allocations familiales non comptées deux fois", async () => {
   const r = (await import("../models/economiesrn.js")).mesures();
   const f = PROGRAMMES.RN.financements;
-  for (const [k, poste] of [["rsa", "RSA réservé aux étrangers ayant 5 ans de travail"], ["ame", "AME remplacée par une aide d'urgence vitale"], ["audiovisuel", "Privatisation de France Télévisions et Radio France"]]) {
+  for (const [k, poste] of [["rsa", "RSA réservé aux étrangers ayant 5 ans de travail"], ["ame", "AME remplacée par une aide d'urgence vitale"], ["audiovisuel", "Privatisation de l'audiovisuel public hors France Médias Monde"]]) {
     const l = f.find((x) => x.poste === poste);
     assert.equal(l.modele, "economiesrn");
     proche(l.md, r[k].central, 0.05);

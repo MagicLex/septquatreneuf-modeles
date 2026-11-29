@@ -35,9 +35,9 @@ export const SOURCES_ECONOMIES_RN = {
     titre: "Sénat, commission des finances, note de présentation Médias, livre et industries culturelles et Avances à l'audiovisuel public, PLF 2027, p. 41",
     url: "https://www.senat.fr/fileadmin/cru-1792598966/Commissions/Finances/2026-2027/PLF_2027/NP/NP_MLIC_AAP_2027.pdf",
   },
-  amendementII1252: {
-    titre: "Assemblée nationale, PLF 2025, amendement d'appel n° II-1252, M. Clavet et le groupe Rassemblement National, 4 novembre 2024 : privatisation de France Télévisions et de Radio France",
-    url: "https://www.assemblee-nationale.fr/dyn/17/amendements/0324C/AN/1252.pdf",
+  lemondeRN2024: {
+    titre: "Le Monde, 19 juin 2024, Législatives 2024 : le scénario du Rassemblement national pour la privatisation de l'audiovisuel public ne convainc pas le secteur ; propos du cabinet de Marine Le Pen, lus dans la citation de la fiche Institut Montaigne (citation seulement, aucun chiffre Montaigne repris), l'article étant réservé aux abonnés",
+    url: "https://www.lemonde.fr/economie/article/2024/06/19/legislatives-2024-le-scenario-du-rassemblement-national-pour-la-privatisation-de-l-audiovisuel-public-ne-convainc-pas-le-secteur_6241494_3234.html",
   },
   senatImmigration2027: {
     titre: "Sénat, commission des finances, note de présentation Immigration, asile et intégration, PLF 2027 (programme 303)",
@@ -83,13 +83,14 @@ export const DONNEES = {
     partGardee: { bas: 0.8, central: 0.615, haut: 0.5 },
   },
 
-  // Programme (programmeRN2024, p. 10) : « Privatiser l'audiovisuel public ». Périmètre (amendementII1252) :
-  // France Télévisions et Radio France, privatisation « progressive et structurée », avec des « phases transitoires ».
+  // Programme (programmeRN2024, p. 10) : « Privatiser l'audiovisuel public ». Périmètre (lemondeRN2024) : « le cabinet
+  // de Marine Le Pen précise : à part France Médias Monde (France 24, RFI et MCD) [...] tout le reste serait proposé
+  // à la vente ». Date : Jordan Bardella, France 3, 16 juin 2024, « à terme » (montaigneAudiovisuel).
   audiovisuel: {
-    // Avances 2027 (senatMedias2027, p. 41), M€.
-    franceTelevisions: 2378.65,
-    radioFrance: 645.6,
-    // Part privatisée en 2027 : entière au central (l'amendement supprime les deux crédits), moitié au bas.
+    // Avances 2027 (senatMedias2027, p. 41), M€ ; France Médias Monde (306,98) reste public.
+    perimetre: { franceTelevisions: 2378.65, radioFrance: 645.6, arteFrance: 298.11, ina: 102.92, tv5Monde: 84.24 },
+    franceMediasMonde: 306.98,
+    // Part privatisée en 2027 : entière au central (mesure sans date), moitié au bas (« à terme »).
     partPrivatisee: { bas: 0.5, central: 1, haut: 1 },
   },
 

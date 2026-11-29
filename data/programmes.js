@@ -272,7 +272,7 @@ export const PROGRAMMES = {
       { poste: IMMIGRATION, md: dixiemes(MONTAIGNE_ECO.immigration - MONTAIGNE.afFrancais.md - MONTAIGNE_ECO.rsa - MONTAIGNE_ECO.asile), cat: "depensePublique", phare: IMMIGRATION, immigration: true, residuel: true },
       { poste: "Allocations familiales réservées aux Français", md: FISCALITE.afFrancais.central, modele: "fiscalite", fiscalite: "afFrancais", mdMontaigne: MONTAIGNE.afFrancais.md, cat: "depensePublique", phare: true, immigration: true },
       // La synthèse Montaigne écrit 1,6 Md€ dans son texte et 2 Md€ dans son tableau.
-      { ...ligneEconomie("audiovisuel", "Privatisation de France Télévisions et Radio France", MONTAIGNE_ECO.audiovisuel.texte), mdTableauMontaigne: MONTAIGNE_ECO.audiovisuel.tableau },
+      { ...ligneEconomie("audiovisuel", "Privatisation de l'audiovisuel public hors France Médias Monde", MONTAIGNE_ECO.audiovisuel.texte), mdTableauMontaigne: MONTAIGNE_ECO.audiovisuel.tableau },
       { poste: "Suppression des ARS", md: MONTAIGNE_ECO.ars, cat: "depensePublique", chiffreMontaigne: true },
       // R1 : Montaigne 4,4 moins ses chiffres pour les postes sortis (ARS, AME).
       { poste: "Autres économies", md: dixiemes(MONTAIGNE_ECO.autresEconomies - MONTAIGNE_ECO.ars - MONTAIGNE_ECO.ame), cat: "depensePublique", residuel: true },
