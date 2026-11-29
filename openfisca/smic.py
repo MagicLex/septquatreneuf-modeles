@@ -1,11 +1,13 @@
-"""Household gain of the NFP Smic at 1 600 € net, by household and working time.
+"""Household gain and public-finance cost of each party's Smic target, by household and working time.
 
-Reads data/smic-entrees.json, runs OpenFisca-France with the Smic in force at
-`mois` and with the Smic raised so that a full-time month pays `smicNetCible`
-net, writes data/smic.js, a plain ES module the browser can import. Run from modeles/:
+Reads data/smic-entrees.json, where `scenarios` holds one target per party text, keyed "<party>:<text id>":
+a net or a gross monthly amount for a full-time month, the month it takes effect and its source. Runs
+OpenFisca-France with the Smic in force at `mois` and with the Smic each target sets, writes data/smic.js,
+a plain ES module the browser can import. Run from modeles/:
     .venv/bin/python openfisca/smic.py
 """
 import json
+import re
 from bisect import bisect_left
 from importlib.metadata import version
 from pathlib import Path
@@ -97,6 +99,30 @@ def net_temps_plein(tbs, horaire, mois):
     return float(SimulationBuilder().build_from_entities(tbs, case).calculate("salaire_net", mois)[0])
 
 
+def valider(cle, s):
+    """A scenario states exactly one monthly target, net or gross, a source, and an effective month or null."""
+    cible = s.get("cible", {})
+    if len(cible) != 1 or next(iter(cible)) not in ("net", "brut"):
+        raise ValueError(f"scénario {cle} : la cible porte exactement une clé, net ou brut, pas {sorted(cible)}")
+    if not s.get("source"):
+        raise ValueError(f"scénario {cle} : source absente")
+    effet = s.get("effet")
+    if effet is not None and not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", effet):
+        raise ValueError(f"scénario {cle} : effet {effet!r} n'est pas un mois AAAA-MM")
+
+
+def mois_en_vigueur(effet, annee=2027):
+    """Months of `annee` in force. A null effect means the text sets no date: 749 counts the whole year."""
+    if effet is None:
+        return 12
+    a, m = map(int, effet.split("-"))
+    return 12 if a < annee else 13 - m if a == annee else 0
+
+
+def horaire_scenario(cible, mois, smic):
+    return round(cible["brut"] / HEURES, 4) if "brut" in cible else horaire_cible(cible["net"], mois, smic)
+
+
 def horaire_cible(net, mois, smic):
     """Gross hourly Smic that pays `net` for a full-time month, by bisection on the Smic in force."""
     bas, haut = smic, 2 * smic
@@ -164,12 +190,13 @@ def are_mensuelle(tbs, brut, instant):
     return jour * 30.42
 
 
-def finances_publiques(e, smic, cible, grille):
+def finances_publiques(e, smic, cible, grille, vigueur=12):
     f = e["financesPubliques"]
     mois, instant = "2027-06", "2027-06-01"
     effectif = f["eqtp2025Milliers"]["valeur"] * 1000
     s0 = smic * (1 + f["revalorisationSmic2027"]["valeur"])
-    s1 = cible
+    # A target at or below the 2027 Smic forecast raises nothing: the cost is 0, never a cut.
+    s1 = max(cible, s0)
     d_smic = s1 / s0 - 1
     apres = avec_smic(s1)
     cel = cellules(f)
@@ -197,7 +224,11 @@ def finances_publiques(e, smic, cible, grille):
     # published JPubE text has not been read (gate rule R8, the same as the pension lines).
     scenarios = {"bas": ("haut", "couple", False), "central": ("central", None, False), "haut": ("bas", "seul", True)}
     res = {}
+    termes = ("cout", "prelevements", "allegements", "transferts", "remunerationsPubliques", "emploisPerdus", "coutEmplois", "releves")
     for hyp, (diff, menage, emplois_perdus) in scenarios.items():
+        if s1 == s0:
+            res[hyp] = dict.fromkeys(termes, 0.0)
+            continue
         nouveaux = []
         for x, b in zip(x0, avant):
             if x < 1:
@@ -225,17 +256,16 @@ def finances_publiques(e, smic, cible, grille):
         cout = -prelev + transferts + public
         res[hyp] = {"cout": cout, "prelevements": prelev, "allegements": allegement, "transferts": transferts,
                     "remunerationsPubliques": public, "emploisPerdus": emplois, "coutEmplois": perte_emplois, "releves": releves}
+        for k in termes:
+            if k not in ("emploisPerdus", "releves"):
+                res[hyp][k] *= vigueur / 12
     return {"smicHoraire2027": round(s0, 4), "smicHoraireCible": s1, "hausseSmic": round(d_smic, 4),
             "allegements2025Md": round(reduction2025, 2), "allegements2025Experts": r["allegements2025Md"],
             "hypotheses": {h: {k: round(v, 3) for k, v in d.items()} for h, d in res.items()}}
 
 
-def main():
-    e = json.loads(ENTREES.read_text())
-    mois, zone = e["mois"], e["zone"]
-    instant = f"{mois}-01"
-    smic = parametre(TBS, SMIC, instant)
-    cible = horaire_cible(e["smicNetCible"], mois, smic)
+def grille_menages(e, smic, cible, mois):
+    zone, instant = e["zone"], f"{mois}-01"
     apres = avec_smic(cible)
     grille = {}
     for cle, menage in e["menages"].items():
@@ -246,23 +276,38 @@ def main():
             ensuite = simuler(apres, menage, q * cible * HEURES, q, mois, loyer, zone)
             cas.append({"quotite": q, "avant": avant, "apres": ensuite})
         grille[cle] = {"nom": menage["nom"], "loyer": loyer, "cas": cas}
+    return grille
+
+
+def scenario(e, cle, s, smic, mois):
+    valider(cle, s)
+    # The household grid compares with the Smic in force at `mois`; a target below it is held at it, as in the cost.
+    cible = max(horaire_scenario(s["cible"], mois, smic), smic)
+    grille = grille_menages(e, smic, cible, mois)
+    vigueur = mois_en_vigueur(s.get("effet"))
+    return {"cible": s["cible"], "effet": s.get("effet"), "source": s["source"], "moisEnVigueur2027": vigueur,
+            "smicHoraireCible": cible, "smicNetCible": round(net_temps_plein(avec_smic(cible), cible, mois), 2),
+            "grille": grille, "financesPubliques": finances_publiques(e, smic, cible, grille, vigueur)}
+
+
+def main():
+    e = json.loads(ENTREES.read_text())
+    mois = e["mois"]
+    smic = parametre(TBS, SMIC, f"{mois}-01")
     sortie = {
         "openfiscaFrance": version("openfisca-france"),
         "mois": mois,
         "heuresTempsPlein": HEURES,
         "smicHoraire": smic,
-        "smicHoraireCible": cible,
         "smicNet": round(net_temps_plein(TBS, smic, mois), 2),
-        "smicNetCible": e["smicNetCible"],
-        "grille": grille,
+        "scenarios": {cle: scenario(e, cle, s, smic, mois) for cle, s in e["scenarios"].items()},
     }
-    sortie["financesPubliques"] = finances_publiques(e, smic, cible, grille)
     js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)
     SORTIE.write_text(
         "// Généré par openfisca/smic.py depuis data/smic-entrees.json. Ne pas éditer à la main.\n"
         f"export const SMIC = {js(sortie)};\n\nexport const ENTREES = {js(e)};\n"
     )
-    print(js({k: g["cas"][-1] for k, g in grille.items()}))
+    print(js({k: {m: g["cas"][-1] for m, g in s["grille"].items()} for k, s in sortie["scenarios"].items()}))
 
 
 if __name__ == "__main__":

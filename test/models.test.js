@@ -58,7 +58,7 @@ test("TVA énergie : 300 € TTC par mois rendent 36,25 €", () => {
 });
 
 test("Smic NFP : une personne seule à temps plein gagne 63,88 € par mois sur 122,05 € de salaire net", () => {
-  const g = smic.gainMensuel();
+  const g = smic.gainMensuel(smic.NFP_2024);
   proche(g.total, 63.88, 1e-9);
   proche(g.salaireNet, 122.05, 1e-9);
   proche(g.primeActivite, -49, 1e-9);
@@ -66,10 +66,26 @@ test("Smic NFP : une personne seule à temps plein gagne 63,88 € par mois sur 
 });
 
 test("Smic NFP : un seul Smic NFP sur le site, 1 600 € net (R3)", () => {
-  assert.equal(smic.SMIC.smicNetCible, 1600);
+  assert.equal(smic.scenario(smic.NFP_2024).cible.net, 1600);
   assert.equal(ENTREES_FISC.aah.cibleNfp, 1600);
   assert.equal(DONNEES_RETRAITES.smicNFP.net, 1600);
   for (const k of ["programmeNFP", "montaigneSmic", "smicJuin2026", "plafondsLoyers2025"]) assert.ok(SOURCES[k]?.url, k);
+});
+
+test("Smic : chaque scénario nomme une cible nette ou brute, sa source et ses mois de 2027 ; aucun scénario par défaut", () => {
+  const cles = Object.keys(smic.SMIC.scenarios);
+  assert.ok(cles.includes(smic.NFP_2024));
+  for (const k of cles) {
+    const s = smic.scenario(k);
+    assert.match(k, /^[^:]+:[^:]+$/);
+    assert.equal(Object.keys(s.cible).length, 1, k);
+    assert.ok(["net", "brut"].includes(Object.keys(s.cible)[0]), k);
+    assert.ok(SOURCES[s.source]?.url, `${k} : ${s.source}`);
+    assert.ok(s.moisEnVigueur2027 >= 0 && s.moisEnVigueur2027 <= 12, k);
+  }
+  assert.equal(smic.scenario(smic.NFP_2024).moisEnVigueur2027, 12);
+  assert.throws(() => smic.gainMensuel());
+  assert.throws(() => smic.scenario("NFP:inconnu"));
 });
 
 test("Mésange : soldes et PIB des tableaux de la partie 4.1 (G2017/04)", () => {
@@ -798,7 +814,7 @@ test("prix et salaires : indexation des partis d'aujourd'hui, première hausse a
 
 test("prix et salaires : Smic à 1 600 € nets, allègements 2025 reproduits à 5 % (groupe d'experts 76,8 Md€), fourchette ordonnée", async () => {
   const { SMIC, ENTREES } = await import("../data/smic.js");
-  const f = SMIC.financesPubliques;
+  const f = SMIC.scenarios["NFP:programme2024"].financesPubliques;
   proche(f.allegements2025Md / f.allegements2025Experts, 1, ENTREES.financesPubliques.reproduction.tolerance);
   const h = f.hypotheses;
   assert.ok(h.bas.cout <= h.central.cout && h.central.cout <= h.haut.cout);
@@ -807,7 +823,7 @@ test("prix et salaires : Smic à 1 600 € nets, allègements 2025 reproduits à
   // Pas de double compte avec le point +10 % et l'indexation : rien au centre pour les rémunérations publiques.
   assert.equal(h.central.remunerationsPubliques, 0);
   assert.ok(h.haut.emploisPerdus > 0 && h.bas.emploisPerdus === 0);
-  proche(f.smicHoraireCible, SMIC.smicHoraireCible, 1e-9);
+  proche(f.smicHoraireCible, SMIC.scenarios["NFP:programme2024"].smicHoraireCible, 1e-9);
 });
 
 test("prix et salaires : les quatre lignes de programmes.js portent leur modèle et le chiffre Montaigne", () => {

@@ -58,8 +58,15 @@
     }
   },
   "mois": "2026-09",
-  "smicNetCible": 1600,
-  "sourceCible": "programmeNFP",
+  "scenarios": {
+    "NFP:programme2024": {
+      "cible": {
+        "net": 1600
+      },
+      "effet": null,
+      "source": "programmeNFP"
+    }
+  },
   "zone": "zone_2",
   "quotites": [
     0.5,
