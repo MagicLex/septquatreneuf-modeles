@@ -31,6 +31,7 @@ test("poids : R2, signe de PST (p. 4) sur Maddison 2023, divergence jusqu'en 198
   for (let a = 1960; a <= 1988; a++) assert.ok(cv.convergenceMaddison(a).beta < 0, `départ ${a}`);
   for (let a = 1989; a < 1995; a++) assert.ok(Math.abs(cv.convergenceMaddison(a).beta / cv.convergenceMaddison(a).se) < 1.96, `départ ${a}`);
   for (let a = 1995; a <= 2010; a++) assert.ok(cv.convergenceMaddison(a).beta > 0, `départ ${a}`);
+  assert.equal(cv.debutConvergence(), 1993);
   // PST trouvent β significatif après 1995 sur Maddison 2020 ; sur Maddison 2023 il ne l'est pas à 95 %.
   for (let a = 1995; a <= 2010; a++) { const r = cv.convergenceMaddison(a); assert.ok(r.beta / r.se < 1.96, `départ ${a}`); }
 });

@@ -43,3 +43,4 @@ export const indicateurs = () => POIDS.nir.map((i) => ({
   bornes: Object.fromEntries(Object.entries(i.series).map(([k, s]) => [k, { debut: s[0], fin: s.at(-1) }])),
 }));
 export const FIN_PIB = POIDS.maddison.fin;
+export const LOI = "n° 2015-411";

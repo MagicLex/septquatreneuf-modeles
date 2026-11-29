@@ -47,7 +47,7 @@ export const CARBURANTS = new Set(COUPES.carburants);
 
 // R1 : Patel, Sandefur et Subramanian 2021, p. 5 : 2000-2019, Penn World Table 10.0, sans les pays de moins
 // d'un million d'habitants ni les producteurs de pétrole du FMI. Publié : β 0,00425 (0,00156), n 124.
-export const PST = { beta: 0.00425, se: 0.00156, n: 124, debut: 2000, fin: 2019 };
+export const PST = { an: 2021, beta: 0.00425, se: 0.00156, n: 124, debut: 2000, fin: 2019 };
 export function reproductionPST() {
   const l = COUPES.pwt.filter(([c, , , p0, p1]) => !CARBURANTS.has(c) && p0 >= 1 && p1 >= 1);
   return beta(l.map((x) => x[1] / x[3]), l.map((x) => x[2] / x[4]), PST.fin - PST.debut);
@@ -60,4 +60,11 @@ export function convergenceMaddison(a0, a1 = POIDS.maddison.fin) {
     .map(([, s]) => [s.find((x) => x[0] === a0), s.find((x) => x[0] === a1)])
     .filter(([x, y]) => x && y && x[2] >= 1000 && y[2] >= 1000);
   return { a0, a1, ...beta(l.map(([x]) => x[1]), l.map(([, y]) => y[1]), a1 - a0) };
+}
+
+// Première année de départ à partir de laquelle β est positif pour chaque départ jusqu'à 2010 (R2).
+export function debutConvergence(dernier = 2010) {
+  let a = dernier;
+  while (a > 1960 && convergenceMaddison(a - 1).beta > 0) a--;
+  return a;
 }
