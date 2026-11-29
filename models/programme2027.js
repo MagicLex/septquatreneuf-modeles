@@ -10,7 +10,7 @@ import { lignesPartis as lignesEconomies } from "./economiesrn.js";
 import { lignesPartis as lignesResiduels } from "./residuels.js";
 import { FISCALITE, ENTREES as ENTREES_FISC } from "../data/fiscalite.js";
 import { SMIC, NFP_2024 } from "./smic.js";
-import { NON_CHIFFREES_2027, LIBELLES_FISCAUX_HORS, PARAMETRES_FISCAUX_HORS, SUJET_2027 } from "../data/lignes2027.js";
+import { NON_CHIFFREES_2027, LIBELLES_FISCAUX_HORS, PARAMETRES_FISCAUX_HORS, PARAMETRES_HORS, SUJET_2027 } from "../data/lignes2027.js";
 
 // Fiscalité : un montant est une recette, sauf les prestations, les baisses d'impôt et la suppression de la CVAE
 // (coûts). Une recette négative sur toute sa fourchette est une perte de recette, donc un coût.
@@ -73,9 +73,9 @@ export function lignes2027(parti) {
 // Identité d'une ligne, clé de SUJET_2027.
 export const idLigne = (l) => (l.modele === "fiscalite" ? `fiscalite:${l.cle.split(":")[2]}` : `${l.modele}:${l.mesure}`);
 
-// Une ligne hors modèle d'un modèle : paramètre donné ou non (PARAMETRES_FISCAUX_HORS) ; non classée sinon.
+// Une ligne hors modèle d'un modèle : paramètre donné ou non (PARAMETRES_FISCAUX_HORS, PARAMETRES_HORS) ; non classée sinon.
 function mesurableHors(l) {
-  const m = l.modele === "fiscalite" ? PARAMETRES_FISCAUX_HORS[l.cle.split(":")[2]] : undefined;
+  const m = l.modele === "fiscalite" ? PARAMETRES_FISCAUX_HORS[l.cle.split(":")[2]] : PARAMETRES_HORS[idLigne(l)];
   if (m === undefined) return {};
   return typeof m === "object" ? { parametre: true, passage: m.passage } : { parametre: false, passage: "aucun paramètre dans le texte", manque: m };
 }

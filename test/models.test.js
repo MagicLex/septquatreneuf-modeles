@@ -1321,6 +1321,8 @@ test("programme 2027 : lignes chiffrées de LFI rangées comme en 2024, solde en
   assert.deepEqual(p.couverture, { chiffrees: 12, total: 43 });
   // Entonnoir : mesures, dont paramètre donné par les textes du parti (chaque mesure chiffrée l'a), dont chiffrées.
   assert.deepEqual(p.entonnoir, { mesures: 43, mesurables: 32, chiffrees: 12 });
+  // Même règle pour le RN, lu par le même lecteur.
+  assert.deepEqual(programme2027("RN").entonnoir, { mesures: 124, mesurables: 51, chiffrees: 17 });
   for (const x of p.nonChiffrees) {
     assert.equal(typeof x.parametre, "boolean", x.mesure);
     if (x.parametre) assert.ok(x.passage?.length > 10 && x.passage !== "aucun paramètre dans le texte", x.mesure);
