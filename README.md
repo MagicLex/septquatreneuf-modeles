@@ -27,6 +27,9 @@ node --test
 | `models/dette.js`, `data/dette.js`, `data/dette-series.js` | Trajectoire du ratio de dette publique, solde primaire stabilisant, incertitude par VAR(4) et bootstrap (BdF WP 1019 reconstruit), trois scénarios, choc de taux | Insee, DG Trésor (Rapport dette PLF 2027), Cour des comptes, AFT, HCFP ; taux : BCE (10 ans, Banque de France) et OCDE (3 mois) ; voir `SOURCES_DETTE` |
 | `models/budget.js` | La dépense publique ramenée à 1 000 € par mois, par fonction et par thème politique | Insee Première n° 2093, Insee tableau 3.301 |
 | `models/residuels.js`, `data/residuels.js` | Mesures du reste « Autres mesures » du NFP : APL, 200 000 logements publics, PTZ, RLS, budget contre les violences, TVA des transports, musées ; les autres au chiffre Montaigne | Sénat, PLF 2026 et 2027, SDES, SGFGAS, DPT ; voir `SOURCES_RESIDUELS` |
+| `models/derive.js`, `data/derive.js` | Position de l'électeur médian (Kim-Fording) à chaque législative, en France et dans 14 démocraties d'Europe de l'Ouest depuis 1945 ; pente par décennie, variance de Newey-West lue en fixed-b (Bunzel-Vogelsang) ; test de boucle de Meadows | ParlGov Release 2024 (CC0), ministère de l'Intérieur 2024 ; voir `SOURCES_DERIVE` dans `data/derive-sources.js` |
+| `data/derive-resultats.js` | Résultats du modèle de dérive pour le site, sans relancer les 10 000 tirages ; `test/derive.test.js` vérifie qu'il est à jour | `derive/resultats.mjs` |
+| `data/derive-cow.js` | Opinions mesurées par enquête, 27 pays, 1981 à 2016 : moyennes et centiles 10 et 90 par domaine et biennium, France et Europe | Caughey, O'Grady, Warshaw (2019), réplication CC0, par `derive/cow.py` |
 
 ## Prêts à taux zéro de la SGFGAS
 
@@ -44,6 +47,17 @@ Les séries trimestrielles du VAR de la dette (Insee, BCE, OCDE) sont téléchar
 ```sh
 node scripts/series-dette.js
 ```
+
+## Régénérer les données de dérive
+
+```sh
+python3 derive/extraire.py                                           # data/derive.js (ParlGov, Intérieur)
+uv run --with pandas --with pyreadstat python derive/cow.py          # data/derive-cow.js (1,5 Go téléchargés)
+node derive/resultats.mjs                                            # data/derive-resultats.js
+sh derive/r1.sh                                                      # contrôle R1 contre manifestoR (docker)
+```
+
+Les fichiers bruts vont dans `derive/brut/`, non versionné.
 
 ## Régénérer `data/fiscalite.js` et `data/smic.js`
 
