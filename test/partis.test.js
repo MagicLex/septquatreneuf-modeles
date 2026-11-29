@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { entreeDuGroupe, partisCompares, marge, contreBudgetComplet, texteProgramme, editeurValide, total, ordre, pagesPartis, ANNEE_CHIFFRAGE } from "../models/partis.js";
-import { PARTIS, TEXTES, POSITIONS, SUJETS, SCRUTINS, RATTACHEMENTS, ANNEE_DEBAT, CANDIDATS, DIRIGEANTS, DESCRIPTIONS } from "../data/partis.js";
+import { PARTIS, TEXTES, POSITIONS, SUJETS, SCRUTINS, RATTACHEMENTS, ANNEE_DEBAT, CANDIDATS, DIRIGEANTS, PORTRAITS, DESCRIPTIONS } from "../data/partis.js";
 
 const contexte = (p) => ({ candidats: CANDIDATS, groupe: p.groupe });
 
@@ -170,4 +170,20 @@ test("personne de chaque parti : candidat déclaré, sinon dirigeant, jamais les
 test("texte de programme : ajouter des candidats sans texte publié par eux ne change aucun parti de rang 1", () => {
   const rang1 = Object.fromEntries(partisCompares(PARTIS, RATTACHEMENTS.groupes).map((p) => [p.court, texteProgramme(p.court, TEXTES, ANNEE_DEBAT, contexte(p))?.id ?? null]));
   assert.deepEqual(rang1, { LFI: "avc2026-economie-ch2", PS: "psProjet2026", "Écologistes": "ecoProg2026", PCF: null, RN: null, UDR: null, LR: null, Renaissance: "attalMesure-aucune-hausse-impot-heritage", MoDem: "modem2027", Horizons: "philippe-programme" });
+});
+
+test("portraits : un par parti comparé, rang de la source 1 à 3, chaque source de rang supérieur écartée avec sa raison", () => {
+  for (const p of partisCompares(PARTIS, RATTACHEMENTS.groupes)) {
+    const x = PORTRAITS[p.court];
+    assert.ok(x, p.court);
+    assert.match(x.photo, /^portrait-[a-z-]+$/);
+    assert.ok([1, 2, 3].includes(x.rang), p.court);
+    if (x.rang > 1) assert.ok(x.ecartes.some((e) => e.rang === 1), `${p.court} : source de rang 1 non lue`);
+    for (const e of x.ecartes) {
+      assert.ok(e.rang < x.rang, p.court);
+      assert.match(e.url, /^https:\/\//);
+      assert.ok(e.raison.length > 15, p.court);
+    }
+  }
+  assert.equal(new Set(Object.values(PORTRAITS).map((x) => x.photo)).size, Object.keys(PORTRAITS).length);
 });

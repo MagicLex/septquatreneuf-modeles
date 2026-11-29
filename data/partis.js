@@ -50,6 +50,36 @@ export const DIRIGEANTS = {
   LR: { nom: "Bruno Retailleau", url: "https://republicains.fr/actualites/2026/09/08/bruno-retailleau-presente-son-equipe-de-porte-paroles/", lu: "2026-11-29", citation: "Bruno Retailleau / Président des Républicains / Sénateur de Vendée / Ancien Ministre de l'intérieur" },
 };
 
+// Portrait de la personne de chaque parti (docs/DESIGN.md, Photos) : une règle pour tous, la première source qui a une
+// photo utilisable, dans l'ordre : 1 espace presse du parti ou du candidat, 2 portrait officiel sous licence de
+// réutilisation, 3 photo libre la plus récente. photo : identifiant dans photos.js du site. ecartes : chaque source de
+// rang supérieur lue et écartée, avec sa raison.
+const AN = { rang: 2, url: "https://www.assemblee-nationale.fr/presse/photos.asp", raison: "modification interdite : « Il s'interdit également d'adapter, modifier, recadrer, retoucher ces photos sans l'accord écrit et préalable de l'Assemblée nationale »" };
+const PE = { rang: 2, url: "https://www.europarl.europa.eu/legal-notice/en/", raison: "réutilisation autorisée seulement si « the entire item is reproduced » : le recadrage n'est pas permis" };
+export const PORTRAITS = {
+  LFI: { photo: "portrait-melenchon", rang: 3, ecartes: [
+    { rang: 1, url: "https://melenchon2027.fr/espace-presse/", raison: "modification interdite : « Toute retouche, recadrage déformant ou usage publicitaire est interdit »" }, PE] },
+  PS: { photo: "portrait-glucksmann", rang: 3, ecartes: [
+    { rang: 1, url: "https://www.flickr.com/photos/partisocialiste/", raison: "albums sous CC BY-NC-ND 4.0 : pas d'œuvre dérivée" }, PE] },
+  "Écologistes": { photo: "portrait-tondelier", rang: 3, ecartes: [
+    { rang: 1, url: "https://lesecologistes.fr/pages/7m9XhLZ8eaiUhI3nQ1ao25/espace-presse", raison: "espace presse sans photo : un contact par courriel" }] },
+  PCF: { photo: "portrait-roussel", rang: 3, ecartes: [
+    { rang: 1, url: "https://www.pcf.fr/", raison: "aucun espace presse avec photos ni conditions de réutilisation" }, AN] },
+  RN: { photo: "portrait-le-pen", rang: 3, ecartes: [
+    { rang: 1, url: "https://rassemblementnational.fr/conferences-de-presse", raison: "aucun espace presse avec photos : des conférences de presse" }, AN, PE] },
+  UDR: { photo: "portrait-ciotti", rang: 3, ecartes: [
+    { rang: 1, url: "https://www.udr.fr/kit_militant", raison: "aucun portrait ; mentions légales : « Toute reproduction, représentation, modification, publication, adaptation de tout ou partie des éléments du site [...] est interdite, sauf autorisation écrite préalable »" }, AN] },
+  LR: { photo: "portrait-retailleau", rang: 2, ecartes: [
+    { rang: 1, url: "https://republicains.fr/mentions-legales/", raison: "aucun espace presse ; « Toute reproduction, représentation, modification, publication, adaptation de tout ou partie des éléments du site [...] est interdite »" }] },
+  Renaissance: { photo: "portrait-attal", rang: 3, ecartes: [
+    { rang: 1, url: "https://attalpresident.fr/mentions-legales", raison: "aucun espace presse ; « Toute reproduction, représentation, modification, adaptation ou exploitation, totale ou partielle, de ces contenus » est soumise à autorisation" },
+    AN, { rang: 2, url: "https://www.info.gouv.fr/personnalite/gabriel-attal", raison: "portrait « Source : AFP » : droits d'un tiers" }] },
+  MoDem: { photo: "portrait-bayrou", rang: 2, ecartes: [
+    { rang: 1, url: "https://www.mouvementdemocrate.fr/espace-presse", raison: "espace presse sans portrait : contacts et logos" }] },
+  Horizons: { photo: "portrait-philippe", rang: 2, ecartes: [
+    { rang: 1, url: "https://www.edouardphilippe.fr/pages/mentions-legales", raison: "aucun espace presse ; « Toute reproduction sans autorisation est interdite. »" }] },
+};
+
 // Un contre-budget qui se décrit lui-même par rapport au budget du Gouvernement : la page cite sa description à côté du test.
 export const DESCRIPTIONS = {
   modem2027: ["La copie du Gouvernement doit être un point de départ.", "Nous soutenons les mesures du Gouvernement et proposons même d'aller plus loin !"],
