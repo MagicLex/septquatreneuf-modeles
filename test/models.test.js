@@ -45,7 +45,7 @@ test("le multiplicateur neutre annule bien le déficit", () => {
   for (const p of [RN, NFP]) proche(simuler(p, { mult: multiplicateurNeutre(p) }).deficit, 0, 1e-9);
 });
 
-test("sur 1 000 € de coût RN : 86 immigration, 115 autres, 800 reste, 100 cases", () => {
+test("ventile 1 000 € de coût RN : 86 immigration, 115 autres, 800 reste, 100 cases", () => {
   const [im, au, re] = sur1000(RN);
   proche(im.euros, 85.7, 0.1);
   proche(au.euros, 114.7, 0.1);
@@ -334,7 +334,7 @@ test("budget par thème : chaque groupe COFOG est dans un seul thème, les thèm
   proche(e["Police, justice, prisons"], 26.42, 0.01);
 });
 
-test("budget par thème : postes transversaux et dépenses fiscales sur 1 000 €", async () => {
+test("budget par thème : postes transversaux et dépenses fiscales sur 1 000 € de dépense publique", async () => {
   const b = await import("../models/budget.js");
   const e = Object.fromEntries(b.transversaux().map((x) => [x.nom, x]));
   proche(e["Ukraine"].euros, 0.538, 0.0005);
