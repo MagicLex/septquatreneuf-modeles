@@ -10,7 +10,7 @@ import { lignesPartis as lignesEconomies } from "./economiesrn.js";
 import { lignesPartis as lignesResiduels } from "./residuels.js";
 import { FISCALITE, ENTREES as ENTREES_FISC } from "../data/fiscalite.js";
 import { SMIC, NFP_2024 } from "./smic.js";
-import { NON_CHIFFREES_2027, LIBELLES_FISCAUX_HORS, SUJET_2027 } from "../data/lignes2027.js";
+import { NON_CHIFFREES_2027, LIBELLES_FISCAUX_HORS, PARAMETRES_FISCAUX_HORS, SUJET_2027 } from "../data/lignes2027.js";
 
 // Fiscalité : un montant est une recette, sauf les prestations, les baisses d'impôt et la suppression de la CVAE
 // (coûts). Une recette négative sur toute sa fourchette est une perte de recette, donc un coût.
@@ -73,6 +73,13 @@ export function lignes2027(parti) {
 // Identité d'une ligne, clé de SUJET_2027.
 export const idLigne = (l) => (l.modele === "fiscalite" ? `fiscalite:${l.cle.split(":")[2]}` : `${l.modele}:${l.mesure}`);
 
+// Une ligne hors modèle d'un modèle : paramètre donné ou non (PARAMETRES_FISCAUX_HORS) ; non classée sinon.
+function mesurableHors(l) {
+  const m = l.modele === "fiscalite" ? PARAMETRES_FISCAUX_HORS[l.cle.split(":")[2]] : undefined;
+  if (m === undefined) return {};
+  return typeof m === "object" ? { parametre: true, passage: m.passage } : { parametre: false, passage: "aucun paramètre dans le texte", manque: m };
+}
+
 export function programme2027(parti) {
   const L = lignes2027(parti);
   const chiffrees = L.filter((l) => l.md != null);
@@ -81,7 +88,7 @@ export function programme2027(parti) {
   const financements = chiffrees.filter((l) => l.md <= 0).map((l) => poste(l, -1));
   const somme = (k) => chiffrees.reduce((s, l) => s + l[k], 0);
   const nonChiffrees = [
-    ...L.filter((l) => l.md == null).map((l) => ({ mesure: l.mesure, modele: l.modele, raison: l.raison, sujet: SUJET_2027[idLigne(l)] })),
+    ...L.filter((l) => l.md == null).map((l) => ({ mesure: l.mesure, modele: l.modele, raison: l.raison, sujet: SUJET_2027[idLigne(l)], ...mesurableHors(l) })),
     ...(NON_CHIFFREES_2027[parti] ?? []).map((l) => ({ ...l, sujet: SUJET_2027[`nonChiffree:${l.mesure}`] })),
   ];
   return {
@@ -94,5 +101,13 @@ export function programme2027(parti) {
     solde: { bas: somme("bas"), central: somme("md"), haut: somme("haut") },
     nonChiffrees,
     couverture: { chiffrees: chiffrees.length, total: chiffrees.length + nonChiffrees.length },
+    // Entonnoir (PHILOSOPHY, « Measured share shown ») : mesures, dont mesurables par les textes du parti, dont chiffrées.
+    // Une mesure chiffrée est mesurable. Un compte, pas une somme en euros.
+    entonnoir: (() => {
+      // null tant qu'une mesure du parti n'est pas classée : la page ne montre pas un entonnoir incomplet.
+      if (nonChiffrees.some((x) => typeof x.parametre !== "boolean")) return null;
+      const mesurables = chiffrees.length + nonChiffrees.filter((x) => x.parametre).length;
+      return { mesures: chiffrees.length + nonChiffrees.length, mesurables, chiffrees: chiffrees.length };
+    })(),
   };
 }

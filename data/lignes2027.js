@@ -1,35 +1,39 @@
 // Mesures des textes de rang 1 des partis d'aujourd'hui qu'aucun modèle ne chiffre pour eux, relevé du 29 novembre 2026,
 // une ligne par mesure (RN : contre-budget 2027 du groupe, cbRn2027). modele : le modèle qui en prend le paramètre, sans ligne pour ce parti ;
 // sinon raison : pourquoi aucun modèle ne la chiffre. Une mesure chiffrée par un modèle (lignesPartis, fiscalité) n'est pas ici.
+// parametre : les textes du parti donnent le paramètre qui fixe la taille de la mesure (un taux, un seuil, un montant, un
+// nombre, ou la suppression ou la gratuité d'un bien défini), cité dans passage ; sinon passage vaut « aucun paramètre dans
+// le texte » et manque dit lequel. Un chiffre de coût du parti n'est pas un paramètre. Une mesure = un instrument.
 export const NON_CHIFFREES_2027 = {
   LFI: [
-    { mesure: "APL +10 %", modele: "residuels" },
-    { mesure: "Musées gratuits", modele: "residuels" },
-    { mesure: "Lutte contre les violences sexistes et sexuelles", modele: "residuels" },
-    { mesure: "200 000 logements publics par an", modele: "residuels" },
-    { mesure: "AME élargie", modele: "economiesrn" },
-    { mesure: "Gratuité de l'école", modele: "servicespublics" },
-    { mesure: "Culture à 1 % du PIB", modele: "servicespublics" },
-    { mesure: "Garantie d'autonomie des jeunes", modele: "servicespublics" },
-    { mesure: "500 000 places d'accueil du jeune enfant", modele: "servicespublics" },
-    { mesure: "Taxe Zucman de 2 % et exit tax", raison: "base au-delà de 100 M€ non mesurée par une donnée officielle ; aucun modèle d'exit tax", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2" },
-    { mesure: "TVA grand luxe", raison: "aucun modèle, liste et taux absents", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2" },
-    { mesure: "Taxe sur les superprofits", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2" },
-    { mesure: "Impôt sur les sociétés progressif", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2" },
-    { mesure: "Successions cumulées sur la vie", raison: "le modèle successions ne suit pas les dons sur la vie", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2" },
-    { mesure: "Hausse des minima sociaux", raison: "montant des minima absent, aucun modèle", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2" },
-    { mesure: "Taxe sur les transactions financières", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre3" },
-    { mesure: "Première tranche gratuite d'énergie et d'eau", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre1" },
-    { mesure: "Garantie d'emploi au Smic", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre1" },
-    { mesure: "Fin des avantages fiscaux de la capitalisation", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre1" },
-    { mesure: "Compensation des exonérations de cotisations", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre1" },
-    { mesure: "Heures supplémentaires majorées", raison: "heuresSup chiffre les exonérations, pas la majoration", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre1" },
-    { mesure: "10 000 places d'Ehpad publics par an", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre2" },
-    { mesure: "Gratuité des crèches publiques", raison: "le modèle crèches chiffre des places, pas la gratuité", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre3" },
-    { mesure: "Gratuité de l'enseignement supérieur", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/le-gout-du-futur-aux-nouvelles-frontieres-de-l-humanite/chapitre2" },
-    { mesure: "Isolation de 700 000 logements par an", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/pour-une-bifurcation-ecologique-et-sociale/chapitre3" },
-    { mesure: "500 000 emplois agricoles", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/pour-une-bifurcation-ecologique-et-sociale/chapitre3" },
-    { mesure: "Taxe d'habitation progressive", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/fonder-la-6e-republique/chapitre3" },
+    { mesure: "APL +10 %", modele: "residuels", parametre: true, passage: "Revaloriser les aides pour le logement (APL) de 10 %" },
+    { mesure: "Musées gratuits", modele: "residuels", parametre: true, passage: "Étendre la gratuité à tous les musées et les bibliothèques" },
+    { mesure: "Lutte contre les violences sexistes et sexuelles", modele: "residuels", parametre: true, passage: "Adopter une loi de lutte contre les violences sexistes et sexuelles et allouer les 3 milliards de budget demandés par les associations" },
+    { mesure: "200 000 logements publics par an", modele: "residuels", parametre: true, passage: "Produire 200 000 logements publics par an et 30 000 logements jeunes pendant 5 ans aux normes écologiques les plus ambitieuses" },
+    { mesure: "AME élargie", modele: "economiesrn", parametre: true, passage: "Il propose en outre une hausse de 10 % de ses crédits, afin de supprimer à la fois le délai de carence de 3 mois imposé avant d’en bénéficier et l’ancienneté de 9 mois aujourd’hui exigée pour obtenir le remboursement de certains soins. (amendement II-3182, PLF 2027)" },
+    { mesure: "Gratuité de l'école", modele: "servicespublics", parametre: true, passage: "Assurer la gratuité réelle de l’éducation publique, y compris de la cantine, du transport, des activités périscolaires, des manuels et des fournitures" },
+    { mesure: "Culture à 1 % du PIB", modele: "servicespublics", parametre: true, passage: "Porter la dépense publique consacrée à l’art, à la culture et à la création à 1 % du produit intérieur brut (PIB) par an" },
+    { mesure: "Garantie d'autonomie des jeunes", modele: "servicespublics", parametre: true, passage: "Financer l’autonomie des jeunes détachés du foyer fiscal parental grâce à la garantie d’autonomie qui les portera au-dessus du seuil de pauvreté (1 337 euros pour une personne seule)" },
+    { mesure: "500 000 places d'accueil du jeune enfant", modele: "servicespublics", parametre: true, passage: "Planifier l’ouverture progressive de 500 000 places pour l’accueil des jeunes enfants (crèches publiques, associatives, assistantes maternelles, jardins d’enfants)" },
+    { mesure: "Taxe Zucman de 2 %", raison: "base au-delà de 100 M€ non mesurée par une donnée officielle", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2", parametre: true, passage: "Introduire une garantie d’impôt de 2 % sur le patrimoine des centimillionaires, dite « taxe Zucman »" },
+    { mesure: "Exit tax renforcée", raison: "aucun modèle d'exit tax", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2", parametre: false, passage: "aucun paramètre dans le texte", manque: "le texte ne donne ni le taux ni le seuil" },
+    { mesure: "TVA grand luxe", raison: "aucun modèle, liste et taux absents", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2", parametre: false, passage: "aucun paramètre dans le texte", manque: "le texte ne donne ni la liste des produits ni le taux" },
+    { mesure: "Taxe sur les superprofits", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2", parametre: false, passage: "aucun paramètre dans le texte", manque: "le texte ne donne ni le taux ni le seuil de déclenchement" },
+    { mesure: "Impôt sur les sociétés progressif", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2", parametre: false, passage: "aucun paramètre dans le texte", manque: "le texte ne donne aucun taux" },
+    { mesure: "Successions cumulées sur la vie", raison: "le modèle successions ne suit pas les dons sur la vie", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2", parametre: true, passage: "en comptabilisant l’ensemble des dons et héritages reçus tout au long de la vie" },
+    { mesure: "Hausse des minima sociaux", raison: "montant des minima absent, aucun modèle", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2", parametre: false, passage: "aucun paramètre dans le texte", manque: "le texte ne donne pas le montant des minima" },
+    { mesure: "Taxe sur les transactions financières", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre3", parametre: false, passage: "aucun paramètre dans le texte", manque: "le texte ne donne pas le taux" },
+    { mesure: "Première tranche gratuite d'énergie et d'eau", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre1", parametre: false, passage: "aucun paramètre dans le texte", manque: "le texte ne donne pas le volume de la tranche gratuite" },
+    { mesure: "Garantie d'emploi au Smic", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre1", parametre: true, passage: "Créer une garantie d’emploi : tout chômeur de longue durée pourra se voir proposer d’être embauché au moins au SMIC revalorisé dans un secteur d’urgence" },
+    { mesure: "Fin des avantages fiscaux de la capitalisation", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre1", parametre: true, passage: "Supprimer les avantages fiscaux de la retraite par capitalisation pour financer le système par répartition" },
+    { mesure: "Compensation des exonérations de cotisations", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre1", parametre: true, passage: "Revenir sur la non-compensation des exonérations de cotisations, qui pénalisent le financement des retraites" },
+    { mesure: "Heures supplémentaires majorées", raison: "heuresSup chiffre les exonérations, pas la majoration", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre1", parametre: true, passage: "en majorant les heures supplémentaires, cotisations incluses, à 25 % pour les quatre premières et 50 % au-delà" },
+    { mesure: "10 000 places d'Ehpad publics par an", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre2", parametre: true, passage: "Créer 10 000 places par an en établissement d’hébergement pour personnes âgées dépendantes (EHPAD) publics pendant cinq ans" },
+    { mesure: "Gratuité des crèches publiques", raison: "le modèle crèches chiffre des places, pas la gratuité", url: "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre3", parametre: true, passage: "Garantir la gratuité des crèches publiques" },
+    { mesure: "Gratuité de l'enseignement supérieur", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/le-gout-du-futur-aux-nouvelles-frontieres-de-l-humanite/chapitre2", parametre: true, passage: "Instaurer la gratuité de l’enseignement supérieur, de la licence au doctorat, quelle que soit la nationalité des étudiants" },
+    { mesure: "Isolation de 700 000 logements par an", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/pour-une-bifurcation-ecologique-et-sociale/chapitre3", parametre: true, passage: "Refaire l’isolation d’au moins 700 000 logements par an" },
+    { mesure: "500 000 emplois agricoles", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/pour-une-bifurcation-ecologique-et-sociale/chapitre3", parametre: false, passage: "aucun paramètre dans le texte", manque: "le texte donne un objectif d'emplois, pas l'instrument qui les crée" },
+    { mesure: "Taxe d'habitation progressive", raison: "aucun modèle", url: "https://melenchon2027.fr/programme/livre/fonder-la-6e-republique/chapitre3", parametre: false, passage: "aucun paramètre dans le texte", manque: "le texte ne donne pas le barème" },
   ],
   RN: [
     { mesure: "Hausse d'un point par an de la cotisation employeur de la FPT", raison: "taux CNRACL fixe dans le modèle de la fonction publique", url: "https://back.deputes-rn.fr/wp-content/uploads/2026/10/GRN-CONTRE-BUDGET-2027-DOSSIER.pdf" },
@@ -134,6 +138,16 @@ export const NON_CHIFFREES_2027 = {
 };
 
 // Libellés des lignes fiscales hors modèle (data/fiscalite.js, ENTREES.partis.lignes), par clé de mesure.
+// Lignes fiscales hors modèle : { passage } si le texte donne le paramètre, sinon ce qui manque (même règle que NON_CHIFFREES_2027).
+export const PARAMETRES_FISCAUX_HORS = {
+  cvae: "le texte ne donne ni l'assiette ni le taux du nouvel impôt",
+  cotisationUniverselle: "le texte ne donne pas le barème",
+  quotientConjugal: { passage: "Mettre fin au quotient conjugal, système patriarcal favorisant les inégalités salariales entre les femmes et les hommes" },
+  fusionIrCsg: "le texte ne donne ni les seuils ni les taux",
+  irTranchesBasses: "le texte ne donne ni les seuils ni les taux",
+  csgProgressive: "le seul barème du parti porte sur les revenus du capital, pas sur la mesure du programme",
+};
+
 export const LIBELLES_FISCAUX_HORS = {
   cvae: "CVAE remplacée par un nouvel impôt sur les entreprises",
   cotisationUniverselle: "Cotisation sociale universelle progressive",
@@ -233,7 +247,8 @@ export const SUJET_2027 = {
   "nonChiffree:Culture à 1 % du PIB": null,
   "nonChiffree:Garantie d'autonomie des jeunes": null,
   "nonChiffree:500 000 places d'accueil du jeune enfant": null,
-  "nonChiffree:Taxe Zucman de 2 % et exit tax": "patrimoine",
+  "nonChiffree:Taxe Zucman de 2 %": "patrimoine",
+  "nonChiffree:Exit tax renforcée": "patrimoine",
   "nonChiffree:TVA grand luxe": "tvaEnergie",
   "nonChiffree:Taxe sur les superprofits": null,
   "nonChiffree:Impôt sur les sociétés progressif": null,
