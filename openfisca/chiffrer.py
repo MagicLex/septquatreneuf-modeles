@@ -302,6 +302,32 @@ def tva_energie(e, rev):
     return {**resultats, "tauxNormal": normal, "tauxReduit": reduit}
 
 
+# Essential-goods VAT (RN): the tva_energie method, rate to 0 % on Insee 2023 posts carried to 2027.
+# The programme ties the measure to "forte inflation": below that trigger it is 0 at low and central
+# (gate ruling T), so `siEnVigueur` holds the cost if it applied.
+
+def tva_essentiels(e, rev):
+    t = e["tvaEssentiels"]
+    postes, g = t["postes2023"], t["croissance2023a2025"]
+    suite = rev["consommation2026"] * rev["consommation2027"]
+    groupe = lambda p: "eau" if p == "44101" else "hygiene" if p.startswith("1213") else "alimentation"
+    montant = lambda p: (t["miel2023"] if p == "miel" else postes[p]["md2023"]) * g[groupe(p)] * suite / 1e3
+    perte = lambda md, taux: md / (1 + taux) * taux
+    categories = {c["nom"]: sum(perte(montant(p), c["taux"]) for p in c["postes"]) for c in t["categoriesAmdt16"]}
+    h = t["hygiene"]
+    part = h["partProtectionsDans121325"]
+    hygiene = sum(perte(montant(p), h["taux"]) for p in h["postes"] if p != "121325") \
+        + perte(montant("121325") * part, h["tauxProtections"]) + perte(montant("121325") * (1 - part), h["taux"])
+    k = t["classesHaut"]
+    haut = sum(perte(montant(p), 0.055) for p in postes if p.startswith(k["alimentation"]) or p == k["eau"]) \
+        + sum(perte(montant(p), t["tauxHautHygiene"]) for p in postes if p.startswith(k["hygiene"]))
+    alimentaire = sum(categories.values())
+    d = t["declencheur"]
+    return {"siEnVigueur": {"bas": alimentaire, "central": alimentaire + hygiene, "haut": haut},
+            "categories": categories, "hygiene": hygiene,
+            "declencheurAtteint": False, "prevision2027": d["prevision2027"]}
+
+
 # Static measures on official aggregates (r5).
 
 def bareme_progressif(base, tranches):
@@ -472,11 +498,17 @@ def main():
     cv = cvae(e)
     du = dutreil(e, rev)
     dv = demi_part_veuves(e, rev)
+    ess = tva_essentiels(e, rev)
     sortie = {
         "openfiscaFrance": version("openfisca-france"),
         "annee": 2027,
         "mesures": {
             "tvaEnergie": {**borne(tva), "tauxAvant": tva["tauxNormal"], "tauxApres": tva["tauxReduit"]},
+            "tvaEssentiels": {"bas": 0.0, "central": 0.0, "haut": round(ess["siEnVigueur"]["haut"], 2),
+                              "siEnVigueur": {k: round(v, 2) for k, v in ess["siEnVigueur"].items()},
+                              "categories": {k: round(v, 3) for k, v in ess["categories"].items()},
+                              "hygiene": round(ess["hygiene"], 3), "declencheurAtteint": ess["declencheurAtteint"],
+                              "prevision2027": ess["prevision2027"]},
             "aahSmicNfp": {**borne(aah), "gainMensuel": round(aah["gainMensuel"], 2),
                            "aah2027": round(aah["base2027"], 2), "allocataires2027": round(aah["allocataires2027"])},
             "finFlatTax": borne(flat),

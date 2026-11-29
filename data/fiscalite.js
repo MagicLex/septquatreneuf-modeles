@@ -10,6 +10,31 @@ export const FISCALITE = {
       "tauxAvant": 0.2,
       "tauxApres": 0.055
     },
+    "tvaEssentiels": {
+      "bas": 0.0,
+      "central": 0.0,
+      "haut": 13.16,
+      "siEnVigueur": {
+        "bas": 4.2,
+        "central": 5.75,
+        "haut": 13.16
+      },
+      "categories": {
+        "Nutrition infantile": 0.052,
+        "Eau potable": 0.308,
+        "Beurres et huiles": 0.195,
+        "Laits": 0.157,
+        "Sucres et miels": 0.05,
+        "Farines": 0.017,
+        "Œufs": 0.134,
+        "Pâtes, pains, riz et pommes de terre": 1.065,
+        "Fruits et légumes frais": 1.068,
+        "Viandes et poissons": 1.149
+      },
+      "hygiene": 1.557,
+      "declencheurAtteint": false,
+      "prevision2027": 0.018
+    },
     "aahSmicNfp": {
       "bas": 9.67,
       "central": 10.15,
@@ -322,6 +347,30 @@ export const ENTREES = {
     "inseePortraitSocial2013": {
       "titre": "Insee, France, portrait social, édition 2013, dossier fécondité, p. 94-95 : part des femmes et des hommes sans enfant par génération",
       "url": "https://www.insee.fr/fr/statistiques/fichier/1288287/FPORSOC13g_D1_fecondite.pdf"
+    },
+    "inseeConsoProduits2023": {
+      "titre": "Insee, Indice des prix à la consommation, documentation des pondérations : montant de dépense de consommation des ménages en 2023 par produit de la comptabilité nationale (compte semi-définitif, M€ TTC, secteur S14B), et matrice de passage des produits aux postes de l'IPC (coefficients 2025)",
+      "url": "https://www.insee.fr/fr/metadonnees/source/indicateur/p1653/processus-statistique"
+    },
+    "inseeIpcPonderations2026": {
+      "titre": "Insee, Calcul de l'IPC en 2026 : pondérations élémentaires par variété (poste 13.1.2.0.5, articles d'hygiène à base de papier ou de coton)",
+      "url": "https://www.insee.fr/fr/metadonnees/source/fichier/ponderations-elementaires-IPC-2026_.xls"
+    },
+    "inseeConsoFonction2025": {
+      "titre": "Insee, Comptes de la Nation 2025, dépense de consommation des ménages par fonction (COICOP), prix courants, T_CONSO_EFF_FONCTION, feuille MEURcour",
+      "url": "https://www.insee.fr/fr/statistiques/fichier/8988813/T_CONSO_EFF_FONCTION_fr.xlsx"
+    },
+    "rnAmdt16": {
+      "titre": "Assemblée nationale, amendement n° 16 à la proposition de loi n° 1019 « Mieux manger en soutenant les Français face à l'inflation », Mme Galzy, Mme Le Pen, M. Tanguy et les députés du groupe Rassemblement national, 30 mars 2023 (rejeté) : liste des produits exonérés de TVA",
+      "url": "https://www.assemblee-nationale.fr/dyn/16/amendements/1019/AN/16"
+    },
+    "rnI2764": {
+      "titre": "Assemblée nationale, amendement n° I-2764 au projet de loi de finances pour 2024, M. Tanguy et les membres du groupe Rassemblement national, 13 octobre 2023 : taux de 0 % sur une liste de produits de première nécessité pour l'alimentation et l'hygiène fixée par décret",
+      "url": "https://www.assemblee-nationale.fr/dyn/16/amendements/1680A/AN/2764"
+    },
+    "programmeRNtvaEssentiels": {
+      "titre": "Rassemblement national, programme des législatives 2024 : « Protéger le pouvoir d'achat en cas de forte inflation par la suspension de la TVA sur une centaine de produits de première nécessité »",
+      "url": "https://rassemblementnational.fr/documents/202406-programme.pdf"
     }
   },
   "ir2025": {
@@ -443,6 +492,496 @@ export const ENTREES = {
       }
     }
   },
+  "tvaEssentiels": {
+    "source": "inseeConsoProduits2023",
+    "sourceListe": "rnAmdt16",
+    "sourcePerimetre": "rnI2764",
+    "postes2023": {
+      "11111": {
+        "libelle": "Riz",
+        "md2023": 750.6
+      },
+      "11121": {
+        "libelle": "Farines et autres céréales",
+        "md2023": 302.6
+      },
+      "11131": {
+        "libelle": "Pain",
+        "md2023": 13366.2
+      },
+      "11141": {
+        "libelle": "Pâtisserie fraîche",
+        "md2023": 5476.9
+      },
+      "11142": {
+        "libelle": "Pâtisserie surgelée",
+        "md2023": 547.7
+      },
+      "11143": {
+        "libelle": "Viennoiserie",
+        "md2023": 1408.3
+      },
+      "11144": {
+        "libelle": "Biscottes et pains durs",
+        "md2023": 1322.2
+      },
+      "11145": {
+        "libelle": "Biscuits et gâteaux",
+        "md2023": 3563.9
+      },
+      "11146": {
+        "libelle": "Pâtisserie de conservation",
+        "md2023": 3677.8
+      },
+      "11151": {
+        "libelle": "Pizzas, quiches et plats cuisinés à base de céréales",
+        "md2023": 3177.4
+      },
+      "11161": {
+        "libelle": "Pâtes alimentaires et couscous",
+        "md2023": 2835.7
+      },
+      "11171": {
+        "libelle": "Céréales pour petit déjeuner",
+        "md2023": 1095.2
+      },
+      "11181": {
+        "libelle": "Autres produits à base de céréales n.c.a.",
+        "md2023": 679.8
+      },
+      "11211": {
+        "libelle": "Boeuf à rôtir",
+        "md2023": 3973.2
+      },
+      "11212": {
+        "libelle": "Boeuf à braiser et bouillir",
+        "md2023": 1061.7
+      },
+      "11213": {
+        "libelle": "Boeuf haché",
+        "md2023": 1478.5
+      },
+      "11214": {
+        "libelle": "Veau à rôtir",
+        "md2023": 770.5
+      },
+      "11215": {
+        "libelle": "Veau à braiser et bouillir",
+        "md2023": 339.7
+      },
+      "11221": {
+        "libelle": "Porc",
+        "md2023": 2016.3
+      },
+      "11231": {
+        "libelle": "Mouton, agneau et chèvre",
+        "md2023": 779.9
+      },
+      "11241": {
+        "libelle": "Poulet",
+        "md2023": 3276.5
+      },
+      "11242": {
+        "libelle": "Dinde",
+        "md2023": 1177.5
+      },
+      "11243": {
+        "libelle": "Autres volailles",
+        "md2023": 665.5
+      },
+      "11251": {
+        "libelle": "Autres viandes",
+        "md2023": 350.8
+      },
+      "11261": {
+        "libelle": "Abats comestibles",
+        "md2023": 417.1
+      },
+      "11271": {
+        "libelle": "Jambon",
+        "md2023": 6104.0
+      },
+      "11272": {
+        "libelle": "Saucisson",
+        "md2023": 2646.7
+      },
+      "11273": {
+        "libelle": "Saucisse",
+        "md2023": 2150.5
+      },
+      "11274": {
+        "libelle": "Autres préparations de viandes, séchées salées ou fumées",
+        "md2023": 1488.8
+      },
+      "11281": {
+        "libelle": "Pâté",
+        "md2023": 1157.9
+      },
+      "11282": {
+        "libelle": "Autres préparations charcutières",
+        "md2023": 1819.6
+      },
+      "11283": {
+        "libelle": "Plats cuisinés à base de viande",
+        "md2023": 2149.3
+      },
+      "11284": {
+        "libelle": "Conserves de viande",
+        "md2023": 496.3
+      },
+      "11311": {
+        "libelle": "Poissons frais",
+        "md2023": 2863.4
+      },
+      "11321": {
+        "libelle": "Poissons surgelés",
+        "md2023": 947.1
+      },
+      "11331": {
+        "libelle": "Fruits de mer frais",
+        "md2023": 569.7
+      },
+      "11341": {
+        "libelle": "Fruits de mer surgelés",
+        "md2023": 532.8
+      },
+      "11351": {
+        "libelle": "Poissons et fruits de mer séchés, fumés ou salés",
+        "md2023": 1099.1
+      },
+      "11361": {
+        "libelle": "Poissons et fruits de mer en conserve",
+        "md2023": 1398.9
+      },
+      "11362": {
+        "libelle": "Plats cuisinés à base de poisson ou de fruits de mer",
+        "md2023": 698.7
+      },
+      "11411": {
+        "libelle": "Lait entier",
+        "md2023": 237.2
+      },
+      "11421": {
+        "libelle": "Lait demi-écrémé ou écrémé",
+        "md2023": 2398.8
+      },
+      "11431": {
+        "libelle": "Lait longue conservation, en poudre ou concentré",
+        "md2023": 120.6
+      },
+      "11441": {
+        "libelle": "Yaourt",
+        "md2023": 3088.3
+      },
+      "11451": {
+        "libelle": "Fromage frais",
+        "md2023": 2041.2
+      },
+      "11452": {
+        "libelle": "Fromage à pâte molle et à pâte persillée",
+        "md2023": 3140.3
+      },
+      "11453": {
+        "libelle": "Fromage à pâte pressée",
+        "md2023": 4964.1
+      },
+      "11454": {
+        "libelle": "Fromage de chèvre",
+        "md2023": 966.3
+      },
+      "11455": {
+        "libelle": "Fromage fondu",
+        "md2023": 966.3
+      },
+      "11461": {
+        "libelle": "Crème fraîche et autres crèmes",
+        "md2023": 1379.4
+      },
+      "11462": {
+        "libelle": "Desserts lactés et autres produits laitiers n.c.a.",
+        "md2023": 2587.7
+      },
+      "11471": {
+        "libelle": "Oeufs",
+        "md2023": 2346.3
+      },
+      "11511": {
+        "libelle": "Beurre",
+        "md2023": 1920.5
+      },
+      "11521": {
+        "libelle": "Margarine et autres graisses végétales",
+        "md2023": 667.1
+      },
+      "11531": {
+        "libelle": "Huile d'olive",
+        "md2023": 685.5
+      },
+      "11541": {
+        "libelle": "Autres huiles alimentaires",
+        "md2023": 815.6
+      },
+      "11611": {
+        "libelle": "Fruits frais",
+        "md2023": 9905.3
+      },
+      "11621": {
+        "libelle": "Fruits surgelés",
+        "md2023": 55.3
+      },
+      "11631": {
+        "libelle": "Fruits secs et fruits à coque",
+        "md2023": 1641.5
+      },
+      "11641": {
+        "libelle": "Fruits en conserve et autres produits à base de fruits n.c.a.",
+        "md2023": 331.6
+      },
+      "11711": {
+        "libelle": "Légumes frais, hors pommes de terre et autres tubercules",
+        "md2023": 8799.2
+      },
+      "11721": {
+        "libelle": "Légumes surgelés, sauf pommes de terre et autres tubercules",
+        "md2023": 347.7
+      },
+      "11731": {
+        "libelle": "Légumes secs et en conserve",
+        "md2023": 3136.1
+      },
+      "11732": {
+        "libelle": "Autres plats cuisinés à base de légumes",
+        "md2023": 3194.7
+      },
+      "11741": {
+        "libelle": "Pommes de terre fraiches ou de conservation",
+        "md2023": 1692.2
+      },
+      "11742": {
+        "libelle": "Pommes de terre transformées (hors chips)",
+        "md2023": 808.7
+      },
+      "11751": {
+        "libelle": "Chips",
+        "md2023": 1280.4
+      },
+      "11761": {
+        "libelle": "Autres tubercules et produits issus de tubercules",
+        "md2023": 157.2
+      },
+      "11811": {
+        "libelle": "Sucre",
+        "md2023": 570.2
+      },
+      "11821": {
+        "libelle": "Confitures, compotes et miel",
+        "md2023": 2287.0
+      },
+      "11831": {
+        "libelle": "Chocolat en tablettes",
+        "md2023": 2669.0
+      },
+      "11832": {
+        "libelle": "Confiseries à base de chocolat",
+        "md2023": 2445.3
+      },
+      "11841": {
+        "libelle": "Produits de confiserie (hors chocolat)",
+        "md2023": 2237.0
+      },
+      "11851": {
+        "libelle": "Crèmes glacées et sorbets",
+        "md2023": 3017.6
+      },
+      "11861": {
+        "libelle": "Succédané de sucre (sucrettes)",
+        "md2023": 73.2
+      },
+      "11911": {
+        "libelle": "Sauces et condiments",
+        "md2023": 2525.3
+      },
+      "11921": {
+        "libelle": "Sel, épices et herbes culinaires",
+        "md2023": 1133.6
+      },
+      "11931": {
+        "libelle": "Aliments pour bébés",
+        "md2023": 915.5
+      },
+      "11941": {
+        "libelle": "Plats cuisinés n.c.a.",
+        "md2023": 2564.3
+      },
+      "11991": {
+        "libelle": "Produits diététiques",
+        "md2023": 450.9
+      },
+      "11992": {
+        "libelle": "Potages préparés",
+        "md2023": 420.3
+      },
+      "11993": {
+        "libelle": "Desserts, produits pour pâtisserie et autres produits alimentaires n.c.a.",
+        "md2023": 368.9
+      },
+      "44101": {
+        "libelle": "Alimentation en eau",
+        "md2023": 4899.9
+      },
+      "121311": {
+        "libelle": "Articles de soins corporels non électriques",
+        "md2023": 1727.8
+      },
+      "121321": {
+        "libelle": "Parfums et eaux de toilette",
+        "md2023": 1285.9
+      },
+      "121322": {
+        "libelle": "Produits de maquillage et de soin de la peau",
+        "md2023": 3857.7
+      },
+      "121323": {
+        "libelle": "Savons, dentifrices et produits de toilette",
+        "md2023": 5039.8
+      },
+      "121324": {
+        "libelle": "Shampooings et produits capillaires divers",
+        "md2023": 3857.7
+      },
+      "121325": {
+        "libelle": "Articles d'hygiène à base de papier ou de coton",
+        "md2023": 5061.2
+      }
+    },
+    "miel2023": 296.8,
+    "categoriesAmdt16": [
+      {
+        "nom": "Nutrition infantile",
+        "postes": [
+          "11931"
+        ],
+        "taux": 0.055
+      },
+      {
+        "nom": "Eau potable",
+        "postes": [
+          "44101"
+        ],
+        "taux": 0.055
+      },
+      {
+        "nom": "Beurres et huiles",
+        "postes": [
+          "11511",
+          "11531",
+          "11541"
+        ],
+        "taux": 0.055
+      },
+      {
+        "nom": "Laits",
+        "postes": [
+          "11411",
+          "11421",
+          "11431"
+        ],
+        "taux": 0.055
+      },
+      {
+        "nom": "Sucres et miels",
+        "postes": [
+          "11811",
+          "miel"
+        ],
+        "taux": 0.055
+      },
+      {
+        "nom": "Farines",
+        "postes": [
+          "11121"
+        ],
+        "taux": 0.055
+      },
+      {
+        "nom": "Œufs",
+        "postes": [
+          "11471"
+        ],
+        "taux": 0.055
+      },
+      {
+        "nom": "Pâtes, pains, riz et pommes de terre",
+        "postes": [
+          "11161",
+          "11131",
+          "11111",
+          "11741"
+        ],
+        "taux": 0.055
+      },
+      {
+        "nom": "Fruits et légumes frais",
+        "postes": [
+          "11611",
+          "11711"
+        ],
+        "taux": 0.055
+      },
+      {
+        "nom": "Viandes et poissons",
+        "postes": [
+          "11211",
+          "11212",
+          "11213",
+          "11214",
+          "11215",
+          "11221",
+          "11231",
+          "11241",
+          "11242",
+          "11243",
+          "11251",
+          "11261",
+          "11311",
+          "11321"
+        ],
+        "taux": 0.055
+      }
+    ],
+    "hygiene": {
+      "postes": [
+        "121323",
+        "121325"
+      ],
+      "sourcePart": "inseeIpcPonderations2026",
+      "partProtectionsDans121325": 0.3168,
+      "tauxProtections": 0.055,
+      "taux": 0.2
+    },
+    "classesHaut": {
+      "alimentation": "11",
+      "eau": "44101",
+      "hygiene": "1213"
+    },
+    "tauxHautHygiene": 0.2,
+    "croissance2023a2025": {
+      "source": "inseeConsoFonction2025",
+      "alimentation": 1.03857,
+      "eau": 1.14153,
+      "hygiene": 0.98423
+    },
+    "consoInsee2023": {
+      "source": "inseeConsoFonction2025",
+      "alimentationCP011": 169186.9
+    },
+    "declencheur": {
+      "texte": "en cas de forte inflation",
+      "source": "programmeRNtvaEssentiels",
+      "prevision2027": 0.018,
+      "sourcePrevision": "resf2027"
+    }
+  },
   "revalorisation": {
     "source": "resf2027",
     "prix2026": 1.021,
@@ -546,6 +1085,13 @@ export const ENTREES = {
     "demiPartVeuves": {
       "md": 0.5,
       "url": "https://www.institutmontaigne.org/ressources/documents/synthese-legislatives-2024-micro-chiffrages-institut-montaigne-rn.pdf"
+    },
+    "tvaEssentiels": {
+      "md": 6.75,
+      "bas": 4.7,
+      "haut": 8.8,
+      "mdSynthese": 6.7,
+      "url": "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/supprimer-la-tva-sur-les-produits-de-premiere-necessite/"
     }
   },
   "ir14Tranches": {
