@@ -137,13 +137,19 @@ def centile_revenu_part(ir, revenuPart):
 
 
 def ir_14_tranches(e, p90=None):
+    b = e["ir14Tranches"]
+    return ir_reforme(e, lambda n: bareme_ir(b["seuils"], b["taux"]), p90)
+
+
+def ir_reforme(e, reforme_par_parts, p90=None, comportement=True):
     """High and central: static. Low: taxable income responds to the net-of-tax marginal rate with the
-    elasticity Insee measured for the foyer's income group (PRINCIPLES 11)."""
-    ir, b = e["ir2025"], e["ir14Tranches"]
-    reforme = bareme_ir(b["seuils"], b["taux"])
+    elasticity Insee measured for the foyer's income group (PRINCIPLES 11). `reforme_par_parts(n)` gives the
+    reformed system for foyers of n parts."""
+    ir = e["ir2025"]
     debuts = centiles_cellules(ir)
-    statique, comportement = [], []
+    statique, comportement_ = [], []
     for n in e["partsParFoyer"].values():
+        reforme = reforme_par_parts(n)
         md = mdc = 0.0
         for k, c in enumerate(cellules_ir(ir)):
             elasticite = p90 if p90 is not None and debuts[k] >= 90 else elasticite_groupe(e, debuts[k])
@@ -151,11 +157,12 @@ def ir_14_tranches(e, p90=None):
             avant = impot_bareme(TBS, revenuPart)
             poids = ir["foyers"] * c["part"] * n / 1e9
             md += poids * (impot_bareme(reforme, revenuPart) - avant)
-            nets = (1 - taux_marginal(reforme, revenuPart)) / (1 - taux_marginal(TBS, revenuPart))
-            mdc += poids * (impot_bareme(reforme, revenuPart * nets ** elasticite) - avant)
+            if comportement:
+                nets = (1 - taux_marginal(reforme, revenuPart)) / (1 - taux_marginal(TBS, revenuPart))
+                mdc += poids * (impot_bareme(reforme, revenuPart * nets ** elasticite) - avant)
         statique.append(md)
-        comportement.append(mdc)
-    return {"bas": min(comportement + statique), "central": sum(statique) / len(statique), "haut": max(statique)}
+        comportement_.append(mdc if comportement else md)
+    return {"bas": min(comportement_ + statique), "central": sum(statique) / len(statique), "haut": max(statique)}
 
 
 # Households with declarants, salaries split evenly, and dependent children.
@@ -300,9 +307,17 @@ def aah_mensuelle(montant, revenu_activite_mensuel):
 
 
 def aah_smic_nfp(e, rev):
+    return aah_cible(e, rev, e["aah"]["cibleNfp"])
+
+
+def aah_base2027(e, rev):
+    return e["aah"]["plafondAvril2025"] * rev["prix2026"] * (0.25 + 0.75 * rev["prix2027"])
+
+
+def aah_cible(e, rev, cible):
     a = e["aah"]
-    base2027 = a["plafondAvril2025"] * rev["prix2026"] * (0.25 + 0.75 * rev["prix2027"])
-    ecarts = [aah_mensuelle(a["cibleNfp"], r) - aah_mensuelle(base2027, r) for r in (0, 300, 700)]
+    base2027 = aah_base2027(e, rev)
+    ecarts = [aah_mensuelle(cible, r) - aah_mensuelle(base2027, r) for r in (0, 300, 700)]
     if max(ecarts) - min(ecarts) > 0.01:
         raise SystemExit(f"AAH : le gain devrait être le même pour tous les allocataires, trouvé {ecarts}")
     delta = ecarts[0]
@@ -426,7 +441,7 @@ def successions(e, rev):
     return {"rn": {"bas": min(rn), "haut": max(rn)}, "nfp": {"bas": min(nfp), "haut": max(nfp)}, "calage": calage}
 
 
-def isf_climat(e, rev):
+def isf_climat(e, rev, bareme=None):
     """NFP: ISF of I-1933 on the DGFiP 2017 brackets, net of reductions and the cap at the 2017 net/gross ratio,
     less the IFI in force. Top bracket: scale on the mean (low) or a Pareto tail (high). Climate coefficients
     and professional assets above 2 M€ are not costed."""
@@ -447,8 +462,9 @@ def isf_climat(e, rev):
                 t += n * bareme_progressif(w, bareme)
         return t
     departs = i["departsNetsParAn"] * i["anneesDeparts"]
-    bas = total(i["tranches2017"], i["bareme"], 1.0, False, departs) * net * prix
-    haut = total(i["tranches2017"], i["bareme"], i["croissanceBaseHaut"], True, 0) * net * prix
+    bareme = bareme or i["bareme"]
+    bas = total(i["tranches2017"], bareme, 1.0, False, departs) * net * prix
+    haut = total(i["tranches2017"], bareme, i["croissanceBaseHaut"], True, 0) * net * prix
     ifi = i["ifi2025"] * prix
     return {"bas": (bas - ifi) / 1e9, "haut": (haut - ifi) / 1e9,
             "brut2017Modele": total(i["tranches2017"], i["bareme2017"], 1.0, False, 0)}
@@ -591,12 +607,8 @@ def brut_depuis_net(nets, mois="2025-06"):
     return [inverse(x) for x in nets]
 
 
-def csg_progressive(e, alpha):
-    """NFP: CSG scale of n° 103 and n° 104 by slice of a person's gross income. Activity: the BTS 2023
-    distribution of total net pay per person, turned into gross pay, with a Pareto tail of index `alpha` above
-    the open bracket, carried to 2027 by the CCSS growth of the salaried CSG. Current law on it is checked against
-    the CCSS 2023 salaried yield. Replacement and capital income take the activity ratio. Low (n° 103): scale
-    on every base, replacement income measured against its normal rate. High (n° 104): reduced rates kept."""
+def salaries_bruts(e, alpha):
+    """BTS 2023 persons: gross pay per point and weight, the CCSS 2023 salaried CSG, and its growth to 2027."""
     c = e["csgProgressive"]
     s = c["salaries2023"]
     nets, poids = [], []
@@ -608,10 +620,19 @@ def csg_progressive(e, alpha):
             pts = [s["bornesNet"][i] * (1 - (j + 0.5) / k) ** (-1 / alpha) for j in range(k)]
         nets += pts
         poids += [n / len(pts)] * len(pts)
-    bruts = brut_depuis_net(nets)
     y = c["csgSalaries"]
     ccss2023 = sum(y["2024"][k] / (1 + y["croissance2024"][k]) for k in ("prive", "public"))
-    evol = sum(y["2027"].values()) / ccss2023
+    return brut_depuis_net(nets), poids, ccss2023, sum(y["2027"].values()) / ccss2023
+
+
+def csg_progressive(e, alpha):
+    """NFP: CSG scale of n° 103 and n° 104 by slice of a person's gross income. Activity: the BTS 2023
+    distribution of total net pay per person, turned into gross pay, with a Pareto tail of index `alpha` above
+    the open bracket, carried to 2027 by the CCSS growth of the salaried CSG. Current law on it is checked against
+    the CCSS 2023 salaried yield. Replacement and capital income take the activity ratio. Low (n° 103): scale
+    on every base, replacement income measured against its normal rate. High (n° 104): reduced rates kept."""
+    c = e["csgProgressive"]
+    bruts, poids, ccss2023, evol = salaries_bruts(e, alpha)
     flat = c["tauxActivite"] * (1 - c["abattementActivite"])
     actuel = sum(w * flat * g for w, g in zip(poids, bruts))
     reforme = sum(w * bareme_progressif(g * evol, c["bareme"]) for w, g in zip(poids, bruts))
@@ -624,6 +645,114 @@ def csg_progressive(e, alpha):
             "ratio": ratio, "personnes2023": sum(poids), "modele2023": actuel, "ccss2023": ccss2023,
             "casType": bareme_progressif(c["casTypeBrut"], c["bareme"]),
             "casTypeActuel": c["casTypeBrut"] * flat}
+
+
+# Today's parties (designs costing-taxes-partis r1 and r2): the June 2024 functions with each party's parameters.
+
+def taux_par_rfr(rfr, parts, bandes):
+    """Rate of the first band whose threshold, raised by its amount per extra half-part, the foyer's RFR does
+    not exceed. bandes: [[threshold for one part or None, amount per half-part, rate], ...]."""
+    for seuil, demi, taux in bandes:
+        if seuil is None or rfr <= seuil + 2 * demi * (parts - 1):
+            return taux
+    raise ValueError("bandes sans dernière tranche ouverte")
+
+
+def bandes_csg_retraite(instant=INSTANT):
+    """The current CSG-on-pensions bands of OpenFisca-France, as taux_par_rfr bands (labels, not rates)."""
+    s = TBS.parameters(instant).prelevements_sociaux.contributions_sociales.csg.remplacement.seuils
+    return [[s.seuil_rfr1.seuil_rfr1, s.seuil_rfr1.demi_part_suppl_rfr1, "exonere"],
+            [s.seuil_rfr2.seuil_rfr2, s.seuil_rfr2.demi_part_suppl_rfr2, "taux_reduit"],
+            [s.seuil_rfr3.seuil_rfr3, s.seuil_rfr3.demi_part_suppl_rfr3, "taux_intermediaire"],
+            [None, 0, "taux_plein"]]
+
+
+def csg_rfr_ps(e):
+    """PS (PPL 3252 art. 1): one rate on the whole activity income by band of RFR per first part plus
+    2 971 € per extra half-part. The deduction of L. 136-1-1 stays, so a cell changes by (rate / 9,2 % − 1)
+    of its activity yield. The activity base is spread over the DGFiP cells like RFR; parts per foyer 1,5 or 2,2."""
+    ps, c, ir = e["partis"]["ps"], e["csgProgressive"], e["ir2025"]
+    bandes = [[seuil, ps["csgDemiPart"], taux] for seuil, taux in ps["csgBandes"]]
+    cellules = cellules_ir(ir)
+    poids = [x["part"] * x["rfrParPart"] for x in cellules]
+    resultats = []
+    for n in e["partsParFoyer"].values():
+        ecart = sum(w * (taux_par_rfr(x["rfrParPart"] * n, n, bandes) / c["tauxActivite"] - 1) for w, x in zip(poids, cellules))
+        resultats.append(ecart / sum(poids) * c["rendement2027"]["activite"] / 1e9)
+    return {"bas": min(resultats), "haut": max(resultats)}
+
+
+def cotisation_pss(e, alpha, plafonds, point):
+    """Écologistes: `point` of uncapped contribution on gross pay above `plafonds` PSS, on the BTS persons
+    carried to 2027. Annual PSS per person."""
+    bruts, poids, _, evol = salaries_bruts(e, alpha)
+    seuil = plafonds * e["surcotisation"]["pss2027"]
+    masse = sum(w * max(g * evol - seuil, 0.0) for w, g in zip(poids, bruts))
+    return {"bas": point * masse / 1e9, "haut": point * masse / 1e9, "masse": masse}
+
+
+def csg_point(e, point):
+    """Écologistes: one more point of CSG on each base: the CCSS 2027 yield over the base's normal rate."""
+    c = e["csgProgressive"]
+    r = c["rendement2027"]
+    md = point * (r["activite"] / c["tauxActivite"] + r["remplacement"] / c["tauxRemplacement"] + r["capital"] / c["tauxActivite"]) / 1e9
+    return {"bas": md, "haut": md}
+
+
+def successions_partis(e, rev):
+    """LFI, PS and Écologistes on the June 2024 distribution, calibration and Pareto draws. PS: the 200 000 € lifetime
+    allowance per inheritance (low) or shared by two estates (high). Écologistes: the current allowance and scale
+    with I-CF178's two brackets. LFI (I-1085): allowance of 150 000 € and 100 % above 12 M€ on the current scale."""
+    s, P = e["successions"], e["partis"]
+    portage = s["successions2024"] / s["droitsTotal2018"] * rev["prix2025"] * rev["prix2026"] * rev["prix2027"] / 1e9
+    lfi, ps_un, ps_deux, eco = [], [], [], []
+    for alpha in indices_pareto(s).values():
+        points, heritiers = heritages(s, alpha)
+        actuel = droits(points, heritiers, s["abattement"], s["baremeActuel"])
+        k = s["droitsEnfants2018"] / actuel * portage
+        lfi.append(k * (droits(points, heritiers, P["lfi"]["successionsAbattement"], P["lfi"]["successionsBareme"]) - actuel))
+        ab = P["ps"]["successionsAbattement"]
+        ps_un.append(k * (droits(points, heritiers, ab, P["ps"]["successionsBareme"]) - actuel))
+        ps_deux.append(k * (droits(points, heritiers, ab / 2, P["ps"]["successionsBareme"]) - actuel))
+        eco.append(k * (droits(points, heritiers, s["abattement"], P["ecologistes"]["successionsBareme"]) - actuel))
+    return {"lfi": {"bas": min(lfi), "haut": max(lfi)},
+            "ps": {"bas": min(ps_un + ps_deux), "haut": max(ps_un + ps_deux)},
+            "ecologistes": {"bas": min(eco), "haut": max(eco)}}
+
+
+def seuils_ir_actuels():
+    b = TBS.parameters(INSTANT).impot_revenu.bareme_ir_depuis_1945.bareme
+    return [float(x) for x in b.thresholds], [float(x) for x in b.rates]
+
+
+def ir_tranche_ecologistes(e):
+    """Écologistes: a 60 % bracket above 250 000 €, per part (low yield) or per foyer (high yield)."""
+    t = e["partis"]["ecologistes"]["irTranche"]
+    seuils, taux = seuils_ir_actuels()
+    def reforme(par_foyer):
+        def f(n):
+            seuil = t["seuil"] / n if par_foyer else t["seuil"]
+            return bareme_ir(seuils + [seuil], taux + [t["taux"]])
+        return f
+    a, b = ir_reforme(e, reforme(False)), ir_reforme(e, reforme(True))
+    return {"bas": min(a["bas"], b["bas"]), "central": (a["central"] + b["central"]) / 2, "haut": max(a["haut"], b["haut"])}
+
+
+def ir_gel_modem(e):
+    """MoDem: the 2027 scale not indexed. The 2026 thresholds against the PLF 2027 thresholds raised by 2,1 %,
+    on the same incomes: static."""
+    g = 1 + e["partis"]["modem"]["indexationIr2027"]
+    seuils, taux = seuils_ir_actuels()
+    return ir_reforme(e, lambda n: bareme_ir([x / g for x in seuils], taux), comportement=False)
+
+
+def cvae_ecologistes(e, rev):
+    """Écologistes: the CVAE restored at its full level before the 2023 phase-out (PLF 2023 evaluation, gross,
+    carried by prices) against the 2025 and 2027 yields. No corporate tax term in the range (r7)."""
+    c = e["cvae"]
+    plein = c["evaluationPlf2023"]["brut"] * rev["prix2025"] * rev["prix2026"] * rev["prix2027"]
+    bas, haut = sorted((plein - c["rendement2027"], plein - c["rendement2025"]))
+    return {"bas": bas / 1e9, "central": (plein - c["rendement2027"]) / 1e9, "haut": haut / 1e9, "plein2027": plein}
 
 
 def borne(d):
@@ -654,6 +783,17 @@ def main():
     cp = csg_progressive(e, sc["alpha"])
     ess = tva_essentiels(e, rev)
     med = medecins_cumul(e, rev)
+    P = e["partis"]
+    sp = successions_partis(e, rev)
+    aah_lfi = aah_cible(e, rev, P["lfi"]["aahCible"])
+    pauvrete2027 = P["ps"]["seuilPauvrete2024"] * rev["prix2025"] * rev["prix2026"] * rev["prix2027"]
+    aah_ps = aah_cible(e, rev, pauvrete2027)
+    aah_eco = aah_cible(e, rev, aah_base2027(e, rev) + P["ecologistes"]["aahHausse"])
+    isf_eco = isf_climat(e, rev, P["ecologistes"]["isfBareme"])
+    ir60 = ir_tranche_ecologistes(e)
+    gel = ir_gel_modem(e)
+    cv_eco = cvae_ecologistes(e, rev)
+    aahs = lambda a: {**borne(a), "gainMensuel": round(a["gainMensuel"], 2), "allocataires2027": round(a["allocataires2027"])}
     sortie = {
         "openfiscaFrance": version("openfisca-france"),
         "annee": 2027,
@@ -694,6 +834,19 @@ def main():
                                "casType": round(cp["casType"]), "casTypeActuel": round(cp["casTypeActuel"])},
             "medecinsCumul": {**borne({k: med[k] * prix for k in ("bas", "haut")}),
                               "parMedecinSeul": round(med["parMedecinSeul"] * prix), "parMedecinCouple": round(med["parMedecinCouple"] * prix)},
+            "lfiSuccessions": borne(sp["lfi"]),
+            "lfiAah": aahs(aah_lfi),
+            "psSuccessions": borne(sp["ps"]),
+            "psCsgRfr": borne(csg_rfr_ps(e)),
+            "psAah": {**aahs(aah_ps), "cible": round(pauvrete2027, 2)},
+            "ecologistesCotisationPss": borne(cotisation_pss(e, sc["alpha"], 1, P["ecologistes"]["cotisationPoint"])),
+            "ecologistesIsf": borne(isf_eco),
+            "ecologistesSuccessions": borne(sp["ecologistes"]),
+            "ecologistesIr60": borne({k: v * prix for k, v in ir60.items()}),
+            "ecologistesCvae": {**borne(cv_eco), "plein2027": round(cv_eco["plein2027"] / 1e9, 2)},
+            "ecologistesCsgPoint": borne(csg_point(e, P["ecologistes"]["csgPoint"])),
+            "ecologistesAah": aahs(aah_eco),
+            "modemIrGel": borne({k: v * prix for k, v in gel.items()}),
         },
     }
     js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)

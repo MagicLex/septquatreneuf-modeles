@@ -211,3 +211,54 @@ def test_dividendes_bornes():
     e = _entrees()
     d = chiffrer.dividendes_cotisations(e, e["revalorisation"])
     assert 0 < d["bas"] < d["haut"] and d["tauxBas"] < d["tauxHaut"]
+
+
+def test_bandes_rfr_reproduisent_le_taux_csg_retraite_openfisca():
+    """The band and half-part rule PPL 3252 shares with the CSG on pensions: fed OpenFisca's current pension
+    thresholds, taux_par_rfr returns OpenFisca's own rate on a grid of RFR and parts (design r2)."""
+    from openfisca_core.simulation_builder import SimulationBuilder
+    p = chiffrer.TBS.parameters("2025-12-01").prelevements_sociaux.contributions_sociales.csg.remplacement.pensions_retraite_invalidite.deductible
+    attendu = {"exonere": 0.0, "taux_reduit": float(p.taux_reduit), "taux_intermediaire": float(p.taux_median), "taux_plein": float(p.taux_plein)}
+    bandes = chiffrer.bandes_csg_retraite("2025-12-01")
+    for parts in (1, 1.5, 2, 3, 4):
+        for rfr in range(0, 60001, 2000):
+            case = {"individus": {"a": {"date_naissance": {"ETERNITY": "1950-01-01"}, "retraite_brute": {"2025-12": 1000.0}}},
+                    "foyers_fiscaux": {"f": {"declarants": ["a"], "rfr": {"2023": float(rfr)}, "nbptr": {"2023": parts}}},
+                    "menages": {"m": {"personne_de_reference": ["a"]}}, "familles": {"x": {"parents": ["a"]}}}
+            taux = -float(SimulationBuilder().build_from_entities(chiffrer.TBS, case).calculate("csg_deductible_retraite", "2025-12")[0]) / 1000
+            assert abs(taux - attendu[chiffrer.taux_par_rfr(rfr, parts, bandes)]) < 1e-9, (parts, rfr)
+
+
+def test_csg_ps_a_taux_plat_ne_change_rien():
+    """With every PPL 3252 band at 9,2 %, the change is 0: the L. 136-1-1 deduction applies alike to both rates."""
+    e = _entrees()
+    e["partis"]["ps"]["csgBandes"] = [[s, e["csgProgressive"]["tauxActivite"]] for s, _ in e["partis"]["ps"]["csgBandes"]]
+    d = chiffrer.csg_rfr_ps(e)
+    assert abs(d["bas"]) < 1e-12 and abs(d["haut"]) < 1e-12
+
+
+def test_cotisation_pss_a_4_plafonds_dans_la_masse_de_la_surcotisation():
+    """The BTS persons give a pay mass above 4 PSS inside the surcharge line's Pareto masses (low and high)."""
+    e = _entrees()
+    s = chiffrer.surcotisation(e)
+    taux = e["surcotisation"]["tauxEmployeur"] + e["surcotisation"]["tauxSalarie"]
+    masse = chiffrer.cotisation_pss(e, s["alpha"], 4, 1.0)["masse"] / 1e9
+    assert s["bas"] / taux <= masse <= s["haut"] / taux
+
+
+def test_gel_du_bareme_modem_pres_du_chiffre_du_gouvernement():
+    """The PLF 2027 indexation (2,1 %) costs 4,2 Md€ against a freeze (Sénat, rapport n° 156): the cells'
+    high bound is within 5 % of it."""
+    e = _entrees()
+    rev = e["revalorisation"]
+    haut = chiffrer.ir_gel_modem(e)["haut"] * rev["prix2026"] * rev["prix2027"]
+    assert abs(haut * 1e9 / e["partis"]["modem"]["coutIndexationGouvernement2027"] - 1) < 0.05
+
+
+def test_lignes_partis_portent_une_mesure_ou_une_raison():
+    e = _entrees()
+    sortie = (chiffrer.RACINE / "data" / "fiscalite.js").read_text()
+    for l in e["partis"]["lignes"]:
+        assert ("mesure" in l) != ("hors" in l), l["cle"]
+        if "mesure" in l:
+            assert f'"{l["mesure"]}": {{' in sortie and l["source"] in e["sources"], l["cle"]

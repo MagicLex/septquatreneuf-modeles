@@ -291,6 +291,66 @@
     "programmeRNtvaEssentiels": {
       "titre": "Rassemblement national, programme des législatives 2024 : « Protéger le pouvoir d'achat en cas de forte inflation par la suspension de la TVA sur une centaine de produits de première nécessité »",
       "url": "https://rassemblementnational.fr/documents/202406-programme.pdf"
+    },
+    "lfiAvc2026Economie": {
+      "titre": "La France insoumise, L'Avenir en commun, 5e édition, « Une économie au service des besoins », chapitre 2, 6 novembre 2026",
+      "url": "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2"
+    },
+    "lfiAvc2026Secu": {
+      "titre": "La France insoumise, L'Avenir en commun, 5e édition, « Mettre en sécurité sociale », chapitre 2, 6 novembre 2026",
+      "url": "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre2"
+    },
+    "psProjet2026": {
+      "titre": "Parti socialiste, « Le Projet socialiste », 2026, parties « Refaire société » et « S'épanouir à égalité »",
+      "url": "https://projet-socialiste.fr/projet/"
+    },
+    "ppl3252": {
+      "titre": "Proposition de loi n° 3252, groupe Socialistes et apparentés, 6 octobre 2026, articles 1er (CSG sur les revenus d'activité) et 2 (droits de mutation à titre gratuit)",
+      "url": "https://www.assemblee-nationale.fr/17/pdf/propositions/pion3252.pdf"
+    },
+    "ecoProg2026": {
+      "titre": "Les Écologistes, « Pour une prospérité écologique », programme, juillet 2026, pages 66 à 68, 117 et 143 du PDF",
+      "url": "https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf"
+    },
+    "ecoI54": {
+      "titre": "Amendement I-54, PLF 2027, groupe Écologiste et social, 5 octobre 2026, articles 885 B, 885 V et 885 V bis (fractions socle et chapeau)",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/54.pdf"
+    },
+    "ecoICF178": {
+      "titre": "Amendement I-CF178, PLF 2027, groupe Écologiste et social, 2 octobre 2026, tableau I de l'article 777 du CGI",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/CION_FIN/CF178.pdf"
+    },
+    "renAttalStabilite": {
+      "titre": "Gabriel Attal, programme, « Loi de stabilité fiscale », 2026",
+      "url": "https://attalpresident.fr/programme/mesures/loi-de-stabilite-fiscale"
+    },
+    "modem2027": {
+      "titre": "Mouvement démocrate, « Budget 2027 : le pacte des générations », dossier de presse, pages 8 et 11 du PDF",
+      "url": "https://www.mouvementdemocrate.fr/system/files/documents/VBQDossier_de_presse_%C2%B7_Budget_2027_%C2%B7_Le_pacte_des_ge%CC%81ne%CC%81rations.pdf"
+    },
+    "senat156Plf2027": {
+      "titre": "Sénat, rapport général n° 156 (2026-2027) sur le PLF 2027, tome II, fascicule 1, article 2 : indexation de 2,1 % du barème, coût évalué par le Gouvernement à 4,2 Md€ en 2027 par rapport à un gel",
+      "url": "https://www.senat.fr/rap/l26-156-21/l26-156-211.pdf"
+    },
+    "inseeIp2117": {
+      "titre": "Insee Première n° 2117, Niveau de vie et pauvreté en 2024, 9 juillet 2026 : seuil de pauvreté à 60 % du niveau de vie médian, 1 337 € par mois",
+      "url": "https://www.insee.fr/fr/statistiques/9019316"
+    },
+    "ofCsgRetraite": {
+      "titre": "OpenFisca-France, variable csg_deductible_retraite (formula_2019) et paramètres csg.remplacement.seuils",
+      "url": "https://github.com/openfisca/openfisca-france"
+    },
+    "lfiI1085": {
+      "titre": "Amendement I-1085, PLF 2027, groupe La France insoumise, 8 octobre 2026 : abattement en ligne directe de 150 000 €, taux de 100 % au-delà de 12 000 000 €, rappel des donations sans limite de durée",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/1085.pdf"
+    },
+    "lfiI1069": {
+      "titre": "Amendement I-1069, PLF 2027, groupe La France insoumise, 8 octobre 2026 : ISF au-delà de 1 300 000 €, barème de 0,5 % à 5 % (article 885 U)",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/1069.pdf"
+    },
+    "lfi1433": {
+      "titre": "Amendement n° 1433, PLF 2026 (nouvelle lecture), groupe La France insoumise, 9 janvier 2026 : barème de l'impôt sur le revenu à 14 tranches, de 5 % à 70 %",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/2247/AN/1433.pdf"
     }
   },
   "ir2025": {
@@ -1688,5 +1748,364 @@
     "nombreJanvier2025": 14285,
     "sourceJanvier2025": "carmfCumul2025",
     "infirmiers2023": 683
+  },
+  "partis": {
+    "source": "lfiAvc2026Economie, lfiAvc2026Secu, psProjet2026, ppl3252, ecoProg2026, ecoI54, ecoICF178, renAttalStabilite, modem2027, senat156Plf2027, inseeIp2117",
+    "lfi": {
+      "successionsAbattement": 150000,
+      "aahCible": 1700,
+      "successionsBareme": [
+        [
+          8072,
+          0.05
+        ],
+        [
+          12109,
+          0.1
+        ],
+        [
+          15932,
+          0.15
+        ],
+        [
+          552324,
+          0.2
+        ],
+        [
+          902838,
+          0.3
+        ],
+        [
+          1805677,
+          0.4
+        ],
+        [
+          12000000,
+          0.45
+        ],
+        [
+          null,
+          1.0
+        ]
+      ]
+    },
+    "ps": {
+      "successionsAbattement": 200000,
+      "successionsAbattementPpl3252": 500000,
+      "successionsBareme": [
+        [
+          250000,
+          0.3
+        ],
+        [
+          500000,
+          0.4
+        ],
+        [
+          750000,
+          0.45
+        ],
+        [
+          null,
+          0.5
+        ]
+      ],
+      "csgBandes": [
+        [
+          8196,
+          0.0025
+        ],
+        [
+          14004,
+          0.004
+        ],
+        [
+          18000,
+          0.0055
+        ],
+        [
+          21000,
+          0.007
+        ],
+        [
+          23004,
+          0.0085
+        ],
+        [
+          24996,
+          0.01
+        ],
+        [
+          26496,
+          0.02
+        ],
+        [
+          27996,
+          0.0425
+        ],
+        [
+          29256,
+          0.065
+        ],
+        [
+          32004,
+          0.0875
+        ],
+        [
+          50004,
+          0.092
+        ],
+        [
+          null,
+          0.102
+        ]
+      ],
+      "csgDemiPart": 2971,
+      "seuilPauvrete2024": 1337,
+      "seuilPauvreteTaux": 0.6
+    },
+    "ecologistes": {
+      "successionsBareme": [
+        [
+          8072,
+          0.05
+        ],
+        [
+          12109,
+          0.1
+        ],
+        [
+          15932,
+          0.15
+        ],
+        [
+          552324,
+          0.2
+        ],
+        [
+          902838,
+          0.3
+        ],
+        [
+          1805677,
+          0.4
+        ],
+        [
+          4000000,
+          0.45
+        ],
+        [
+          13000000,
+          0.55
+        ],
+        [
+          null,
+          0.65
+        ]
+      ],
+      "isfBareme": [
+        [
+          10000000,
+          0.005
+        ],
+        [
+          50000000,
+          0.015
+        ],
+        [
+          100000000,
+          0.02
+        ],
+        [
+          1000000000,
+          0.025
+        ],
+        [
+          null,
+          0.035
+        ]
+      ],
+      "irTranche": {
+        "seuil": 250000,
+        "taux": 0.6
+      },
+      "aahHausse": 250,
+      "cotisationPoint": 0.01,
+      "csgPoint": 0.01
+    },
+    "modem": {
+      "indexationIr2027": 0.021,
+      "coutIndexationGouvernement2027": 4200000000
+    },
+    "lignes": [
+      {
+        "cle": "LFI:avc2026-economie-ch2:ir14Tranches",
+        "poste": "Impôt sur le revenu à 14 tranches",
+        "mesure": "ir14Tranches",
+        "rang": 2,
+        "source": "lfi1433"
+      },
+      {
+        "cle": "LFI:avc2026-economie-ch2:isf",
+        "poste": "ISF rétabli avec volet climatique",
+        "mesure": "isfClimat",
+        "rang": 2,
+        "source": "lfiI1069"
+      },
+      {
+        "cle": "LFI:avc2026-economie-ch2:flatTax",
+        "poste": "Fin de la flat tax",
+        "mesure": "finFlatTax",
+        "rang": 1,
+        "source": "lfiAvc2026Economie"
+      },
+      {
+        "cle": "LFI:avc2026-economie-ch2:successions",
+        "poste": "Droits de succession, abattement de 150 000 € et 100 % au-delà de 12 M€",
+        "mesure": "lfiSuccessions",
+        "rang": 2,
+        "source": "lfiI1085"
+      },
+      {
+        "cle": "LFI:avc2026-secu-ch1:aah",
+        "poste": "AAH au Smic de 1 700 € net",
+        "mesure": "lfiAah",
+        "rang": 1,
+        "source": "lfiAvc2026Secu"
+      },
+      {
+        "cle": "LFI:avc2026-economie-ch2:cvae",
+        "hors": "aucun texte du parti ne donne l'assiette ni le taux du nouvel impôt"
+      },
+      {
+        "cle": "LFI:avc2026-secu-ch1:cotisationUniverselle",
+        "hors": "aucun texte du parti ne donne le barème"
+      },
+      {
+        "cle": "LFI:avc2026-economie-ch2:quotientConjugal",
+        "hors": "aucun modèle de 749 ne chiffre la fin du quotient conjugal"
+      },
+      {
+        "cle": "PS:psProjet2026:flatTax",
+        "poste": "Fin de la flat tax",
+        "mesure": "finFlatTax",
+        "rang": 1,
+        "source": "psProjet2026"
+      },
+      {
+        "cle": "PS:psProjet2026:successions",
+        "poste": "Droits de succession de 30 % à 50 %, abattement de 200 000 € sur la vie",
+        "mesure": "psSuccessions",
+        "rang": 2,
+        "source": "ppl3252"
+      },
+      {
+        "cle": "PS:psProjet2026:csg",
+        "poste": "CSG sur les revenus d'activité par tranche de revenu fiscal",
+        "mesure": "psCsgRfr",
+        "rang": 2,
+        "source": "ppl3252"
+      },
+      {
+        "cle": "PS:psProjet2026:aah",
+        "poste": "AAH au seuil de pauvreté",
+        "mesure": "psAah",
+        "rang": 1,
+        "source": "psProjet2026"
+      },
+      {
+        "cle": "PS:psProjet2026:fusionIrCsg",
+        "hors": "aucun texte du parti ne donne les seuils ni les taux de l'impôt fusionné"
+      },
+      {
+        "cle": "Écologistes:ecoProg2026:cotisationPss",
+        "poste": "Cotisation retraite déplafonnée d'un point de plus au-delà du plafond",
+        "mesure": "ecologistesCotisationPss",
+        "rang": 1,
+        "source": "ecoProg2026"
+      },
+      {
+        "cle": "Écologistes:ecoProg2026:epargneSalariale",
+        "poste": "Cotisations sur l'intéressement, la participation et l'épargne salariale",
+        "mesure": "partageValeur",
+        "rang": 1,
+        "source": "ecoProg2026"
+      },
+      {
+        "cle": "Écologistes:ecoProg2026:heuresSup",
+        "poste": "Fin de l'exonération des heures supplémentaires",
+        "mesure": "heuresSup",
+        "rang": 1,
+        "source": "ecoProg2026"
+      },
+      {
+        "cle": "Écologistes:ecoProg2026:isf",
+        "poste": "ISF climatique, fractions socle et chapeau",
+        "mesure": "ecologistesIsf",
+        "rang": 2,
+        "source": "ecoI54"
+      },
+      {
+        "cle": "Écologistes:ecoProg2026:successions",
+        "poste": "Droits de succession, tranches à 55 % et 65 %",
+        "mesure": "ecologistesSuccessions",
+        "rang": 2,
+        "source": "ecoICF178"
+      },
+      {
+        "cle": "Écologistes:ecoProg2026:ir60",
+        "poste": "Tranche d'impôt sur le revenu à 60 % au-delà de 250 000 €",
+        "mesure": "ecologistesIr60",
+        "rang": 1,
+        "source": "ecoProg2026"
+      },
+      {
+        "cle": "Écologistes:ecoProg2026:cvae",
+        "poste": "CVAE rétablie",
+        "mesure": "ecologistesCvae",
+        "rang": 1,
+        "source": "ecoProg2026"
+      },
+      {
+        "cle": "Écologistes:ecoProg2026:csgPoint",
+        "poste": "CSG d'un point de plus",
+        "mesure": "ecologistesCsgPoint",
+        "rang": 1,
+        "source": "ecoProg2026"
+      },
+      {
+        "cle": "Écologistes:ecoProg2026:aah",
+        "poste": "AAH de 250 € de plus par mois",
+        "mesure": "ecologistesAah",
+        "rang": 1,
+        "source": "ecoProg2026"
+      },
+      {
+        "cle": "Écologistes:ecoProg2026:irTranchesBasses",
+        "hors": "aucun texte du parti ne donne les seuils ni les taux"
+      },
+      {
+        "cle": "Écologistes:ecoProg2026:csgProgressive",
+        "hors": "le seul barème du parti (n° 158) porte sur les revenus du capital, que le modèle ne mesure pas par cellule de revenu"
+      },
+      {
+        "cle": "Renaissance:attalMesure-loi-de-stabilite-fiscale:cvae",
+        "poste": "Fin de la CVAE",
+        "mesure": "cvae",
+        "rang": 1,
+        "source": "renAttalStabilite"
+      },
+      {
+        "cle": "MoDem:modem2027:irGel",
+        "poste": "Barème de l'impôt sur le revenu non revalorisé en 2027",
+        "mesure": "modemIrGel",
+        "rang": 1,
+        "source": "modem2027"
+      }
+    ],
+    "montaigne": {
+      "verifie": "29 novembre 2026",
+      "source": "septquatreneuf-0e, MONTAIGNE-2027.md : aucune publication 2027 de l'Institut Montaigne ne chiffre une mesure de ces partis"
+    }
   }
 }

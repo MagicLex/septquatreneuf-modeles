@@ -938,14 +938,14 @@ test("prix et salaires : les quatre lignes de programmes.js portent leur modèle
   }
 });
 
-test("évaluations ex post (principe 11) : une fiche par ligne chiffrée par un modèle, même champ pour les deux partis", async () => {
+test("évaluations ex post (principe 11) : une fiche par ligne chiffrée par un modèle, même champ pour tous les partis", async () => {
   const { EXPOST } = await import("../data/expost.js");
-  const lignes = ["RN", "NFP"].flatMap((partie) => [...PROGRAMMES[partie].depenses, ...PROGRAMMES[partie].financements].filter((x) => x.modele).map((x) => ({ partie, modele: x.modele, poste: x.poste })));
-  const cle = (x) => `${x.partie}|${x.modele}|${x.poste}`;
-  assert.deepEqual(EXPOST.filter((f) => !f.cle).map(cle).sort(), lignes.map(cle).sort());
-  // Partis d'aujourd'hui : une fiche par ligne chiffrée, sous la clé de la ligne.
-  const partis = (await import("../models/retraites.js")).lignesPartis().filter((l) => l.md != null);
-  assert.deepEqual(EXPOST.filter((f) => f.cle && f.modele === "retraites").map((f) => f.cle).sort(), partis.map((l) => l.cle).sort());
+  const cle = (x) => x.cle ? `${x.modele}|${x.cle}` : `${x.partie}|${x.modele}|${x.poste}`;
+  // Juin 2024 : une fiche par ligne RN et NFP chiffrée par un modèle. Partis d'aujourd'hui : une fiche par ligne chiffrée de chaque modèle, sous la clé de la ligne.
+  const lignes = ["RN", "NFP"].flatMap((partie) => [...PROGRAMMES[partie].depenses, ...PROGRAMMES[partie].financements].filter((x) => x.modele).map((x) => ({ partie, modele: x.modele, poste: x.poste })))
+    .concat(ENTREES_FISC.partis.lignes.filter((l) => l.mesure).map((l) => ({ modele: "fiscalite", cle: l.cle })))
+    .concat((await import("../models/retraites.js")).lignesPartis().filter((l) => l.md != null).map((l) => ({ modele: "retraites", cle: l.cle })));
+  assert.deepEqual(EXPOST.map(cle).sort(), lignes.map(cle).sort());
   for (const f of EXPOST.filter((f) => f.cle)) assert.ok(f.cle.startsWith(`${f.partie}:`), f.cle);
   for (const f of EXPOST) {
     assert.ok(["utilisée", "apparentée", "aucune"].includes(f.statut), cle(f));
