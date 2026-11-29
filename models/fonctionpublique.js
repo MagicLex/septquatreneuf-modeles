@@ -5,6 +5,7 @@
 import {
   FICHE_2023, CROISSANCE_D1, D1_2025, TITRE2, CNRACL, CAS_CIVILS, ASSIETTE_CNRACL,
   POINT, POINTS_2024, TRAITEMENT_MOYEN_2024, EFFECTIFS, ENSEIGNANTS, CLASSES, MOYENNE_UE, INDEXATION,
+  SALAIRES_CATEGORIE, POIDS_CATEGORIE, REP, INFIRMIERS, PARTIS_2027,
 } from "../data/fonctionpublique.js";
 
 const VERSANTS = ["E", "T", "H"];
@@ -62,6 +63,22 @@ export function haussePoint(pct, hyp = "central") {
   return pct * pointIndice2027(hyp).total;
 }
 
+// Part des catégories B et C dans la masse des salaires bruts des fonctionnaires, par versant : somme sur B et C de
+// poids × salaire moyen, sur la même somme sur A, B et C (dgafpRA2026, figures 2, 7 et 10). État : bas sur les
+// fonctionnaires (figure 7), haut sur tous statuts (figure 2), central au milieu ; T et H : figure 2 aux trois points.
+export function partBC(hyp = "central") {
+  const part = (poids, s) => (poids.B * s.B + poids.C * s.C) / (poids.A * s.A + poids.B * s.B + poids.C * s.C);
+  const E = { bas: part(POIDS_CATEGORIE.E, SALAIRES_CATEGORIE.E), haut: part(POIDS_CATEGORIE.Etous, SALAIRES_CATEGORIE.E) };
+  E.central = (E.bas + E.haut) / 2;
+  return { E: E[hyp], T: part(POIDS_CATEGORIE.T, SALAIRES_CATEGORIE.T), H: part(POIDS_CATEGORIE.H, SALAIRES_CATEGORIE.H) };
+}
+
+// Hausse de x % pour les catégories B et C seules, Md€ en 2027 : part B et C de chaque versant × coût du point du versant.
+export function haussePointBC(pct, hyp = "central") {
+  const c = pointIndice2027(hyp), p = partBC(hyp);
+  return pct * ["E", "T", "H"].reduce((s, v) => s + p[v] * c[v], 0);
+}
+
 // Borne basse du coût de +1 % sans cotisations employeur : traitements CNRACL plus contractuels payés
 // au traitement moyen des fonctionnaires de leur versant. La fiche dépasse cette borne, donc elle inclut les cotisations.
 export function borneBrutTH() {
@@ -98,10 +115,25 @@ export const LECTURES = {
   haut: { preelementaire: 19, elementaire: 19, college: 19, lyceeGT: 19 },
 };
 
-export function classes(hyp = "central") {
-  const l = LECTURES[hyp];
+// Élèves en REP et REP+ par niveau : le total publié réparti au prorata des élèves de chaque niveau.
+export function elevesRep() {
+  const total = REP.elevesRepPlus + REP.elevesRep;
+  const ecole = CLASSES.preelementaire.eleves + CLASSES.elementaire.eleves;
+  return Object.fromEntries(["preelementaire", "elementaire"].map((niv) => [niv, (total * CLASSES[niv].eleves) / ecole]));
+}
+
+// Premier degré avec une cible propre aux écoles en REP et REP+ : les élèves hors REP à la cible du niveau, ceux de REP
+// à la cible REP, contre les classes d'aujourd'hui (élèves du niveau sur la moyenne publiée du niveau).
+function classesAjouteesRep(niveau, cible, cibleRep) {
+  const n = CLASSES[niveau], rep = elevesRep()[niveau];
+  return Math.max(0, (n.eleves - rep) / cible + rep / cibleRep - n.eleves / n.parClasse);
+}
+
+// cibles : élèves par classe par niveau, et rep pour les écoles en REP et REP+ ; par défaut la lecture NFP `hyp`.
+export function classes(hyp = "central", cibles = LECTURES[hyp]) {
+  const l = cibles;
   const postes = {};
-  for (const niv of ["preelementaire", "elementaire"]) if (l[niv]) postes[niv] = classesAjoutees(niv, l[niv]);
+  for (const niv of ["preelementaire", "elementaire"]) if (l[niv]) postes[niv] = l.rep ? classesAjouteesRep(niv, l[niv], l.rep) : classesAjoutees(niv, l[niv]);
   for (const niv of ["college", "lyceeGT"]) if (l[niv]) postes[niv] = enseignantsSecond(niv, l[niv]);
   const cout = (niv) => postes[niv] * coutEnseignant(niv.startsWith("pre") || niv === "elementaire" ? "premier" : "second");
   const md = Object.keys(postes).reduce((s, niv) => s + cout(niv), 0) / 1e9;
@@ -187,8 +219,63 @@ export function ecartPrive() {
   return { 2026: Math.max(0, p[2026] - w[2026]), 2027: Math.max(0, p[2027] - w[2027]) };
 }
 
-export function indexation(hyp = "central", premiere) {
+// hausse : la hausse de rémunération du même programme sur laquelle l'indexation s'applique (1,10 pour un point à +10 %).
+export function indexation(hyp = "central", premiere, hausse = 1.1) {
   const F = facteurIndexation(hyp, premiere);
   const m = hyp === "haut" ? masseTotaleSurIndiciaire() : 1;
-  return haussePoint(100 * (F - 1), hyp) * m * 1.1 * partSousPlafond(hyp);
+  return haussePoint(100 * (F - 1), hyp) * m * hausse * partSousPlafond(hyp);
+}
+
+// Coût d'un infirmier scolaire recruté, euros par an : coût chargé hors CAS de la catégorie 1117 du programme 230
+// (bas : entrée ; haut : global ; central : milieu), plus la contribution au CAS Pensions sur le traitement indiciaire de
+// l'échelon 1 du grade « Infirmiers ». Le CAS est une borne basse au haut : l'agent moyen est au-dessus de l'échelon 1.
+export function coutInfirmier(hyp = "central") {
+  const hcas = { bas: INFIRMIERS.coutEntreeHCAS, haut: INFIRMIERS.coutGlobalHCAS };
+  hcas.central = (hcas.bas + hcas.haut) / 2;
+  return hcas[hyp] + CAS_CIVILS[2027] * INFIRMIERS.indiceMajoreEntree * POINT.juillet2023 * 12;
+}
+
+// Hausse nette mensuelle en euros, en % de la rémunération brute moyenne des enseignants des programmes 140 et 141 :
+// net porté en brut par le rapport brut sur net des fonctionnaires de l'État (dgafpRA2026, figure 10).
+export function pctEnseignants(netMensuel) {
+  const e = ["premier", "second"];
+  const remuneration = e.reduce((s, d) => s + ENSEIGNANTS[d].etpt * ENSEIGNANTS[d].remuneration, 0) / e.reduce((s, d) => s + ENSEIGNANTS[d].etpt, 0);
+  return (100 * 12 * netMensuel * (EFFECTIFS.E.brut / EFFECTIFS.E.net)) / remuneration;
+}
+
+// Partis d'aujourd'hui (data/partis.js), 2027, contre la loi en vigueur. Clé « <parti>:<texte>:<mesure> » ; bas, central,
+// haut en Md€ ; md : central ; null pour une mesure hors modèle (raison donnée). part2027 : la part de l'effet
+// complet comptée en 2027 (règle de calendrier de data/fonctionpublique.js, PARTIS_2027).
+export function lignesPartis() {
+  const P = PARTIS_2027;
+  const ligne = (parti, texte, mesure, f, part2027 = 1, extra = {}) => {
+    const r = Object.fromEntries(HYPOTHESES.map((h) => [h, f(h) * part2027]));
+    return { cle: `${parti}:${texte}:${mesure}`, parti, texte, mesure, ...r, md: r.central, part2027, montaigne: P.montaigne, ...extra };
+  };
+  const hors = (parti, texte, mesure, raison) => ({ cle: `${parti}:${texte}:${mesure}`, parti, texte, mesure, md: null, raison, montaigne: P.montaigne });
+  const premiere = INDEXATION.premiereHausse2027;
+  const E = P.Ecologistes;
+  return [
+    ligne("LFI", P.LFI.point.texte, "Point d'indice +10 %", (h) => haussePoint(P.LFI.point.pct, h)),
+    ligne("LFI", P.LFI.indexation.texte, "Indexation des traitements sur l'inflation", (h) => indexation(h, premiere, 1 + P.LFI.point.pct / 100)),
+    ligne("LFI", P.LFI.classes.texte, "Classes sous 19 élèves", (h) => classes(h).md),
+    hors("PS", P.PS.pointCB.texte, "Point d'indice ciblé sur les catégories C et B", "le texte ne donne pas le taux de la hausse, et aucun autre texte du parti ne le donne"),
+    ligne("PS", P.PS.classes.texte, "Classes de 19 élèves au plus", () => classes("central", { elementaire: P.PS.classes.cible, college: P.PS.classes.cible }).md),
+    ligne("Écologistes", E.indexation.texte, "Indexation du point d'indice sur l'inflation", (h) => {
+      // La hausse du même programme porte sur B et C : 1 + 10 % × leur part dans le coût du point des trois versants.
+      const c = pointIndice2027(h);
+      return indexation(h, premiere, 1 + (E.pointCB.pct / 100) * (haussePointBC(1, h) / c.total));
+    }),
+    ligne("Écologistes", E.pointCB.texte, "Rémunération des catégories C et B +10 %", (h) => haussePointBC(E.pointCB.pct, h)),
+    hors("Écologistes", E.pointCB.texte, "Rémunération des catégories A qui ont perdu en pouvoir d'achat", "« et des catégories A qui ont perdu en pouvoir d'achat ces 20 dernières années » : le texte ne délimite pas ces agents"),
+    ligne("Écologistes", E.enseignants.texte, "Salaires des enseignants +15 % en cinq ans", () => E.enseignants.pct * unPourCentEnseignants(), 1 / E.enseignants.ans),
+    ligne("Écologistes", E.classes.texte, "Classes de 19 élèves, 12 en REP et REP+", () => classes("central", { preelementaire: E.classes.cible, elementaire: E.classes.cible, rep: E.classes.cibleRep }).md, 1 / E.classes.ans),
+    ligne("Écologistes", E.infirmiers.texte, "7 500 infirmiers scolaires", (h) => (E.infirmiers.postes * coutInfirmier(h)) / 1e9, 1, { proxy: "coût moyen de la catégorie du PAP, approché" }),
+    ligne("Renaissance", P.Renaissance.enseignants.texte, "Enseignants +200 € nets par mois", () => pctEnseignants(P.Renaissance.enseignants.netMensuel) * unPourCentEnseignants(), (12 - P.Renaissance.enseignants.moisDebut + 1) / 12),
+    hors("Renaissance", P.Renaissance.enseignants.texte, "Enseignants en milieu de carrière jusqu'à +500 € nets", "« une revalorisation qui atteindra 500 euros nets par mois pour les enseignants en milieu de carrière » : le texte ne délimite pas le milieu de carrière (échelons ou ancienneté), base de la hausse"),
+    ligne("Renaissance", P.Renaissance.classes.texte, "Moins de 20 élèves par classe en primaire", () => classes("central", { elementaire: P.Renaissance.classes.cible }).md, 1 / P.Renaissance.classes.ans),
+    ligne("Horizons", P.Horizons.enseignants.texte, "Salaires des enseignants +20 % sur le quinquennat", () => P.Horizons.enseignants.pct * unPourCentEnseignants(), 1 / P.Horizons.enseignants.ans),
+    hors("Horizons", P.Horizons.classes.texte, "Classes réduites en maternelle et primaire", "le texte ne donne pas le nombre d'élèves visé, et aucun autre texte du parti ne le donne"),
+    ligne("Horizons", P.Horizons.soignants.texte, "10 000 infirmiers en pratique avancée", () => dixMilleSoignants() * (P.Horizons.soignants.postes / 10000), 1 / P.Horizons.soignants.ans),
+  ];
 }

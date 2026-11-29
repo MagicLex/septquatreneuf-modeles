@@ -141,6 +141,11 @@ export const TEXTES = [
   {"id": "lfiI1069", "parti": "LFI", "type": "amendement", "titre": "amendement I-1069 PLF 2027", "date": "2026-10-08", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/1069.pdf"},
   {"id": "lfiI1085", "parti": "LFI", "type": "amendement", "titre": "amendement I-1085 PLF 2027", "date": "2026-10-08", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/1085.pdf"},
   {"id": "modem2769", "parti": "MoDem", "type": "amendement", "titre": "amendement 2769 PLFSS 2027", "date": "2026-10-16", "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3211/AN/2769.pdf"},
+  {"id": "avc2026-futur-ch2", "parti": "LFI", "type": "plateforme", "editeur": "parti", "titre": "programme", "date": "2026-11-06", "url": "https://melenchon2027.fr/programme/livre/le-gout-du-futur-aux-nouvelles-frontieres-de-l-humanite/chapitre2", "document": "L'Avenir en commun, 5e édition"},
+  {"id": "attalMesure-revalorisation-salaires-professeurs", "parti": "Renaissance", "type": "plateforme", "editeur": "candidat", "titre": "mesure, attalpresident.fr", "date": "2026-09-01", "url": "https://attalpresident.fr/programme/mesures/revalorisation-salaires-professeurs", "document": "Programme de Gabriel Attal, attalpresident.fr"},
+  {"id": "attalMesure-vingt-eleves-par-classe", "parti": "Renaissance", "type": "plateforme", "editeur": "candidat", "titre": "mesure, attalpresident.fr", "date": "2026-08-25", "url": "https://attalpresident.fr/programme/mesures/vingt-eleves-par-classe", "document": "Programme de Gabriel Attal, attalpresident.fr"},
+  {"id": "philippe-ecole", "parti": "Horizons", "type": "plateforme", "editeur": "candidat", "titre": "programme (edouardphilippe.fr)", "date": "2026-11-18", "url": "https://www.edouardphilippe.fr/programme/ecole", "document": "Programme d'Édouard Philippe, edouardphilippe.fr"},
+  {"id": "philippe-sante", "parti": "Horizons", "type": "plateforme", "editeur": "candidat", "titre": "programme (edouardphilippe.fr)", "date": "2026-11-26", "url": "https://www.edouardphilippe.fr/programme/sante", "document": "Programme d'Édouard Philippe, edouardphilippe.fr"},
 ];
 
 // Une position : un parti, un sujet, une année, le texte et son extrait mot pour mot ; url quand la page citée n'est pas celle du texte.
