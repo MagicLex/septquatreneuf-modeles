@@ -53,7 +53,7 @@ const exAnte = (m) => Object.values(m).reduce((s, x) => s + x, 0);
 // Part du montant que l'activité rend au solde : X · (1 − r).
 const retour = (m, j) => Object.entries(m).reduce((s, [c, x]) => s + x * (1 - INSTRUMENTS[c].solde[j]), 0);
 
-const quantile = (tri, q) => tri[Math.min(tri.length - 1, Math.floor(q * tri.length))];
+export const quantile = (tri, q) => tri[Math.min(tri.length - 1, Math.floor(q * tri.length))];
 
 export function simuler(programmes, h = HYPOTHESES) {
   const H = { ...HYPOTHESES, ...h };

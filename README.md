@@ -24,6 +24,7 @@ node --test
 | `models/economiesrn.js`, `data/economiesrn.js` | Économies 2027 du RN : RSA après 5 ans de travail, AME remplacée par une aide d'urgence vitale, privatisation de l'audiovisuel public | Drees, Cnaf, Sénat (PLF 2027), rapport Évin-Stefanini ; voir `SOURCES_ECONOMIES_RN` |
 | `models/servicespublics.js`, `data/servicespublics.js` | Coût 2027 des services publics du NFP : gratuité de l'école, garantie d'autonomie, 500 000 places en crèche, culture à 1 % du PIB et sport à 1 % du budget de l'État | DEPP, HCFEA, Insee, Drees, Onape, Cour des comptes, COFOG, PLF 2027 ; voir `SOURCES_SERVICES_PUBLICS` |
 | `models/ukraine.js`, `data/ukraine.js` | Ce que la France donne à l'Ukraine : coût budgétaire 2024, cumuls officiels par type, part via l'UE, comparaison entre pays | RAP 2024 Défense, Sénat, ministère des Armées, MEAE, DG Trésor, jaune UE, règlement (UE) 2024/792 ; comparaison seule : Kiel Institute, version 31 ; voir `SOURCES_UKRAINE` |
+| `models/dette.js`, `data/dette.js`, `data/dette-series.js` | Trajectoire du ratio de dette publique, solde primaire stabilisant, incertitude par VAR(4) et bootstrap (BdF WP 1019 reconstruit), trois scénarios, choc de taux | Insee, DG Trésor (Rapport dette PLF 2027), Cour des comptes, AFT, HCFP ; taux : BCE (10 ans, Banque de France) et OCDE (3 mois) ; voir `SOURCES_DETTE` |
 | `models/budget.js` | La dépense publique ramenée à 1 000 € par mois, par fonction et par thème politique | Insee Première n° 2093, Insee tableau 3.301 |
 | `models/residuels.js`, `data/residuels.js` | Mesures du reste « Autres mesures » du NFP : APL, 200 000 logements publics, PTZ, RLS, budget contre les violences, TVA des transports, musées ; les autres au chiffre Montaigne | Sénat, PLF 2026 et 2027, SDES, SGFGAS, DPT ; voir `SOURCES_RESIDUELS` |
 
@@ -34,6 +35,14 @@ Les nombres de PTZ par année, type et zone de `data/residuels.js` viennent du f
 ```sh
 curl -o opendataptz2022.csv https://static.data.gouv.fr/resources/base-de-donnees-ptz-prets-a-taux-zero/20220412-162011/opendataptz2022.csv
 python3 sgfgas/ptz.py opendataptz2022.csv   # doit redonner les nombres de data/residuels.js
+```
+
+## Régénérer `data/dette-series.js`
+
+Les séries trimestrielles du VAR de la dette (Insee, BCE, OCDE) sont téléchargées par un script. Le relancer change les chiffres publiés et les tests qui les épinglent.
+
+```sh
+node scripts/series-dette.js
 ```
 
 ## Régénérer `data/fiscalite.js` et `data/smic.js`
