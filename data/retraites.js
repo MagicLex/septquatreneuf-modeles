@@ -131,6 +131,22 @@ export const SOURCES_RETRAITES = {
     titre: "Institut Montaigne, Législatives 2024, NFP : indexer les pensions de retraites sur les salaires",
     url: "https://www.institutmontaigne.org/legislatives-2024/nouveau-front-populaire/indexer-les-pensions-de-retraites-sur-les-salaires",
   },
+  nupesAS4145: {
+    titre: "Assemblée nationale, PLFRSS pour 2023 (n° 760), amendement AS4145 (LFI-NUPES), 26 janvier 2023 : « ramener l'âge légal de départ à la retraite à 60 ans pour 40 annuités »",
+    url: "https://www.assemblee-nationale.fr/dyn/16/amendements/0760/CION-SOC/AS4145",
+  },
+  nupes7465: {
+    titre: "Assemblée nationale, PLFRSS pour 2023 (n° 760), amendement n° 7465 (LFI-NUPES), 1er février 2023 : « 60 ans pour 40 annuités »",
+    url: "https://www.assemblee-nationale.fr/dyn/16/amendements/0760/AN/7465",
+  },
+  nupes9748: {
+    titre: "Assemblée nationale, PLFRSS pour 2023 (n° 760), amendement n° 9748 (LFI-NUPES), 2 février 2023 : « 60 ans pour 40 annuités »",
+    url: "https://www.assemblee-nationale.fr/dyn/16/amendements/0760/AN/9748",
+  },
+  nupes16738: {
+    titre: "Assemblée nationale, PLFRSS pour 2023 (n° 760), amendement n° 16738 (Écologiste-NUPES), 2 février 2023 : « 60 ans, équivalent à 40 annuités »",
+    url: "https://www.assemblee-nationale.fr/dyn/16/amendements/0760/AN/16738",
+  },
   montaigneCotisations: {
     titre: "Institut Montaigne, Synthèses des micro-chiffrages, Nouveau Front populaire, juillet 2024, p. 15 (une fiche pour la hausse de 0,25 point et pour les cotisations sur dividendes et participation)",
     url: "https://www.institutmontaigne.org/ressources/documents/synthese-legislatives-2024-micro-chiffrages-institut-montaigne-nfp.pdf",
@@ -241,6 +257,15 @@ export const DONNEES = {
     generations2027: [1964, 1965],
     // Loi de 2014 : 170 trimestres de la génération 1967 à 1969, qui a 62 ans en 2029.
     generationSuivante: { generation: 1967, trimestres: 170 },
+  },
+
+  // NFP, durée : le programme renvoie « le nombre d'annuités associées » à une conférence ; les amendements des députés
+  // NUPES au PLFRSS 2023 (nupesAS4145, nupes7465, nupes9748, nupes16738) la fixent à 40 annuités, 160 trimestres, pour tous.
+  // En 2027, les générations 1965 à 1967 ont 60 à 62 ans ; la loi de 2014 leur demande 169 ou 170 trimestres (ccomptes2025,
+  // tableau 12 p. 93). Bas : 0 trimestre, la durée n'étant pas fixée par le programme lui-même.
+  dureeNFP: {
+    trimestres2014: { 1965: 169, 1966: 169, 1967: 170 },
+    trimestresNFP: 160,
   },
 
   // Minimum contributif (Cnav) : 4 686 000 bénéficiaires en 2023 (ccomptes2026) ; 42 % ont une carrière complète

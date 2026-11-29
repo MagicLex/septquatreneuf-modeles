@@ -23,9 +23,9 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 49,6, NFP 146,0", () => {
+test("solde statique : RN 49,6, NFP 151,1", () => {
   proche(soldeStatique(RN), 49.62, 0.005);
-  proche(soldeStatique(NFP), 146.02, 0.005);
+  proche(soldeStatique(NFP), 151.12, 0.005);
 });
 
 test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,3", () => {
@@ -34,10 +34,10 @@ test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,3", () => {
   proche(r.deficit, 18.30, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,5, NFP 63,5", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,5, NFP 66,0", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
   proche(simuler(RN, h).deficit, 22.50, 0.005);
-  proche(simuler(NFP, h).deficit, 63.53, 0.005);
+  proche(simuler(NFP, h).deficit, 66.05, 0.005);
 });
 
 test("le multiplicateur neutre annule bien le déficit", () => {
@@ -114,10 +114,10 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 20,2, NFP 53,6, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 20,2, NFP 55,6, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
   proche(r.RN.mediane, 20.21, 0.01);
-  proche(r.NFP.mediane, 53.60, 0.01);
+  proche(r.NFP.mediane, 55.65, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
 
@@ -317,15 +317,15 @@ test("retraites : abaque du COR, 0,2 point de PIB pour 0,3 an d'âge moyen, coh�
   assert.ok(Math.abs(parAnDrees / parAnCOR - 1) < 0.15, `${parAnDrees} contre ${parAnCOR}`);
 });
 
-test("retraites 2027, Md€ pour les finances publiques : RN 7,2, NFP 43,9, indexation 6,3", async () => {
+test("retraites 2027, Md€ pour les finances publiques : RN 7,2, NFP 49,0, indexation 6,3", async () => {
   const r = (await import("../models/retraites.js")).mesures();
   proche(r.RN.financesPubliques.central, 7.22, 0.01);
   proche(r.RN.financesPubliques.bas, 1.84, 0.01);
   proche(r.RN.financesPubliques.haut, 16.49, 0.01);
   proche(r.RN.systeme.central, 7.92, 0.01);
   proche(r.RN.systeme.haut, 13.75, 0.01);
-  proche(r.NFP.financesPubliques.central, 43.88, 0.01);
-  proche(r.NFP.systeme.central, 49.99, 0.01);
+  proche(r.NFP.financesPubliques.central, 49.03, 0.01);
+  proche(r.NFP.systeme.central, 52.82, 0.01);
   proche(r.NFPindexation.financesPubliques.central, 6.34, 0.01);
   proche(r.NFPindexation.cumul2025a2027, 8.49, 0.01);
   for (const k of ["RN", "NFP", "NFPindexation"]) {
@@ -385,6 +385,31 @@ test("retraites : 42 annuités pour les autres, de 169 à 168 trimestres (Cour, 
   } finally {
     d.trimestresLoi = 169;
   }
+});
+
+test("retraites : NFP 40 annuités, bas 0, centre un an · Δq / 4, haut un trimestre · Δq (Cour, r3)", async () => {
+  const r = await import("../models/retraites.js");
+  const D = DONNEES_RETRAITES;
+  assert.deepEqual(D.dureeNFP.trimestres2014, { 1965: 169, 1966: 169, 1967: 170 });
+  assert.equal(D.dureeNFP.trimestresNFP, 160);
+  const { A, B, C } = D.dureeRN.cour2035;
+  const un = r.trimestreSurUnAn();
+  proche(un, (0.95 * (A + B)) / A / 4, 1e-12);
+  // Un an fait un peu moins que quatre trimestres : l'échelle d'un an est sous la lecture d'un trimestre.
+  assert.ok(un < D.courTrimestre.solde2027Md2024.central);
+  const p = (r27) => D.revalorisation[2025] * D.revalorisation[2026] * r27;
+  const x = r.dureeNFP();
+  assert.equal(x.systeme.bas, 0);
+  assert.equal(x.financesPubliques.bas, 0);
+  proche(x.systeme.central, 9 * un * p(D.revalorisation[2027].central), 1e-12);
+  proche(x.systeme.haut, 10 * 0.45 * p(D.revalorisation[2027].haut), 1e-12);
+  proche(x.financesPubliques.central, x.systeme.central * (1 + C / (A + B)), 1e-12);
+  proche(x.sensibiliteOmega.central, x.systeme.central * (1 - D.autresDepenses.part.central + C / (A + B)), 1e-12);
+  const m = r.mesures().NFP;
+  proche(m.financesPubliques.central - m.composantes.fpAge.central - m.composantes.mico.central - m.composantes.aspa.central - m.composantes.rsa.central, x.financesPubliques.central, 1e-9);
+  // Même fonction que le terme RN : effetDuree(1, 1 − s) redonne dureeAutres.
+  const s = D.carrieresLongues.partAvant20;
+  proche(r.effetDuree(1, { bas: 1 - s.haut, central: 1 - s.central, haut: 1 - s.bas }).systeme.central, r.dureeAutres().systeme.central, 1e-12);
 });
 
 test("économies RN : entrées citées (Drees 12 218, Cnaf 15,6 %, AME 1 340 et 1 137,3, hôpital 61,5 %, audiovisuel hors France Médias Monde 3 509,52)", async () => {

@@ -6,6 +6,7 @@
 //   R10  = (g62 + g67) · PIB · (1 + h)        effets Drees de 2010, h : régimes hors du champ Drees
 //   RN   = s · (R23 + (g62 + gD) · PIB · (1 + h)) + (1 − s) · R23, haut + D_haut (durée à 160 trimestres),
 //          centre et haut + D_autres (168 trimestres pour les autres)
+//   NFP  = R23 + R10 + MiCo + Aspa + RSA + D_NFP (160 trimestres ; bas 0, centre un an · Δq / 4, haut un trimestre · Δq)
 //   MiCo = N · max(0, cible − pension) · 12   cible : Smic NFP de 1 600 € net, en brut
 //   Aspa = Σ bénéficiaires · max(0, seuil · uc − plafond) · 12
 //   RSA  = nouveaux retraités · part passée au RSA · trimestres · (Mico / 172) · 12
@@ -79,17 +80,34 @@ export function dureeRNHaut() {
 }
 
 // Durée requise réduite de Δq trimestres pour une part des départs (data/retraites.js, courTrimestre), pour chaque parti :
-// D = part · Δq · c27 · p, c27 solde du système ; finances publiques F = D · (1 + C / (A + B)), ω = 0 comme pour D_haut.
-// Sensibilité : F avec ω, les autres dépenses sociales évitées de la réforme de 2010.
-export function effetDuree(dq, part) {
+// D = part · Δq · c27 · p, c27 effet d'un trimestre sur le solde du système ; finances publiques F = D · (1 + C / (A + B)),
+// ω = 0 comme pour D_haut. Sensibilité : F avec ω, les autres dépenses sociales évitées de la réforme de 2010.
+// Δq et c27 peuvent être des triplets ; c27 vaut par défaut la lecture d'un trimestre.
+export function effetDuree(dq, part, c27 = D.courTrimestre.solde2027Md2024) {
   const { A, B, C } = D.dureeRN.cour2035;
-  const entrees = { part, c: D.courTrimestre.solde2027Md2024, r27: D.revalorisation[2027] };
-  const sys = (x) => x.part * dq * x.c * D.revalorisation[2025] * D.revalorisation[2026] * x.r27;
+  const entrees = { dq, part, c: c27, r27: D.revalorisation[2027] };
+  const sys = (x) => x.part * x.dq * x.c * D.revalorisation[2025] * D.revalorisation[2026] * x.r27;
   return {
     systeme: fourchette(sys, entrees),
     financesPubliques: fourchette((x) => sys(x) * (1 + C / (A + B)), entrees),
     sensibiliteOmega: fourchette((x) => sys(x) * (1 - x.omega + C / (A + B)), { ...entrees, omega: D.autresDepenses.part }),
   };
+}
+
+// Un trimestre lu sur la simulation d'un an de la Cour : dépenses 2027 (graphique 33) portées au solde par (A + B) / A
+// (tableau 7), divisées par 4. Plus bas que la lecture d'un trimestre : la Cour trouve l'effet un peu moins que linéaire.
+export function trimestreSurUnAn() {
+  const { A, B } = D.dureeRN.cour2035;
+  return (D.dureeRN.depenses2027Md2024.central * (A + B)) / A / 4;
+}
+
+// NFP, 40 annuités : de 169 ou 170 à 160 trimestres pour tous. Bas : Δq = 0 (durée renvoyée à une conférence par le
+// programme) ; centre : simulation d'un an mise à l'échelle Δq / 4 ; haut : un trimestre fois Δq.
+export function dureeNFP() {
+  const d = D.dureeNFP;
+  const q = Object.values(d.trimestres2014).map((x) => x - d.trimestresNFP);
+  const c = D.courTrimestre.solde2027Md2024;
+  return effetDuree({ bas: 0, central: Math.min(...q), haut: Math.max(...q) }, 1, { bas: c.bas, central: trimestreSurUnAn(), haut: c.haut });
 }
 
 // RN, « 42 annuités pour les autres » : de 169 à 168 trimestres pour la part 1 − s, au centre et au haut de fourchette.
@@ -186,6 +204,7 @@ export function mesures() {
   const age = somme(r23(), r10());
   const fpAge = financesPubliques(age, somme(e23, e10));
   const t = { mico: mico(), aspa: aspa(), rsa: rsa() };
+  const dNFP = dureeNFP();
 
   return {
     RN: {
@@ -196,9 +215,9 @@ export function mesures() {
     },
     NFP: {
       poste: "Retraite à 60 ans et minimum contributif",
-      systeme: somme(age, t.mico, t.aspa, t.rsa),
-      financesPubliques: somme(fpAge, t.mico, t.aspa, t.rsa),
-      composantes: { r23: r23(), r10: r10(), age, fpAge, ...t },
+      systeme: somme(age, t.mico, t.aspa, t.rsa, dNFP.systeme),
+      financesPubliques: somme(fpAge, t.mico, t.aspa, t.rsa, dNFP.financesPubliques),
+      composantes: { r23: r23(), r10: r10(), age, fpAge, ...t, duree: dNFP },
     },
     NFPindexation: {
       poste: "Indexation des pensions sur les salaires",
