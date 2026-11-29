@@ -1,0 +1,213 @@
+[
+ {
+  "cle": "jop",
+  "titre": "Synthèse de la menace informationnelle ayant visé les Jeux Olympiques et Paralympiques de Paris 2024",
+  "date": "2024-09-13",
+  "url": "https://www.sgdsn.gouv.fr/files/files/viginum/Publications/20240913_NP_SGDSN_VIGINUM_Rapport%20menace%20informationnelle%20durant%20les%20JOP24_VFF_0.pdf",
+  "operations": [
+   {
+    "nom": "Constat général",
+    "classe": "constat",
+    "acteur": [],
+    "reel": [
+     {
+      "texte": "en amplifiant artificiellement une forme de contestation permanente, quand bien même celle-ci s’appuierait sur des faits réels, la menace informationnelle rend plus difficile la distinction entre une information manipulée et une opinion",
+      "page": 4
+     },
+     {
+      "texte": "insérer et/ou amplifier certains thèmes clivants dans le débat public traitant des JOP24, à l’image des sujets sur l’immigration, l’insécurité, l’insalubrité, l’inclusion des minorités et les questions de genre",
+      "page": 3
+     }
+    ],
+    "limite": [
+     {
+      "texte": "la plupart des manœuvres identifiées sont néanmoins restées confinées au sein d’écosystèmes restreints",
+      "page": 4
+     },
+     {
+      "texte": "La reprise de contenus de désinformation par des personnalités publiques françaises à forte audience s’est avérée être ce qui a le plus contribué à donner de la visibilité à ces manœuvres",
+      "page": 4
+     },
+     {
+      "texte": "certaines initiatives publiques de débunking",
+      "page": 4
+     }
+    ]
+   },
+   {
+    "nom": "Faits de violence sortis de leur contexte",
+    "classe": "étranger, sans État nommé",
+    "acteur": [
+     {
+      "texte": "instrumentalisation opportuniste par des acteurs nationalistes et identitaires étrangers, principalement anglophones et hispanophones",
+      "page": 10
+     }
+    ],
+    "reel": [
+     {
+      "texte": "de plusieurs actualités relevant de faits de violence successifs",
+      "page": 10
+     },
+     {
+      "texte": "plusieurs vidéos liées à certains faits de violence ont été sorties de leur contexte initial dans le but d’alimenter ce narratif de manière trompeuse",
+      "page": 10
+     }
+    ],
+    "limite": []
+   },
+   {
+    "nom": "Actions menées dans le champ physique",
+    "classe": "constat",
+    "acteur": [],
+    "reel": [
+     {
+      "texte": "Ce mode opératoire consiste à utiliser des actions d’affichages ou de tags dans des lieux publics pour ensuite générer des publications",
+      "page": 5
+     }
+    ],
+    "limite": []
+   }
+  ]
+ },
+ {
+  "cle": "big",
+  "titre": "UN-notorious BIG : une campagne numérique de manipulation de l’information ciblant les DROM-COM et la Corse",
+  "date": "2024-12-02",
+  "url": "https://www.sgdsn.gouv.fr/files/files/viginum/Publications/20241202_NP_SGDSN_VIGINUM_RAPPORT-BIG.pdf",
+  "operations": [
+   {
+    "nom": "UN-notorious BIG (Baku Initiative Group et cluster de 423 comptes X)",
+    "classe": "lié à un État",
+    "acteur": [
+     {
+      "texte": "une organisation située en Azerbaïdjan et nommée Baku Initiative Group (BIG)",
+      "page": 2
+     },
+     {
+      "texte": "a révélé de nombreux marqueurs attestant d’une implication directe d’acteurs pro-azerbaïdjanais",
+      "page": 2
+     }
+    ],
+    "reel": [
+     {
+      "texte": "poursuite de l’instrumentalisation opportuniste des faits d’actualité",
+      "page": 12
+     },
+     {
+      "texte": "instrumentalisant l’intervention de la compagnie républicaine de sécurité n°8 en Martinique",
+      "page": 12
+     },
+     {
+      "texte": "relayer des narratifs manifestement trompeurs sur la prétendue politique de répression coloniale de la France dans les DROM-COM",
+      "page": 12
+     }
+    ],
+    "limite": [
+     {
+      "texte": "sans que ces derniers ne contribuent à augmenter véritablement la visibilité des publications de l’organisation",
+      "page": 12
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "cle": "pk1",
+  "titre": "Portal Kombat : un réseau structuré et coordonné de propagande prorusse",
+  "date": "2024-02-12",
+  "url": "https://www.sgdsn.gouv.fr/files/files/viginum/Publications/20240212_NP_SGDSN_VIGINUM_RAPPORT-RESEAU-PORTAL-KOMBAT_VF.pdf",
+  "operations": [
+   {
+    "nom": "Portal Kombat",
+    "classe": "lié à un État",
+    "acteur": [
+     {
+      "texte": "par les acteurs qui administrent ces portails numériques.",
+      "page": 2
+     },
+     {
+      "texte": "qui permettent de déduire l’implication d’un acteur d’origine russe ou a minima russophone au sein de ce réseau.",
+      "page": 9
+     }
+    ],
+    "reel": [
+     {
+      "texte": "une part importante des contenus diffusés concerne la reprise opportuniste de thématiques d’actualité pouvant contribuer à diverses polémiques",
+      "page": 11
+     }
+    ],
+    "limite": []
+   }
+  ]
+ },
+ {
+  "cle": "storm",
+  "titre": "Analyse du mode opératoire informationnel russe Storm-1516",
+  "date": "2025-05-06",
+  "url": "https://www.sgdsn.gouv.fr/files/files/viginum/Publications/20250507_TLP-CLEAR_NP_SGDSN_VIGINUM_Rapport%20technique_Storm-1516.pdf",
+  "operations": [
+   {
+    "nom": "Storm-1516",
+    "classe": "lié à un État",
+    "acteur": [
+     {
+      "texte": "russe susceptible d’affecter le débat public francophone et européen",
+      "page": 3
+     },
+     {
+      "texte": "confirment l’implication d’individus et d’organisations proches du gouvernement russe, dont John Mark DOUGAN, un ancien policier américain exilé en Russie, ainsi que de membres des écosystèmes PRIGOJINE et DOUGUINE",
+      "page": 3
+     }
+    ],
+    "reel": [
+     {
+      "texte": "en partageant ou republiant des contenus de médias légitimes avant la primo-diffusion",
+      "page": 14
+     }
+    ],
+    "limite": []
+   }
+  ]
+ },
+ {
+  "cle": "mun",
+  "titre": "Protection du débat public contre les ingérences numériques étrangères durant les élections municipales des 15 et 22 mars 2026",
+  "date": "2026-06-11",
+  "url": "https://www.sgdsn.gouv.fr/files/files/viginum/Publications/20260611_SGDSN_VIGINUM_Rapport-public_Elections-municipales.pdf",
+  "operations": [
+   {
+    "nom": "Hydras Danbau",
+    "classe": "privé",
+    "acteur": [
+     {
+      "texte": "Une INE à finalité lucrative conduite au moyen d’un nouveau MOI impliquant un acteur non-étatique localisé au Vietnam.",
+      "page": 12
+     },
+     {
+      "texte": "un nouveau mode opératoire informationnel opérant depuis le Vietnam",
+      "page": 12
+     }
+    ],
+    "reel": [
+     {
+      "texte": "cherchent à instrumentaliser de façon opportuniste des événements d’actualité, des sujets de débat, ou des propos de personnalités politiques",
+      "page": 12
+     }
+    ],
+    "limite": []
+   },
+   {
+    "nom": "Lexique",
+    "classe": "constat",
+    "acteur": [],
+    "reel": [
+     {
+      "texte": "Malinformation : fait de diffuser une information basée sur des faits, mais retirée de son contexte d’origine afin d’induire en erreur, de nuire ou de manipuler.",
+      "page": 29
+     }
+    ],
+    "limite": []
+   }
+  ]
+ }
+]

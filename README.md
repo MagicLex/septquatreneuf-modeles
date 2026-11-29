@@ -29,6 +29,8 @@ node --test
 | `models/cascades.js`, `data/cascades.js` | Le faux et le vrai sur Twitter : taille, profondeur, viralité structurelle, délai ; écart brut et écart à taille égale (test de Juul et Ugander, PNAS 2021), intervalle à 80 % par bootstrap, graine 749 | Twitter15/16 (Ma, Gao, Wong, ACL 2017) et PHEME (Zubiaga et al., CC BY 4.0), produit par `cascades/cascades.py` |
 | `models/desinfo.js`, `data/desinfo.js`, `data/desinfo-rapports.json` | Opérations informationnelles nommées par VIGINUM : acteur, narratifs, but, portée, effet, citations mot pour mot avec page ; rapports SEAE ; études citées | VIGINUM et SGDSN, 15 rapports ; SEAE ; voir `ETUDES` |
 | `models/poids.js`, `models/convergence.js`, `data/poids-series.js`, `data/poids-coupes.js` | Parts de la France, de pays comparables et de l'UE à 27 dans la population, le PIB aux PPA, les exportations et les dépenses militaires du monde depuis 1960 ; partage de la baisse entre population et revenu par habitant ; rang ; convergence des revenus (Patel, Sandefur et Subramanian 2021 reconstruit) ; les dix indicateurs de richesse de la loi n° 2015-411. Produit par `scripts/poids/series.py` | ONU WPP 2024, Maddison 2023, FMI WEO, Banque mondiale WDI, SIPRI, Penn World Table 10.0, Insee |
+| `models/saillance.js`, `data/saillance.js` | Attention des journaux télévisés au crime face au crime enregistré, 2000 à 2020 : indices base 2000, écart le plus large, élasticité sur les variations annuelles, intervalle à 80 % par bootstrap par blocs, graine 749 | INA (classement thématique des sujets des JT, Licence Ouverte) et SSMSI (état 4001 et base régionale 2016 à 2025, Licence Ouverte), produit par `saillance/saillance.py` |
+| `models/visibilite.js`, `data/visibilite.js`, `data/visibilite-cas.json` | Rapports VIGINUM qui décrivent un contenu réel amplifié ou instrumentalisé : acteur, ce qui était réel, limites de portée, citations mot pour mot avec page ; études citées | VIGINUM, mêmes 15 rapports ; voir `ETUDES` |
 | `models/budget.js` | La dépense publique ramenée à 1 000 € par mois, par fonction et par thème politique | Insee Première n° 2093, Insee tableau 3.301 |
 | `models/residuels.js`, `data/residuels.js` | Mesures du reste « Autres mesures » du NFP : APL, 200 000 logements publics, PTZ, RLS, budget contre les violences, TVA des transports, musées ; les autres au chiffre Montaigne | Sénat, PLF 2026 et 2027, SDES, SGFGAS, DPT ; voir `SOURCES_RESIDUELS` |
 | `models/derive.js`, `data/derive.js` | Position de l'électeur médian (Kim-Fording) à chaque législative, en France et dans 14 démocraties d'Europe de l'Ouest depuis 1945 ; pente par décennie, variance de Newey-West lue en fixed-b (Bunzel-Vogelsang) ; test de boucle de Meadows | ParlGov Release 2024 (CC0), ministère de l'Intérieur 2024 ; voir `SOURCES_DERIVE` dans `data/derive-sources.js` |
@@ -72,10 +74,19 @@ python3 cascades/cascades.py
 uv run --no-project --with pytest python -m pytest -q cascades   # le fichier livré est celui que produit le script
 ```
 
-`desinfo/verifier.py` vérifie que chaque citation de `data/desinfo-rapports.json` figure à sa page dans le PDF du rapport (URL dans chaque entrée, enregistré sous `<cle>.pdf`). Il demande `pdftotext` (poppler).
+`desinfo/verifier.py` vérifie que chaque citation de `data/desinfo-rapports.json` et de `data/visibilite-cas.json` figure à sa page dans le PDF du rapport (URL dans chaque entrée, enregistré sous `<cle>.pdf`). Il demande `pdftotext` (poppler).
 
 ```sh
 python3 desinfo/verifier.py <dossier des PDF>
+```
+
+## Régénérer `data/saillance.js`
+
+`saillance/saillance.py` télécharge le classement thématique des JT de l'INA et deux fichiers du SSMSI, vérifie leur sha256 et écrit des totaux annuels. Python 3, bibliothèque standard. `desinfo/verifier.py` vérifie aussi les citations de `data/visibilite-cas.json`.
+
+```sh
+python3 saillance/saillance.py
+uv run --no-project --with pytest python -m pytest -q saillance   # le fichier livré est celui que produit le script
 ```
 
 ## Régénérer `data/fiscalite.js` et `data/smic.js`

@@ -1,4 +1,4 @@
-"""Checks that every quote in data/desinfo-rapports.json is on its stated page of its report.
+"""Checks that every quote in data/desinfo-rapports.json and data/visibilite-cas.json is on its stated page of its report.
 
 The reports are VIGINUM PDFs (URL in each entry). Download them into one folder as
 <cle>.pdf, then run from modeles/ (needs pdftotext, from poppler):
@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
-RAPPORTS = RACINE / "data" / "desinfo-rapports.json"
+FICHIERS = [RACINE / "data" / "desinfo-rapports.json", RACINE / "data" / "visibilite-cas.json"]
 
 
 def normaliser(s):
@@ -28,7 +28,7 @@ def pages(pdf):
 
 def manquantes(dossier):
     absentes, total = [], 0
-    for rapport in json.loads(RAPPORTS.read_text()):
+    for rapport in (r for f in FICHIERS for r in json.loads(f.read_text())):
         p = pages(Path(dossier) / f"{rapport['cle']}.pdf")
         for op in rapport["operations"]:
             for champ, valeur in op.items():
