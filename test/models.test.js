@@ -23,9 +23,9 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 49,6, NFP 146,6", () => {
+test("solde statique : RN 49,6, NFP 146,0", () => {
   proche(soldeStatique(RN), 49.62, 0.005);
-  proche(soldeStatique(NFP), 146.62, 0.005);
+  proche(soldeStatique(NFP), 146.02, 0.005);
 });
 
 test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,3", () => {
@@ -34,10 +34,10 @@ test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,3", () => {
   proche(r.deficit, 18.30, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,5, NFP 63,8", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,5, NFP 63,5", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
   proche(simuler(RN, h).deficit, 22.50, 0.005);
-  proche(simuler(NFP, h).deficit, 63.83, 0.005);
+  proche(simuler(NFP, h).deficit, 63.53, 0.005);
 });
 
 test("le multiplicateur neutre annule bien le déficit", () => {
@@ -114,10 +114,10 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 20,2, NFP 53,8, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 20,2, NFP 53,6, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
   proche(r.RN.mediane, 20.21, 0.01);
-  proche(r.NFP.mediane, 53.84, 0.01);
+  proche(r.NFP.mediane, 53.60, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
 
@@ -590,19 +590,22 @@ test("services publics NFP : entrées citées (DEPP 1 920 et 2 450, 653, 3 172 ;
   for (const k of ["amendementIICF987", "amendementII4126", "amendementII1587"]) assert.match(S[k].titre, /d'appel/);
 });
 
-test("services publics NFP 2027 : école 13,05, autonomie 1,99, crèches 7,78, culture et sport 15,10 Md€, fourchettes ordonnées", async () => {
+test("services publics NFP 2027 : école 12,44, autonomie 1,99, crèches 7,78, culture et sport 15,10 Md€, fourchettes ordonnées", async () => {
   const sp = await import("../models/servicespublics.js");
   const r = sp.mesures();
-  const pins = { ecole: [5.164, 13.046, 14.805], autonomie: [0.924, 1.993, 22.806], creches: [3.471, 7.782, 8.621], cultureSport: [3.14, 15.104, 16.635] };
+  const pins = { ecole: [5.164, 12.439, 14.805], autonomie: [0.924, 1.993, 22.806], creches: [3.471, 7.782, 8.621], cultureSport: [3.14, 15.104, 16.635] };
   for (const [k, [b, c, h]] of Object.entries(pins)) {
     proche(r[k].bas, b, 0.001);
     proche(r[k].central, c, 0.001);
     proche(r[k].haut, h, 0.001);
     assert.ok(r[k].bas <= r[k].central && r[k].central <= r[k].haut, k);
   }
-  // Sans l'effet de fréquentation (holfordRabe2022), le haut est la fourchette statique.
-  proche(r.ecole.haut - r.ecole.effetFrequentation, r.ecole.central, 1e-9);
-  proche(r.ecole.internat, 0.17, 0.001);
+  // L'internat (17,02 % du second degré) n'est qu'au haut ; sans lui et sans l'effet de fréquentation
+  // (holfordRabe2022), le haut est le central.
+  proche(r.ecole.internat, 0.1702, 0.0001);
+  const internat = r.ecole.composantes.avecInternat.cantineSecond - r.ecole.composantes.tous.cantineSecond;
+  proche(internat, 0.607, 0.001);
+  proche(r.ecole.haut - r.ecole.effetFrequentation - internat, r.ecole.central, 1e-9);
   // Chaque borne de la culture et du sport ne diffère que par sa base.
   const s = r.cultureSport.sport;
   proche(s.haut - s.central, (59.7 + 180.444) / 1000, 1e-9);

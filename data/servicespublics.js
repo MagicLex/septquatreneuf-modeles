@@ -143,7 +143,7 @@ export const DONNEES = {
     restaurationMenages2014: { premier: 1920, second: 2450 },
     restaurationTotale2014: { premier: 5076, second: 4219 },
     // Internat : 3,6 % des élèves du second degré (depp2019internes). Une pension pèse k demi-pensions
-    // (hypothèse 749) ; la part de l'internat ne sort qu'au bas de fourchette, faute de ventilation officielle.
+    // (hypothèse 749). L'internat n'est pas la « cantine scolaire » : retiré au bas et au central, gardé au haut.
     partInternes: 0.036,
     pensionEnDemiPensions: 4,
     // Ménages, 2024, financeur final (deppRers2026ch10, fiche 10.02). Fournitures : ligne prise entière.
