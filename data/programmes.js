@@ -9,7 +9,7 @@ const MONTAIGNE = ENTREES.montaigne;
 // fiscalite : clé de la mesure dans data/fiscalite.js, pour modele « fiscalite ».
 // Les autres postes portent le chiffre de l'Institut Montaigne.
 // residuel: reste Montaigne, moins le chiffre Montaigne de chaque poste sorti en ligne propre.
-// phare: le financement que le programme met en avant ; plusieurs postes phare sont additionnés (Montaigne range les allocations familiales réservées aux Français dans les économies sur l'immigration).
+// phare: le financement que le programme met en avant ; plusieurs postes phare sont additionnés (Montaigne range les allocations familiales réservées aux Français dans les économies sur l'immigration). Une chaîne nomme le groupe du poste à la place de son nom.
 // soldeMontaigne: manque total de la synthèse Montaigne, en comparaison (principe 9).
 // cat : instrument Mésange du poste (data/multiplicateurs.js).
 // immigration : poste qui change la politique d'immigration ou d'asile (models/immigration.js).
@@ -24,10 +24,21 @@ import { COFOG_2024 } from "./themes.js";
 
 import { mesures as mesuresRetraites } from "../models/retraites.js";
 import { DONNEES as DONNEES_RETRAITES } from "./retraites.js";
+import { mesures as mesuresEconomies } from "../models/economiesrn.js";
+import { DONNEES as DONNEES_ECONOMIES } from "./economiesrn.js";
 
 // Lignes de retraite : modèle 749 (models/retraites.js). md = coût pour les finances publiques en 2027 ;
 // systeme = coût pour le système de retraite ; bas et haut = fourchette du coût pour les finances publiques.
 const RETRAITES = mesuresRetraites();
+
+// Lignes d'économies du RN : modèle 749 (models/economiesrn.js). md = économie centrale en 2027.
+const ECONOMIES = mesuresEconomies();
+const MONTAIGNE_ECO = DONNEES_ECONOMIES.montaigne;
+const IMMIGRATION = "Restrictions liées à l'immigration";
+const ligneEconomie = (k, poste, mdMontaigne, extra = {}) => {
+  const m = ECONOMIES[k];
+  return { poste, md: dixiemes(m.central), bas: dixiemes(m.bas), haut: dixiemes(m.haut), modele: "economiesrn", mdMontaigne, cat: "depensePublique", ...extra };
+};
 const MONTAIGNE_RETRAITES = { RN: DONNEES_RETRAITES.montaigne.RN.total, NFP: DONNEES_RETRAITES.montaigne.NFP.total, NFPindexation: DONNEES_RETRAITES.montaigne.indexation.total };
 const ligneRetraite = (k, cat) => {
   const m = RETRAITES[k];
@@ -253,12 +264,18 @@ export const PROGRAMMES = {
       { poste: "Autres mesures", md: dixiemes(32.3 - MONTAIGNE.irMoins30.md - MONTAIGNE.part2eEnfant.md - MONTAIGNE.successionsRn.md), cat: "depensePublique", residuel: true },
     ],
     financements: [
-      // R1 : Montaigne 8 moins son chiffre pour les allocations familiales, sorties en ligne propre.
-      { poste: "Restrictions liées à l'immigration", md: dixiemes(8 - MONTAIGNE.afFrancais.md), cat: "depensePublique", phare: true, immigration: true },
+      ligneEconomie("rsa", "RSA réservé aux étrangers ayant 5 ans de travail", MONTAIGNE_ECO.rsa, { phare: IMMIGRATION, immigration: true }),
+      ligneEconomie("ame", "AME remplacée par une aide d'urgence vitale", MONTAIGNE_ECO.ame, { phare: IMMIGRATION, immigration: true }),
+      // Sans paramètre dans aucun texte du parti : chiffre Institut Montaigne, affiché comme tel (docs/PHILOSOPHY.md).
+      { poste: "Réforme de l'asile", md: MONTAIGNE_ECO.asile, cat: "depensePublique", phare: IMMIGRATION, immigration: true, chiffreMontaigne: true },
+      // R1 : Montaigne 8 moins ses chiffres pour les postes sortis (allocations familiales, RSA, asile).
+      { poste: IMMIGRATION, md: dixiemes(MONTAIGNE_ECO.immigration - MONTAIGNE.afFrancais.md - MONTAIGNE_ECO.rsa - MONTAIGNE_ECO.asile), cat: "depensePublique", phare: IMMIGRATION, immigration: true, residuel: true },
       { poste: "Allocations familiales réservées aux Français", md: FISCALITE.afFrancais.central, modele: "fiscalite", fiscalite: "afFrancais", mdMontaigne: MONTAIGNE.afFrancais.md, cat: "depensePublique", phare: true, immigration: true },
       // La synthèse Montaigne écrit 1,6 Md€ dans son texte et 2 Md€ dans son tableau.
-      { poste: "Privatisation de l'audiovisuel public", md: 1.6, mdTableauMontaigne: 2, cat: "depensePublique" },
-      { poste: "Autres économies", md: 4.4, cat: "depensePublique" },
+      { ...ligneEconomie("audiovisuel", "Privatisation de France Télévisions et Radio France", MONTAIGNE_ECO.audiovisuel.texte), mdTableauMontaigne: MONTAIGNE_ECO.audiovisuel.tableau },
+      { poste: "Suppression des ARS", md: MONTAIGNE_ECO.ars, cat: "depensePublique", chiffreMontaigne: true },
+      // R1 : Montaigne 4,4 moins ses chiffres pour les postes sortis (ARS, AME).
+      { poste: "Autres économies", md: dixiemes(MONTAIGNE_ECO.autresEconomies - MONTAIGNE_ECO.ars - MONTAIGNE_ECO.ame), cat: "depensePublique", residuel: true },
     ],
   },
   NFP: {

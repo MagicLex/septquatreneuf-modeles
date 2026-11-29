@@ -23,20 +23,20 @@ test("les totaux sont la somme des postes (principe 1)", () => {
   }
 });
 
-test("solde statique : RN 49,6, NFP 160,7", () => {
-  proche(soldeStatique(RN), 49.62, 0.005);
+test("solde statique : RN 49,4, NFP 160,7", () => {
+  proche(soldeStatique(RN), 49.42, 0.005);
   proche(soldeStatique(NFP), 160.72, 0.005);
 });
 
-test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,5", () => {
+test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,4", () => {
   const r = simuler(RN);
-  proche(r.dPIB, 69.05, 0.005);
-  proche(r.deficit, 18.55, 0.005);
+  proche(r.dPIB, 68.97, 0.005);
+  proche(r.deficit, 18.38, 0.005);
 });
 
-test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,6, NFP 70,7", () => {
+test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,5, NFP 70,7", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
-  proche(simuler(RN, h).deficit, 22.61, 0.005);
+  proche(simuler(RN, h).deficit, 22.48, 0.005);
   proche(simuler(NFP, h).deficit, 70.70, 0.005);
 });
 
@@ -44,11 +44,11 @@ test("le multiplicateur neutre annule bien le déficit", () => {
   for (const p of [RN, NFP]) proche(simuler(p, { mult: multiplicateurNeutre(p) }).deficit, 0, 1e-9);
 });
 
-test("sur 1 000 € de coût RN : 96 immigration, 98 autres, 807 reste, 100 cases", () => {
+test("sur 1 000 € de coût RN : 87 immigration, 109 autres, 804 reste, 100 cases", () => {
   const [im, au, re] = sur1000(RN);
-  proche(im.euros, 95.6, 0.1);
-  proche(au.euros, 97.6, 0.1);
-  proche(re.euros, 806.8, 0.1);
+  proche(im.euros, 87.5, 0.1);
+  proche(au.euros, 108.9, 0.1);
+  proche(re.euros, 803.6, 0.1);
   assert.equal(im.cases + au.cases + re.cases, 100);
 });
 
@@ -114,9 +114,9 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
   }
 });
 
-test("Monte-Carlo à 3 ans, graine 749 : RN 20,2, NFP 59,6, P(RN < NFP) = 1", () => {
+test("Monte-Carlo à 3 ans, graine 749 : RN 20,1, NFP 59,6, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
-  proche(r.RN.mediane, 20.16, 0.01);
+  proche(r.RN.mediane, 20.10, 0.01);
   proche(r.NFP.mediane, 59.57, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
@@ -198,9 +198,10 @@ test("coûts unitaires 2027 : enseignant 77 222 € et 82 022 €, +1 % enseigna
   proche(fp.dixMilleSoignants(), 0.521, 0.001);
 });
 
-test("résidus R1 : RN Autres mesures 32,3 moins 3,7, 3,4 et 1, immigration 8 moins 3,8 ; NFP 29 moins ses postes immigration", () => {
+test("résidus R1 : RN Autres mesures 32,3 moins 3,7, 3,4 et 1, immigration 8 moins 3,8, 2,6 et 1,2, autres économies 4,4 moins 3,6 et 0,7 ; NFP 29 moins ses postes immigration", () => {
   assert.equal(RN.depenses.find((x) => x.residuel).md, 24.2);
-  assert.equal(RN.financements.find((x) => x.poste.startsWith("Restrictions")).md, 4.2);
+  const residus = RN.financements.filter((x) => x.residuel);
+  assert.deepEqual(residus.map((x) => [x.poste, x.md]), [["Restrictions liées à l'immigration", 0.4], ["Autres économies", 0.1]]);
   proche(NFP.depenses.find((x) => x.residuel).md + NFP.depenses.filter((x) => x.immigration).reduce((s, x) => s + x.md, 0), 29, 1e-9);
 });
 test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, flat tax 11,1, IR 14 tranches 4,05, IR avant 30 ans 5,0, part du 2e enfant 3,25, AF aux Français 1,68, accise 5,3, successions RN 0,96 et NFP −1,08, ISF 5,39 Md€, fourchettes ordonnées", async () => {
@@ -353,6 +354,51 @@ test("retraites : durée à 160 trimestres, terme de la Cour au haut de fourchet
   proche(m.systeme.haut, r.abrogationRN().haut + d.systeme, 1e-12);
 });
 
+test("économies RN : entrées citées (Drees 12 218, Cnaf 15,6 %, AME 1 340 et 1 137,3, hôpital 61,5 %, FT 2 378,65, RF 645,6)", async () => {
+  const { DONNEES: E } = await import("../data/economiesrn.js");
+  assert.equal(E.rsa.depenses2023, 12218);
+  assert.deepEqual(E.rsa.autres2023, { primeActivite: 10545, ass: 1727 });
+  assert.equal(E.rsa.partHorsUE, 0.156);
+  assert.equal(E.pib2023, 2822.5);
+  assert.equal(E.ame.droitCommun2025, 1340);
+  assert.equal(E.ame.credits2027, 1137.3);
+  assert.equal(E.ame.partGardee.central, 0.615);
+  assert.equal(E.audiovisuel.franceTelevisions, 2378.65);
+  assert.equal(E.audiovisuel.radioFrance, 645.6);
+});
+
+test("économies RN 2027 : RSA 1,59, AME 0,54, France Télévisions et Radio France 3,02 Md€, fourchettes ordonnées", async () => {
+  const m = await import("../models/economiesrn.js");
+  const { DONNEES: E } = await import("../data/economiesrn.js");
+  const r = m.mesures();
+  const rsa27 = (E.rsa.depenses2023 * DONNEES_RETRAITES.pib.md2027) / E.pib2023 / 1000;
+  proche(r.rsa.central, rsa27 * 0.156 * 0.75, 1e-9);
+  proche(r.rsa.bas, rsa27 * 0.156 * 0.5, 1e-9);
+  proche(r.ame.central, (m.ame2027() * (1 - 0.615)) / 1000, 1e-9);
+  proche(r.ame.bas, (1137.3 * 0.2) / 1000, 1e-9);
+  proche(r.audiovisuel.central, 3.02425, 1e-9);
+  proche(r.audiovisuel.bas, 3.02425 / 2, 1e-9);
+  proche(r.rsa.central, 1.59, 0.005);
+  proche(r.rsa.haut, 4.24, 0.005);
+  proche(r.ame.central, 0.54, 0.005);
+  for (const x of Object.values(r)) assert.ok(x.bas <= x.central && x.central <= x.haut);
+});
+
+test("économies RN : lignes de programmes.js = modèle, chiffres Montaigne étiquetés, allocations familiales non comptées deux fois", async () => {
+  const r = (await import("../models/economiesrn.js")).mesures();
+  const f = PROGRAMMES.RN.financements;
+  for (const [k, poste] of [["rsa", "RSA réservé aux étrangers ayant 5 ans de travail"], ["ame", "AME remplacée par une aide d'urgence vitale"], ["audiovisuel", "Privatisation de France Télévisions et Radio France"]]) {
+    const l = f.find((x) => x.poste === poste);
+    assert.equal(l.modele, "economiesrn");
+    proche(l.md, r[k].central, 0.05);
+  }
+  assert.deepEqual(f.filter((x) => x.chiffreMontaigne).map((x) => [x.poste, x.md]), [["Réforme de l'asile", 1.2], ["Suppression des ARS", 3.6]]);
+  assert.equal(f.filter((x) => x.fiscalite === "afFrancais").length, 1);
+  assert.ok(f.filter((x) => x.modele === "economiesrn").every((x) => !x.fiscalite));
+  const nomsPhare = new Set(f.filter((x) => x.phare).map((x) => (typeof x.phare === "string" ? x.phare : x.poste)));
+  assert.deepEqual([...nomsPhare], ["Restrictions liées à l'immigration", "Allocations familiales réservées aux Français"]);
+});
+
 test("retraites : les trois lignes de programmes.js portent le coût pour les finances publiques du modèle", async () => {
   const r = (await import("../models/retraites.js")).mesures();
   const ligne = (p, poste) => PROGRAMMES[p].depenses.find((x) => x.poste === poste);
@@ -433,18 +479,19 @@ test("immigration : la mission et l'AME font le cœur du poste transversal (arti
   assert.ok(im.postesCoeur().every((x) => x.md > 0));
 });
 
-test("immigration : même fonction pour les deux partis, RN 5,88 Md€ d'économies (1,8 fois le cœur), NFP 1,43 Md€ de coûts", async () => {
+test("immigration : même fonction pour les deux partis, RN 5,38 Md€ d'économies (1,6 fois le cœur), NFP 1,43 Md€ de coûts", async () => {
   const im = await import("../models/immigration.js");
   const r = im.programmes();
   for (const k of ["RN", "NFP"]) proche(r[k].couverture.coeur, r[k].md / im.COEUR, 1e-12);
   assert.equal(r.RN.sens, "economies");
   assert.equal(r.NFP.sens, "couts");
-  // RN : Montaigne 8 moins 3,8, plus les allocations familiales chiffrées par le modèle fiscalité.
-  proche(r.RN.md, RN.financements.find((x) => x.poste.startsWith("Restrictions")).md + RN.financements.find((x) => x.fiscalite === "afFrancais").md, 1e-9);
-  assert.deepEqual(r.RN.sources, ["Montaigne", "749"]);
-  proche(r.RN.md, 5.88, 0.005);
-  proche(r.RN.couverture.coeur, 1.76, 0.005);
-  proche(r.RN.couverture.large, 0.75, 0.005);
+  // RN : RSA et AME (économies RN), asile et reste Montaigne, allocations familiales (fiscalité).
+  proche(r.RN.md, RN.financements.filter((x) => x.immigration).reduce((s, x) => s + x.md, 0), 1e-9);
+  assert.equal(RN.financements.filter((x) => x.immigration).length, 5);
+  assert.deepEqual([...r.RN.sources].sort(), ["749", "Montaigne"]);
+  proche(r.RN.md, 5.38, 0.005);
+  proche(r.RN.couverture.coeur, 1.61, 0.005);
+  proche(r.RN.couverture.large, 0.69, 0.005);
   proche(r.NFP.md, 1.43, 1e-9);
   proche(r.NFP.couverture.coeur, 0.43, 0.005);
 });
