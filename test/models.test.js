@@ -1311,6 +1311,21 @@ test("programme 2027 : chaque ligne de chaque parti a sa rubrique dans SUJET_202
   assert.equal(programme2027("PS").depenses.concat(programme2027("PS").financements).find((x) => x.cle.endsWith(":csg")).sujet, "csg");
 });
 
+test("programme 2027 : les rubriques et « hors » somment au solde de chaque parti, bornes comprises", async () => {
+  const { programme2027 } = await import("../models/programme2027.js");
+  const { PARTIS, SUJETS } = await import("../data/partis.js");
+  for (const { court } of PARTIS) {
+    const p = programme2027(court), r = Object.entries(p.rubriques);
+    for (const [k] of r) assert.ok(k === "hors" || k in SUJETS, `${court} ${k}`);
+    assert.equal(r.reduce((s, [, x]) => s + x.n, 0), p.couverture.chiffrees, court);
+    for (const b of ["bas", "central", "haut"]) assert.ok(Math.abs(r.reduce((s, [, x]) => s + x[b], 0) - p.solde[b]) < 1e-9, `${court} ${b}`);
+  }
+  const { rubriques: eco } = programme2027("Écologistes"), { rubriques: rn } = programme2027("RN");
+  assert.equal(eco.retraites.n, 4);
+  assert.equal(rn.impotRevenu.n, 4);
+  assert.equal(programme2027("LR").couverture.chiffrees, 0);
+});
+
 test("programme 2027 : lignes chiffrées de LFI rangées comme en 2024, solde en somme des bornes, mesures sans chiffre listées", async () => {
   const { programme2027 } = await import("../models/programme2027.js");
   const p = programme2027("LFI");

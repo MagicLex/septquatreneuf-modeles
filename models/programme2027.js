@@ -80,6 +80,18 @@ function mesurableHors(l) {
   return typeof m === "object" ? { parametre: true, passage: m.passage } : { parametre: false, passage: "aucun paramètre dans le texte", manque: m };
 }
 
+// Solde par rubrique (clé de SUJETS), en somme des bornes comme le solde ; "hors" reçoit les lignes chiffrées sans rubrique,
+// de sorte que la somme des rubriques et de "hors" égale le solde.
+function rubriques(chiffrees) {
+  const r = {};
+  for (const l of chiffrees) {
+    const k = SUJET_2027[idLigne(l)] ?? "hors";
+    r[k] ??= { bas: 0, central: 0, haut: 0, n: 0 };
+    r[k].bas += l.bas; r[k].central += l.md; r[k].haut += l.haut; r[k].n++;
+  }
+  return r;
+}
+
 export function programme2027(parti) {
   const L = lignes2027(parti);
   const chiffrees = L.filter((l) => l.md != null);
@@ -99,6 +111,7 @@ export function programme2027(parti) {
     depensesMd: depenses.reduce((s, x) => s + x.md, 0),
     financementsMd: financements.reduce((s, x) => s + x.md, 0),
     solde: { bas: somme("bas"), central: somme("md"), haut: somme("haut") },
+    rubriques: rubriques(chiffrees),
     nonChiffrees,
     couverture: { chiffrees: chiffrees.length, total: chiffrees.length + nonChiffrees.length },
     // Entonnoir (PHILOSOPHY, « Measured share shown ») : mesures, dont mesurables par les textes du parti, dont chiffrées.
