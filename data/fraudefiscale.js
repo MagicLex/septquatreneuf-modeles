@@ -16,6 +16,14 @@ export const SOURCES_FRAUDE = {
     titre: "Assemblée nationale, commission des finances, rapport d'information n° 3072 sur les moyens du contrôle fiscal, 21 juillet 2026 : résultats et encaissements du contrôle fiscal 2015 à 2025, d'après les cahiers statistiques de la DGFiP, p. 14",
     url: "https://www.assemblee-nationale.fr/dyn/docs/RINFANR5L17B3072.pdf",
   },
+  bilan2025: {
+    titre: "Ministère de l'Économie, Lutte contre la fraude : un contrôle fiscal toujours plus efficace en 2025, bilan du contrôle fiscal 2025, 7 avril 2026",
+    url: "https://www.economie.gouv.fr/actualites/lutte-contre-la-fraude-un-controle-fiscal-toujours-plus-efficace-en-2025",
+  },
+  ceVatGap2025: {
+    titre: "Commission européenne, DG TAXUD, VAT gap in Europe, report 2025, tableaux : tableau 7 (France, 2022 et 2023), séries 2013 à 2024 (2024 en prévision)",
+    url: "https://taxation-customs.ec.europa.eu/document/download/b3045343-a25a-4fcf-97c8-b27c413b95ad_en?filename=VAT-GAP-2025-tables.xlsx",
+  },
   cpo2024: {
     titre: "Conseil des prélèvements obligatoires, Conforter l'égalité des citoyens devant l'imposition des revenus, octobre 2024, p. 138",
     url: "https://www.vie-publique.fr/files/rapport/pdf/295784.pdf",
@@ -78,6 +86,8 @@ export const CONTROLE = {
     resultats: { 2015: 21.19, 2016: 19.47, 2017: 17.90, 2018: 16.15, 2019: 13.87, 2020: 10.22, 2021: 15.66, 2022: 17.64, 2023: 18.49, 2024: 20.05 },
   },
   stdr: { 2015: 2.65, 2016: 2.48, 2017: 1.31, 2018: 0.94, 2019: 0.36 },
+  // Bilan 2025 du ministère : chiffres publiés, servent au contrôle des sommes.
+  bilan2025: { notifie: 17.1, encaisse: 11.4, source: "bilan2025" },
   encaisse: { 2015: 12.2, 2016: 11.1, 2017: 9.4, 2018: 8.7, 2019: 11.3, 2020: 7.8, 2021: 10.7, 2022: 10.6, 2023: 10.6, 2024: 11.4, 2025: 11.4 },
 };
 
@@ -119,6 +129,18 @@ export const TVA = {
   },
   centre2019Publie: 8.02,
 };
+// Écart de conformité de TVA de la Commission, France, M€ : méthode descendante (TVA théorique d'après les comptes
+// nationaux moins TVA encaissée). Il compte fraude, évitement, faillites et erreurs : estimé, jamais additionné à la DGFiP.
+// 2024 est une prévision : la dernière estimation complète est 2023.
+export const TVA_COMMISSION = {
+  source: "ceVatGap2025",
+  population: "toute l'économie",
+  parAn: {
+    2022: { theorique: 209942, encaisse: 199272, ecartPublie: 10670, pctPublie: 5.1 },
+    2023: { theorique: 218170, encaisse: 206049, ecartPublie: 12121, pctPublie: 5.6 },
+  },
+};
+
 // IS : sociétés déclarant l'IS et la TVA ; fourchette publiée pour 2015 à 2019, 10 à 16 % de l'IS net ;
 // graphique 1 : estimation par année d'affaires (2021 provisoire).
 export const IS = {

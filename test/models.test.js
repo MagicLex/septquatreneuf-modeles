@@ -1172,3 +1172,17 @@ test("immigration-economie : effets publiés sur les salaires (Hunt, Edo, Ortega
   for (const k of [...D.TRAVAIL.map((x) => x.source), D.MIGRANTS_MONDE.source, D.DALBIS2018.source, D.EXERGUE.source, "chojnicki2013"]) assert.ok(D.SOURCES_IMMIGRATION_ECONOMIE[k], `source inconnue : ${k}`);
   assert.equal(D.CEPII_T4.source, "cepii2018");
 });
+
+test("fraude fiscale : écart de TVA de la Commission rebâti, et bilan 2025 du ministère", async () => {
+  const f = await import("../models/fraudefiscale.js");
+  const { CONTROLE, TVA_COMMISSION } = await import("../data/fraudefiscale.js");
+  for (const a of Object.keys(TVA_COMMISSION.parAn).map(Number)) {
+    const t = f.tvaCommission(a);
+    proche(t.md, t.mdPublie, 0.001);
+    proche(t.pct, t.pctPublie, 0.05);
+  }
+  assert.equal(f.tvaCommission().annee, 2023);
+  const z = f.controleParAn().at(-1);
+  proche(z.notifie, CONTROLE.bilan2025.notifie, 0.001);
+  proche(z.encaisse, CONTROLE.bilan2025.encaisse, 0.001);
+});

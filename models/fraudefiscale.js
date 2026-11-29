@@ -1,7 +1,7 @@
 // Modèle fraude fiscale : ce que la statistique publique mesure de la fraude au sommet, et ce qu'elle ne mesure pas.
 // Aucun total n'est construit : chaque chiffre garde sa classe (data/fraudefiscale.js) et sa population.
 
-import { CONTROLE, PAR_IMPOT, TVA, IS, DNVSF, STDR, PARTS, NON_PUBLIES, SEUIL } from "../data/fraudefiscale.js";
+import { CONTROLE, PAR_IMPOT, TVA, TVA_COMMISSION, IS, DNVSF, STDR, PARTS, NON_PUBLIES, SEUIL } from "../data/fraudefiscale.js";
 import { OFFSHORE } from "../data/offshore-series.js";
 
 const somme = (xs) => xs.reduce((s, x) => s + x, 0);
@@ -45,6 +45,12 @@ export function tva(annee = 2019) {
   return { annee, centre: x.centre, bas: x.bas, haut: x.bas + x.erreur, provisoire: !!x.provisoire };
 }
 export const tvaSerie = () => annees(TVA.parAn).map(tva);
+
+// Écart de TVA de la Commission, rebâti : TVA théorique moins TVA encaissée, en Md€ et en % de la TVA théorique.
+export function tvaCommission(annee = Math.max(...annees(TVA_COMMISSION.parAn))) {
+  const x = TVA_COMMISSION.parAn[annee];
+  return { annee, md: (x.theorique - x.encaisse) / 1000, pct: ((x.theorique - x.encaisse) / x.theorique) * 100, mdPublie: x.ecartPublie / 1000, pctPublie: x.pctPublie };
+}
 
 // Manque à gagner d'IS : fourchette publiée pour la période, estimation de l'année.
 export const is = (annee = 2019) => ({ annee, centre: IS.parAn[annee], bas: IS.fourchette.bas, haut: IS.fourchette.haut, de: IS.fourchette.de, a: IS.fourchette.a });
