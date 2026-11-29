@@ -679,7 +679,7 @@ test("immigration : séries cohérentes (titres, sources connues)", async () => 
   const D = await import("../data/immigration.js");
   D.TITRES.total.forEach((t, i) => assert.equal(D.TITRES.motifs.reduce((s, m) => s + m.n[i], 0), t));
   const cles = [D.STOCK.source, D.TITRES.source, D.ELOIGNEMENTS.source, D.ELOIGNEMENTS.ecart.source, D.NATIONALITE.source, D.EMPLOI.source, D.OCDE.source, D.PIB.source, D.MONTAIGNE_RN.source,
-    ...D.ASILE_UE.source, ...D.ETUDES_FR.source, ...D.DEPENSE.postes.map((x) => x.source), ...D.DEPENSE_2025.postes.map((x) => x.source), D.DEPENSE_2025.mission.source, ...Object.values(D.DEPENSE_PAR_AN).flatMap((x) => x.sources), D.DEPENSE.ameBeneficiaires.source,
+    ...D.ASILE_UE.source, ...D.ETUDES_FR.source, ...D.DEPENSE.postes.map((x) => x.source), ...D.DEPENSE_2025.postes.map((x) => x.source), D.DEPENSE_2025.mission.source, ...Object.values(D.DEPENSE_PAR_AN).flatMap((x) => x.sources), D.DEPENSE.ameBeneficiaires.source, D.DEPENSE_2025.ameBeneficiaires.source,
     ...Object.values(D.ASILE).flatMap((x) => [x.source ?? []].flat()), "programmeRN2024", "programmeNFP2024", "montaigneNFPmicro"];
   for (const c of cles) assert.ok(SOURCES[c], `source inconnue : ${c}`);
 });

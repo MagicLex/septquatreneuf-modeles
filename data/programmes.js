@@ -262,7 +262,7 @@ export const SOURCES = {
     url: "https://questions.assemblee-nationale.fr/dyn/contenu/visualisation/826995/file/Sant%C3%A9",
   },
   rapSante2025: {
-    titre: "Rapport annuel de performances 2025, mission Santé : programme 183 action 02 Aide médicale de l'État, p. 14 et 79",
+    titre: "Rapport annuel de performances 2025, mission Santé : programme 183 action 02 Aide médicale de l'État, p. 14 et 79 ; bénéficiaires au 30 septembre 2025, p. 79",
     url: "https://www.assemblee-nationale.fr/dyn/dyn/contenu/visualisation/1109934/file/Sante_SA.pdf",
   },
   senat792IAI: {

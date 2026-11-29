@@ -142,6 +142,7 @@ export const DEPENSE_2025 = {
     { nom: "Accueil et intégration des primo-arrivants", detail: "programme 104", euros: 346063275, source: "rapImmigration2025" },
     { nom: "Aide médicale de l'État (AME)", detail: "programme 183, action 02", euros: 1208740000, source: "rapSante2025" },
   ],
+  ameBeneficiaires: { n: 458681, date: "30 septembre 2025", source: "rapSante2025" },
 };
 
 // Mission IAI et AME, crédits de paiement exécutés, euros, chaque année depuis 2021.
