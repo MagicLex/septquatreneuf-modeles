@@ -304,7 +304,7 @@ def tva_energie(e, rev):
 
 # Essential-goods VAT (RN): the tva_energie method, rate to 0 % on Insee 2023 posts carried to 2027.
 # The programme ties the measure to "forte inflation": below that trigger it is 0 at low and central
-# (gate ruling T), so `siEnVigueur` holds the cost if it applied.
+# (one rule for both parties: the NFP price freeze ends before 2027), so `siEnVigueur` holds the cost if it applied.
 
 def tva_essentiels(e, rev):
     t = e["tvaEssentiels"]
