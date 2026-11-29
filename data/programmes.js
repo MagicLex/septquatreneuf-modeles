@@ -380,7 +380,12 @@ export const PROGRAMMES = {
       { poste: "Taxe sur les superprofits", md: MONTAIGNE.superprofits.md, cat: "impotSocietes", phare: true, chiffreMontaigne: true },
       { poste: "Droits de succession en 17 tranches, héritage maximal de 12 M€", md: FISCALITE.successionsNfp.central, modele: "fiscalite", fiscalite: "successionsNfp", mdMontaigne: MONTAIGNE.successionsNfp.md, cat: "impotRevenu" },
       ligneRetraite("NFPcotisations", "cotisationsVieillesse"),
-      { poste: "Cotisations sur dividendes et participation", md: 6.3, cat: "csg" },
+      // Montaigne chiffre 6,3 pour l'intéressement, la participation, l'épargne salariale (4,57) et les heures supplémentaires (1,7), sans les dividendes ;
+      // la CSG progressive est dans sa fiche sur l'impôt à 14 tranches. Les deux postes valent donc 0 chez Montaigne.
+      { poste: "Intéressement, participation et épargne salariale soumis à cotisations", md: FISCALITE.partageValeur.central, modele: "fiscalite", fiscalite: "partageValeur", mdMontaigne: MONTAIGNE.partageValeurHs.exemptions, cat: "cotisationsEmployeurs" },
+      { poste: "Heures supplémentaires soumises à cotisations", md: FISCALITE.heuresSup.central, modele: "fiscalite", fiscalite: "heuresSup", mdMontaigne: MONTAIGNE.partageValeurHs.heuresSup, cat: "cotisationsSalaries" },
+      { poste: "Dividendes soumis à cotisations", md: FISCALITE.dividendesCotisations.central, modele: "fiscalite", fiscalite: "dividendesCotisations", mdMontaigne: 0, cat: "csg" },
+      { poste: "CSG progressive", md: FISCALITE.csgProgressive.central, modele: "fiscalite", fiscalite: "csgProgressive", mdMontaigne: 0, cat: "csg" },
       { poste: "Impôt sur le revenu à 14 tranches", md: FISCALITE.ir14Tranches.central, modele: "fiscalite", fiscalite: "ir14Tranches", mdMontaigne: MONTAIGNE.ir14Tranches.md, cat: "impotRevenu" },
       { poste: "ISF avec volet climatique", md: FISCALITE.isfClimat.central, modele: "fiscalite", fiscalite: "isfClimat", mdMontaigne: MONTAIGNE.isfClimat.md, cat: "impotRevenu" },
       { poste: "Fin de la flat tax", md: FISCALITE.finFlatTax.central, modele: "fiscalite", fiscalite: "finFlatTax", mdMontaigne: MONTAIGNE.finFlatTax.md, cat: "impotRevenu" },
@@ -388,8 +393,9 @@ export const PROGRAMMES = {
       { poste: "Rétablissement de l'exit tax", md: MONTAIGNE.exitTax.md, cat: "impotRevenu", chiffreMontaigne: true },
       // Paramètres déposés (I-2395), assiette non mesurée par les données officielles : chiffre Institut Montaigne, affiché comme tel.
       { poste: "Taxe sur les transactions financières", md: MONTAIGNE.ttf.md, cat: "impotRevenu", chiffreMontaigne: true },
-      { poste: "Surcotisation des hauts salaires", md: 2.5, cat: "cotisationsSalaries" },
-      { poste: "Taxe kilométrique sur produits importés", md: 1, cat: "tva" },
+      { poste: "Surcotisation des hauts salaires", md: FISCALITE.surcotisation.central, modele: "fiscalite", fiscalite: "surcotisation", mdMontaigne: MONTAIGNE.surcotisation.md, cat: "cotisationsVieillesse" },
+      // Aucun texte du parti ne donne de taux : chiffre Institut Montaigne (repris du chiffre du NFP lui-même), affiché comme tel.
+      { poste: "Taxe kilométrique sur produits importés", md: MONTAIGNE.taxeKilometrique.md, cat: "tva", chiffreMontaigne: true },
     ],
   },
 };

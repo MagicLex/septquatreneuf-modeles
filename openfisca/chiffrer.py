@@ -451,6 +451,105 @@ def demi_part_veuves(e, rev):
             "nonIdentifies": v["beneficiaires2027"] + v["anciensCombattants"], "plafond": float(plaf(INSTANT))}
 
 
+# NFP contributions and CSG (designs r6, r7, r8).
+
+SECU_DEPLAFONNEES = ["mmid_employeur_net_allegement", "vieillesse_deplafonnee_employeur", "famille_net_allegement",
+                     "vieillesse_deplafonnee_salarie", "mmid_salarie"]
+SECU_PLAFONNEES = ["vieillesse_plafonnee_employeur", "vieillesse_plafonnee_salarie"]
+
+
+def taux_secu(salaire_mensuel, variables, pas=100.0, mois="2025-06"):
+    """Marginal social security contribution rate (L. 242-1 base) of a private-sector manager, OpenFisca."""
+    def somme(w):
+        individu = {"salaire_de_base": {mois: w}, "categorie_salarie": {mois: "prive_cadre"},
+                    "effectif_entreprise": {mois: 250}, "contrat_de_travail": {mois: "temps_plein"}}
+        sim = simuler(TBS, individu)
+        return sum(float(sim.calculate(v, mois)[0]) for v in variables)
+    return -(somme(salaire_mensuel + pas) - somme(salaire_mensuel)) / pas
+
+
+def partage_valeur(e):
+    """NFP: intéressement, participation and employer top-ups in the L. 242-1 base (n° 2625, n° 106). The yield
+    is the DSS net cost of the exemptions (contributions less the forfait social they no longer bear)."""
+    n = e["partageValeur"]["netes"]
+    return {"bas": sum(n["2026"].values()) / 1e9, "haut": sum(n["2027"].values()) / 1e9,
+            "central": sum(n["2027"].values()) / 1e9}
+
+
+def heures_sup(e):
+    """NFP: overtime back in the contribution base: the cost of the employee reduction and employer deduction."""
+    h = e["heuresSup"]
+    return {"bas": sum(h["2026"].values()) / 1e9, "haut": sum(h["2027"].values()) / 1e9,
+            "central": sum(h["2027"].values()) / 1e9, "partSalariale": h["2027"]["salariale"] / sum(h["2027"].values())}
+
+
+def dividendes_cotisations(e, rev):
+    """NFP: dividends received by persons in the L. 242-1 base (n° 2625). Low: uncapped rates on the dividend
+    base scaled back to its level before the PFU (Comité). High: uncapped plus capped rates on the whole base."""
+    d = e["dividendesCotisations"]
+    pss = d["pssMensuel2025"]
+    bas_taux = taux_secu(2 * pss, SECU_DEPLAFONNEES)
+    haut_taux = bas_taux + taux_secu(0.5 * pss, SECU_PLAFONNEES)
+    base = e["capital2024"]["dividendes2DC"] * rev["prix2025"] * rev["prix2026"] * rev["prix2027"]
+    c = e["comportementDividendes"]
+    return {"bas": base * c["avantPfu2017"] / c["apresPfu2018"] * bas_taux / 1e9, "haut": base * haut_taux / 1e9,
+            "tauxBas": bas_taux, "tauxHaut": haut_taux, "base2027": base}
+
+
+def surcotisation(e):
+    """NFP: 1,78 % employer and 1,60 % employee on pay above 4 PSS (n° 91). Pareto tail fitted on the 2025
+    P95 and P99 of net full-time-equivalent pay; 4 PSS placed on the net scale by the managers' net to gross
+    ratio (Insee, high) or OpenFisca's at 4 PSS (low). Carried to 2027 by the PSS."""
+    s = e["surcotisation"]
+    alpha = math.log(0.05 / 0.01) / math.log(s["p99"] / s["p95"])
+    seuil_brut = s["plafonds"] * s["pss2025"] / 12
+    def masse(ratio):
+        seuil_net = seuil_brut * ratio
+        part = 0.01 * (s["p99"] / seuil_net) ** alpha
+        return s["eqtp2023"] * part * 12 * seuil_net / (alpha - 1) / ratio
+    individu = {"salaire_de_base": {"2025-06": seuil_brut}, "categorie_salarie": {"2025-06": "prive_cadre"},
+                "effectif_entreprise": {"2025-06": 250}, "contrat_de_travail": {"2025-06": "temps_plein"}}
+    ratio_of = float(simuler(TBS, individu).calculate("salaire_net", "2025-06")[0]) / seuil_brut
+    ratio_insee = s["netSurBrutCadres"]["net"] / s["netSurBrutCadres"]["brut"]
+    taux = s["tauxEmployeur"] + s["tauxSalarie"]
+    evol = s["pss2027"] / s["pss2025"]
+    valeurs = sorted(masse(r) * taux * evol / 1e9 for r in (ratio_of, ratio_insee))
+    d9 = s["p99"] * (0.01 / 0.10) ** (1 / alpha)
+    return {"bas": valeurs[0], "haut": valeurs[1], "alpha": alpha, "d9Pareto": d9,
+            "ratioInsee": ratio_insee, "ratioOpenfisca": ratio_of}
+
+
+def csg_progressive(e):
+    """NFP: CSG scale of n° 103 and n° 104 by slice of a person's gross income. Persons rebuilt from the DGFiP
+    cells: income per part over the 10 % deduction. Low (n° 104): scale on activity and capital income.
+    High (n° 103): scale on every base, replacement income measured against its normal rate."""
+    c = e["csgProgressive"]
+    ir = e["ir2025"]
+    cellules = [(x["part"], x["rfrParPart"]) for x in ir["cellules"]]
+    h = ir["haut"]
+    cellules += [(0.09, h["dixieme"]["rfrParPart"]), (0.009, h["centieme"]["rfrParPart"]), (0.001, h["millieme"]["rfrParPart"])]
+    actuel, reforme = 0.0, 0.0
+    modele = {}
+    for k, parts in e["partsParFoyer"].items():
+        a = r = 0.0
+        for part, rfr in cellules:
+            personnes = ir["foyers"] * part * parts
+            g = rfr / c["deductionRevenu"]
+            a += personnes * c["tauxActivite"] * (1 - c["abattementActivite"]) * g
+            r += personnes * bareme_progressif(g, c["bareme"])
+        modele[k] = a
+        actuel, reforme = a, r
+    ratio = reforme / actuel
+    y = c["rendement2027"]
+    perte_activite_capital = (1 - ratio) * (y["activite"] + y["capital"])
+    ratio_remplacement = ratio * c["tauxActivite"] * (1 - c["abattementActivite"]) / c["tauxRemplacement"]
+    perte_remplacement = (1 - ratio_remplacement) * y["remplacement"]
+    return {"bas": -(perte_activite_capital + perte_remplacement) / 1e9, "haut": -perte_activite_capital / 1e9,
+            "ratio": ratio, "modeleActuel": modele,
+            "casType": bareme_progressif(c["casTypeBrut"], c["bareme"]),
+            "casTypeActuel": c["casTypeBrut"] * c["tauxActivite"] * (1 - c["abattementActivite"])}
+
+
 def borne(d):
     bas, haut = sorted((d["bas"], d["haut"]))
     central = d.get("central", (bas + haut) / 2)
@@ -472,6 +571,11 @@ def main():
     cv = cvae(e)
     du = dutreil(e, rev)
     dv = demi_part_veuves(e, rev)
+    pv = partage_valeur(e)
+    hs = heures_sup(e)
+    dc = dividendes_cotisations(e, rev)
+    sc = surcotisation(e)
+    cp = csg_progressive(e)
     sortie = {
         "openfiscaFrance": version("openfisca-france"),
         "annee": 2027,
@@ -495,7 +599,16 @@ def main():
             "dutreil": {**borne(du), "ratiosDroits": [round(r, 4) for r in du["ratios"]]},
             "demiPartVeuves": {**borne(dv), "gainBas": round(dv["gainBas"]), "gainHaut": round(dv["gainHaut"]),
                                "nouveauxBas": round(dv["nouveauxBas"]), "nouveauxHaut": round(dv["nouveauxHaut"]),
-                               "nonIdentifies": round(dv["nonIdentifies"]), "gainCasType": round(gain_demi_part(40_000))},
+                               "nonIdentifies": round(dv["nonIdentifies"]), "gainCasType": round(gain_demi_part(e["demiPartVeuves"]["casTypePension"]))},
+            "partageValeur": borne(pv),
+            "heuresSup": {**borne(hs), "partSalariale": round(hs["partSalariale"], 4)},
+            "dividendesCotisations": {**borne(dc), "tauxBas": round(dc["tauxBas"], 4), "tauxHaut": round(dc["tauxHaut"], 4),
+                                      "base2027": round(dc["base2027"] / 1e9, 2)},
+            "surcotisation": {**borne(sc), "alpha": round(sc["alpha"], 4), "d9Pareto": round(sc["d9Pareto"]),
+                              "ratioInsee": round(sc["ratioInsee"], 4), "ratioOpenfisca": round(sc["ratioOpenfisca"], 4)},
+            "csgProgressive": {**borne(cp), "ratio": round(cp["ratio"], 4),
+                               "modeleActuel": {k: round(v / 1e9, 1) for k, v in cp["modeleActuel"].items()},
+                               "casType": round(cp["casType"]), "casTypeActuel": round(cp["casTypeActuel"])},
         },
     }
     js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)

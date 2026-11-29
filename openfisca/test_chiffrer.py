@@ -163,3 +163,41 @@ def test_demi_part_veuves_nouveaux_beneficiaires_bornes():
     assert 0 < d["nouveauxBas"] < d["nouveauxHaut"] <= d["avecEnfant"]["bas"]
     assert d["nouveauxHaut"] <= v["avant2009"]["menages2007"] - v["beneficiaires2027"]
     assert 0 < d["gainBas"] < d["gainHaut"] < d["plafond"]
+
+
+def test_taux_secu_deplafonnes_retrouvent_les_taux_legaux():
+    """Above the PSS only the uncapped rates remain: health 13 %, old age 2,02 % and 0,40 %, family 5,25 %."""
+    pss = 47100 / 12
+    assert abs(chiffrer.taux_secu(2 * pss, chiffrer.SECU_DEPLAFONNEES) - (0.13 + 0.0202 + 0.004 + 0.0525)) < 0.001
+    assert abs(chiffrer.taux_secu(0.5 * pss, chiffrer.SECU_PLAFONNEES) - (0.0855 + 0.069)) < 0.001
+
+
+def test_partage_valeur_net_sous_le_brut():
+    e = _entrees()
+    p = e["partageValeur"]
+    assert chiffrer.partage_valeur(e)["haut"] <= sum(p["brutes2027"].values()) / 1e9
+
+
+def test_surcotisation_pareto_retrouve_le_9e_decile_insee():
+    """The tail fitted on the 2025 P95 and P99 gives the published D9 within 2 %."""
+    e = _entrees()
+    s = chiffrer.surcotisation(e)
+    assert abs(s["d9Pareto"] / e["surcotisation"]["d9"] - 1) < 0.02
+    assert 0 < s["bas"] < s["haut"]
+
+
+def test_csg_progressive_cas_type_et_rendement_ccss():
+    """30 000 € of gross pay: 1 454 € under the scale against 2 712 € today. Current law on the cells brackets
+    the CCSS yield between the low and high counts of persons per foyer."""
+    e = _entrees()
+    c = chiffrer.csg_progressive(e)
+    assert e["csgProgressive"]["casTypeBrut"] == 30000
+    assert round(c["casType"]) == 1454 and round(c["casTypeActuel"]) == 2712
+    assert c["modeleActuel"]["bas"] < e["csgProgressive"]["rendement2026Total"] < c["modeleActuel"]["haut"]
+    assert c["bas"] < c["haut"] < 0
+
+
+def test_dividendes_bornes():
+    e = _entrees()
+    d = chiffrer.dividendes_cotisations(e, e["revalorisation"])
+    assert 0 < d["bas"] < d["haut"] and d["tauxBas"] < d["tauxHaut"]

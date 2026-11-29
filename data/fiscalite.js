@@ -101,6 +101,46 @@ export const FISCALITE = {
       "nouveauxHaut": 2947972,
       "nonIdentifies": 2134993,
       "gainCasType": 1079
+    },
+    "partageValeur": {
+      "bas": 3.9,
+      "central": 4.0,
+      "haut": 4.0
+    },
+    "heuresSup": {
+      "bas": 3.18,
+      "central": 3.42,
+      "haut": 3.42,
+      "partSalariale": 0.7192
+    },
+    "dividendesCotisations": {
+      "bas": 6.62,
+      "central": 12.81,
+      "haut": 19.0,
+      "tauxBas": 0.2068,
+      "tauxHaut": 0.3613,
+      "base2027": 52.58
+    },
+    "surcotisation": {
+      "bas": 0.45,
+      "central": 0.5,
+      "haut": 0.54,
+      "alpha": 2.6358,
+      "d9Pareto": 4405,
+      "ratioInsee": 0.7428,
+      "ratioOpenfisca": 0.7989
+    },
+    "csgProgressive": {
+      "bas": -56.73,
+      "central": -52.07,
+      "haut": -47.41,
+      "ratio": 0.6382,
+      "modeleActuel": {
+        "bas": 141.2,
+        "haut": 207.1
+      },
+      "casType": 1454,
+      "casTypeActuel": 2712
     }
   }
 };
@@ -322,6 +362,42 @@ export const ENTREES = {
     "inseePortraitSocial2013": {
       "titre": "Insee, France, portrait social, édition 2013, dossier fécondité, p. 94-95 : part des femmes et des hommes sans enfant par génération",
       "url": "https://www.insee.fr/fr/statistiques/fichier/1288287/FPORSOC13g_D1_fecondite.pdf"
+    },
+    "plfss2027a4": {
+      "titre": "PLFSS 2027, annexe 4, Présentation des mesures de réduction et d'exonération de cotisations, tableau 9 (coût des exemptions d'assiette, p. 29) et tableaux 22 et 24 (heures supplémentaires, p. 52 et 55), octobre 2026",
+      "url": "https://www.securite-sociale.fr/files/live/sites/SSFR/files/medias/PLFSS/2027/PLFSS2027-Annexe4-VDEF.pdf"
+    },
+    "nfpN2625": {
+      "titre": "Amendement n° 2625, PLFSS 2024, groupe LFI-NUPES, 20 octobre 2023 (dividendes, intéressement et participation dans l'assiette des cotisations, article L. 242-1 du code de la sécurité sociale)",
+      "url": "https://www.assemblee-nationale.fr/dyn/16/amendements/1682/AN/2625"
+    },
+    "nfpN106": {
+      "titre": "Amendement n° 106, PLFSS 2024, groupe Socialistes et apparentés, 9 octobre 2023 (intéressement, participation et abondement dans l'assiette des cotisations)",
+      "url": "https://www.assemblee-nationale.fr/dyn/16/amendements/1682/AN/106"
+    },
+    "nfpN103": {
+      "titre": "Amendements n° 103 et n° 104, PLFSS 2024, groupe Socialistes et apparentés, 9 octobre 2023 (CSG progressive à sept taux)",
+      "url": "https://www.assemblee-nationale.fr/dyn/16/amendements/1682/AN/103"
+    },
+    "socN91": {
+      "titre": "Amendement n° 91, PLFSS 2025, O. Godard et le groupe Socialistes et apparentés, 13 octobre 2024 (surcotisation vieillesse au-delà de quatre plafonds)",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/0325/AN/91"
+    },
+    "inseeIp2132": {
+      "titre": "Insee Première n° 2132, Salaires dans le secteur privé en 2025, octobre 2026, figures 1 et 4 (95e et 99e centiles, salaires bruts et nets des cadres)",
+      "url": "https://www.insee.fr/fr/statistiques/fichier/9087193/ip2132.pdf"
+    },
+    "inseeBts2023": {
+      "titre": "Insee, Base Tous salariés 2023, fichier détail postes (FD_POSTAN_2023), mars 2026 : postes en équivalent temps plein du secteur privé",
+      "url": "https://www.insee.fr/fr/statistiques/8730395"
+    },
+    "ccss2026": {
+      "titre": "Commission des comptes de la Sécurité sociale, octobre 2026, fiche 1.3, tableau 1 (rendement de la CSG par assiette) et plafond de la Sécurité sociale (p. 53)",
+      "url": "https://www.securite-sociale.fr/files/live/sites/SSFR/files/medias/CCSS/2026/CCSS-octobre-2026_assemble_VDEF.pdf"
+    },
+    "douane2025": {
+      "titre": "Direction générale des douanes, Résultats du commerce extérieur de la France pour l'année 2025, février 2026 : importations CAF",
+      "url": "https://www.douane.gouv.fr/actualites/resultats-du-commerce-exterieur-de-la-france-pour-le-mois-de-decembre-et-pour-lannee"
     }
   },
   "ir2025": {
@@ -546,6 +622,25 @@ export const ENTREES = {
     "demiPartVeuves": {
       "md": 0.5,
       "url": "https://www.institutmontaigne.org/ressources/documents/synthese-legislatives-2024-micro-chiffrages-institut-montaigne-rn.pdf"
+    },
+    "partageValeurHs": {
+      "md": 6.3,
+      "heuresSup": 1.7,
+      "exemptions": 4.57,
+      "url": "https://www.institutmontaigne.org/ressources/documents/synthese-legislatives-2024-micro-chiffrages-institut-montaigne-nfp.pdf"
+    },
+    "surcotisation": {
+      "md": 2.5,
+      "url": "https://www.institutmontaigne.org/ressources/documents/synthese-legislatives-2024-micro-chiffrages-institut-montaigne-nfp.pdf",
+      "taux": 0.1,
+      "seuilNetMensuel": 5000
+    },
+    "taxeKilometrique": {
+      "md": 1,
+      "url": "https://www.institutmontaigne.org/ressources/documents/synthese-legislatives-2024-micro-chiffrages-institut-montaigne-nfp.pdf",
+      "importsMontaigneMd": 1024,
+      "importsDouane2025Md": 703.6,
+      "sourceDouane": "douane2025"
     }
   },
   "ir14Tranches": {
@@ -1002,6 +1097,7 @@ export const ENTREES = {
     "exonerationActuelle": 0.75
   },
   "demiPartVeuves": {
+    "casTypePension": 40000,
     "source": "pap2027Solidarite, senat99Plf2009, inseeSlPers3, inseePortraitSocial2013, rnI2563",
     "beneficiaires2027": 1352028,
     "cout2027": 772000000.0,
@@ -1019,5 +1115,110 @@ export const ENTREES = {
   "donationsRn": {
     "source": "plf2027EtatA, rnCF41",
     "droitsDonation2027": 5009335142
+  },
+  "partageValeur": {
+    "source": "plfss2027a4, nfpN2625, nfpN106",
+    "netes": {
+      "2026": {
+        "participation": 1300000000.0,
+        "interessement": 1800000000.0,
+        "pee": 600000000.0,
+        "perco": 200000000.0
+      },
+      "2027": {
+        "participation": 1300000000.0,
+        "interessement": 1900000000.0,
+        "pee": 600000000.0,
+        "perco": 200000000.0
+      }
+    },
+    "brutes2027": {
+      "participation": 1800000000.0,
+      "interessement": 2400000000.0,
+      "pee": 600000000.0,
+      "perco": 200000000.0
+    },
+    "assiettes2027": {
+      "participation": 11900000000.0,
+      "interessement": 12500000000.0,
+      "pee": 2500000000.0,
+      "perco": 1000000000.0
+    }
+  },
+  "heuresSup": {
+    "source": "plfss2027a4",
+    "2026": {
+      "salariale": 2306000000.0,
+      "patronale": 872000000.0
+    },
+    "2027": {
+      "salariale": 2456000000.0,
+      "patronale": 959000000.0
+    }
+  },
+  "dividendesCotisations": {
+    "source": "dgfip2042, nfpN2625, comiteCapital2",
+    "pssMensuel2025": 3925.0
+  },
+  "surcotisation": {
+    "source": "socN91, inseeIp2132, inseeBts2023, ccss2026",
+    "tauxEmployeur": 0.0178,
+    "tauxSalarie": 0.016,
+    "plafonds": 4,
+    "pss2025": 47100,
+    "pss2027": 48900,
+    "p95": 5730,
+    "p99": 10552,
+    "d9": 4441,
+    "eqtp2023": 17553169,
+    "netSurBrutCadres": {
+      "brut": 6342,
+      "net": 4711
+    }
+  },
+  "csgProgressive": {
+    "source": "nfpN103, ccss2026",
+    "casTypeBrut": 30000,
+    "bareme": [
+      [
+        4907,
+        0.0
+      ],
+      [
+        13324,
+        0.038
+      ],
+      [
+        19287,
+        0.055
+      ],
+      [
+        29817,
+        0.075
+      ],
+      [
+        59817,
+        0.092
+      ],
+      [
+        79817,
+        0.112
+      ],
+      [
+        null,
+        0.132
+      ]
+    ],
+    "tauxActivite": 0.092,
+    "abattementActivite": 0.0175,
+    "tauxRemplacement": 0.083,
+    "deductionRevenu": 0.9,
+    "rendement2027": {
+      "activite": 111880000000.0,
+      "remplacement": 30555000000.0,
+      "capital": 19171000000.0,
+      "total": 162329000000.0
+    },
+    "rendement2026Total": 156087000000.0
   }
 };
