@@ -25,6 +25,8 @@ node --test
 | `models/servicespublics.js`, `data/servicespublics.js` | Coût 2027 des services publics du NFP : gratuité de l'école, garantie d'autonomie, 500 000 places en crèche, culture à 1 % du PIB et sport à 1 % du budget de l'État | DEPP, HCFEA, Insee, Drees, Onape, Cour des comptes, COFOG, PLF 2027 ; voir `SOURCES_SERVICES_PUBLICS` |
 | `models/ukraine.js`, `data/ukraine.js` | Ce que la France donne à l'Ukraine : coût budgétaire 2024, cumuls officiels par type, part via l'UE, comparaison entre pays | RAP 2024 Défense, Sénat, ministère des Armées, MEAE, DG Trésor, jaune UE, règlement (UE) 2024/792 ; comparaison seule : Kiel Institute, version 31 ; voir `SOURCES_UKRAINE` |
 | `models/dette.js`, `data/dette.js`, `data/dette-series.js` | Trajectoire du ratio de dette publique, solde primaire stabilisant, incertitude par VAR(4) et bootstrap (BdF WP 1019 reconstruit), trois scénarios, choc de taux | Insee, DG Trésor (Rapport dette PLF 2027), Cour des comptes, AFT, HCFP ; taux : BCE (10 ans, Banque de France) et OCDE (3 mois) ; voir `SOURCES_DETTE` |
+| `models/cascades.js`, `data/cascades.js` | Le faux et le vrai sur Twitter : taille, profondeur, viralité structurelle, délai ; écart brut et écart à taille égale (test de Juul et Ugander, PNAS 2021), intervalle à 80 % par bootstrap, graine 749 | Twitter15/16 (Ma, Gao, Wong, ACL 2017) et PHEME (Zubiaga et al., CC BY 4.0), produit par `cascades/cascades.py` |
+| `models/desinfo.js`, `data/desinfo.js`, `data/desinfo-rapports.json` | Opérations informationnelles nommées par VIGINUM : acteur, narratifs, but, portée, effet, citations mot pour mot avec page ; rapports SEAE ; études citées | VIGINUM et SGDSN, 15 rapports ; SEAE ; voir `ETUDES` |
 | `models/budget.js` | La dépense publique ramenée à 1 000 € par mois, par fonction et par thème politique | Insee Première n° 2093, Insee tableau 3.301 |
 | `models/residuels.js`, `data/residuels.js` | Mesures du reste « Autres mesures » du NFP : APL, 200 000 logements publics, PTZ, RLS, budget contre les violences, TVA des transports, musées ; les autres au chiffre Montaigne | Sénat, PLF 2026 et 2027, SDES, SGFGAS, DPT ; voir `SOURCES_RESIDUELS` |
 | `models/derive.js`, `data/derive.js` | Position de l'électeur médian (Kim-Fording) à chaque législative, en France et dans 14 démocraties d'Europe de l'Ouest depuis 1945 ; pente par décennie, variance de Newey-West lue en fixed-b (Bunzel-Vogelsang) ; test de boucle de Meadows | ParlGov Release 2024 (CC0), ministère de l'Intérieur 2024 ; voir `SOURCES_DERIVE` dans `data/derive-sources.js` |
@@ -58,6 +60,21 @@ sh derive/r1.sh                                                      # contrôle
 ```
 
 Les fichiers bruts vont dans `derive/brut/`, non versionné.
+
+## Régénérer `data/cascades.js` et vérifier `data/desinfo-rapports.json`
+
+`cascades/cascades.py` télécharge Twitter15/16 et PHEME, vérifie leur sha256 et écrit une ligne par cascade, sans identifiant ni texte. Python 3, bibliothèque standard.
+
+```sh
+python3 cascades/cascades.py
+uv run --no-project --with pytest python -m pytest -q cascades   # le fichier livré est celui que produit le script
+```
+
+`desinfo/verifier.py` vérifie que chaque citation de `data/desinfo-rapports.json` figure à sa page dans le PDF du rapport (URL dans chaque entrée, enregistré sous `<cle>.pdf`). Il demande `pdftotext` (poppler).
+
+```sh
+python3 desinfo/verifier.py <dossier des PDF>
+```
 
 ## Régénérer `data/fiscalite.js` et `data/smic.js`
 
