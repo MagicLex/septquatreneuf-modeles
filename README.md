@@ -93,3 +93,19 @@ uv pip install -p .venv/bin/python -r openfisca/requirements.txt
 Les chiffrages par mesure sont en cours de remplacement par des modèles fondés sur les données et modèles publics (Insee, DG Trésor, COR, DREES, OpenFisca).
 
 Licence MIT.
+
+## Recherche dans les textes des groupes RN, DR, UDR et GDR
+
+`scripts/textes-groupes/` cherche un paramètre dans les amendements et les propositions de loi d'un groupe de la 17e législature, pour les lignes des partis sans programme complet et pour le rang 2 du RN (docs/PHILOSOPHY.md, ordre des sources). Python 3, aucune dépendance. Les données ne sont pas dans le dépôt (environ 270 Mo) ; le dossier de travail du 29 novembre 2026 est conservé hors dépôt.
+
+```sh
+python3 -I scripts/textes-groupes/extract.py Amendements.json.zip out/amdts4.jsonl   # archive « Tous les amendements » de l'Assemblée
+python3 -I scripts/textes-groupes/bills.py . out/ppl4.json                            # Dossiers_Legislatifs.json.zip, groupe du premier auteur
+python3 -I scripts/textes-groupes/prep_ppl.py .                                       # texte des propositions de loi, raw/ppl/<uid>.html
+TEXTES_DIR=. python3 -I scripts/textes-groupes/scan.py RN age,duree 15 2024-07-01    # touches par sujet, amendements « de repli » ou « d'appel » exclus
+ROWS=rows.py python3 -I scripts/textes-groupes/verify.py bin txt                      # chaque extrait « » contre le texte de sa source, page citée
+```
+
+- Groupes : RN `PO845401`, DR `PO845425`, UDR `PO872880`, GDR `PO845514`. Pour le PCF, `scan.py` ne garde que les premiers signataires déclarés « Parti communiste français » sur la liste de rattachement 2027 de l'Assemblée (`ALLGDR=1` garde tout le groupe).
+- Une touche est un texte qui contient l'expression du sujet (liste `T` de `scan.py`), après normalisation (minuscules, sans accents). Une absence de touche ne prouve pas l'absence de texte.
+- `bills.py` lit `out/groupmap.json` (groupe de chaque député par date) et `rattach_check.py` lit `out/rattach.json` (liste de rattachement 2027). Ces deux fichiers sont dans le dossier de travail ; le script qui les a produits n'a pas été conservé.
