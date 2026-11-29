@@ -109,12 +109,21 @@ export const chomage = () => ({ bas: 0, central: 0, haut: 0 });
 
 export const mesuresRN = () => ({ prisons: prisons(), carteVitale: carteVitale(), chomage: chomage() });
 
+// RN 2027, places de prison au-delà de la loi : places · coût d'une place nette · part payée en 2027, en Md€ de 2027.
+export function prisons2027() {
+  const P = D.prisons2027;
+  const places = { bas: P.places - P.placesNettesPlan, haut: P.places };
+  const part = { bas: P.premiereAnnee.cp / P.premiereAnnee.coutTotal, haut: 1 / P.dureeAns };
+  const f = (n, p) => md(vers2027(n * P.coutPlaceNette * p, P.anneeCout));
+  return { bas: f(places.bas, part.bas), central: f((places.bas + places.haut) / 2, part.haut), haut: f(places.haut, part.haut) };
+}
+
 // Partis d'aujourd'hui (data/partis.js), 2027. Clé « <parti>:<texte>:<mesure> » ; financesPubliques : coût pour les finances
 // publiques ; md : son centre. RN, contre-budget 2027 (cbRn2027) : « carte vitale biométrique », technique non précisée ;
 // carteVitale() porte déjà les deux techniques en bornes (règles de rn-today-design-r1).
 export function lignesPartis() {
   const ligne = (mesure, x) => ({ cle: `RN:cbRn2027:${mesure}`, parti: "RN", texte: "cbRn2027", mesure, systeme: x, financesPubliques: x, md: x.central });
-  return [ligne("Carte Vitale biométrique", carteVitale())];
+  return [ligne("30 000 places de prison", prisons2027()), ligne("Carte Vitale biométrique", carteVitale())];
 }
 
 export const mesuresNFP = () => ({

@@ -2,6 +2,10 @@
 // Chaque valeur porte sa source dans SOURCES_RESIDUELS ; montaigne : chiffre de la synthèse ou des micro-chiffrages, Md€.
 
 export const SOURCES_RESIDUELS = {
+  ccomptesPrisons2025: {
+    titre: "Cour des comptes, audit flash, Le plan 15 000 places de prison : une ambition forte, une concrétisation laborieuse, décembre 2025, tableaux n° 3 p. 19, n° 5 p. 22 et n° 6 p. 23, p. 7 et 17-18",
+    url: "https://www.ccomptes.fr/sites/default/files/2025-12/20251217-Plan-15000-places-de-prison.pdf",
+  },
   senatLogement2027: {
     titre: "Sénat, rapport général n° 156 (2026-2027) sur le PLF 2027, tome III, annexe 5a, Cohésion des territoires (logement), 19 novembre 2026, p. 13, 24, 48 à 52, 58, 61, 64 à 69",
     url: "https://www.senat.fr/rap/l26-156-35-1/l26-156-35-11.pdf",
@@ -130,6 +134,14 @@ export const DONNEES = {
   },
   // Coûts totaux, M€ 2023 (igfIgasVitale2023), et durée de chaque scénario en années.
   carteVitale: { empreintes: { cout: 1200, annees: 5 }, faciale: { cout: 965, annees: 10 }, feuillesNonSecurisees: 129 },
+  // RN, contre-budget 2027 (cbRn2027) : « Construction de 30 000 places de prison » (règle G4 de rn-today-design-r1).
+  // Coût moyen d'une place nette livrée, 0,27 M€ (1 266 M€ pour 3 814 places nettes, 2025, € courants ; construction,
+  // terrains, études, indemnités de la crise des matériaux, hors loyers de PPP ; ccomptesPrisons2025, tableau n° 5).
+  // Plan 15 000 en loi : 15 471 places nettes (tableau n° 3, 2018). Deux lectures du texte : les 30 000 comprennent le plan
+  // (bas) ou s'y ajoutent (haut). Part payée en 2027 : construction « d'environ sept ans » (p. 17-18), 1/7 au centre et au
+  // haut ; au bas, le rythme constaté du plan 15 000 en première année, 94,2 M€ de CP en 2017 (tableau n° 6) sur 5,7 Md€
+  // de coût prévu (p. 7).
+  prisons2027: { places: 30000, placesNettesPlan: 15471, coutPlaceNette: 0.27, anneeCout: 2025, dureeAns: 7, premiereAnnee: { cp: 94.2, coutTotal: 5700 } },
 };
 
 // Chiffres Montaigne, Md€ par an. Les postes sans paramètre dans aucun texte du NFP gardent ce chiffre (docs/PHILOSOPHY.md).

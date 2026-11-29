@@ -296,4 +296,7 @@ export const EXPOST = [
   { modele: "residuels", partie: "RN", poste: "Carte Vitale biométrique", cle: "RN:cbRn2027:Carte Vitale biométrique", statut: "aucune",
     texte: "Même instrument que la ligne RN de 2024. Aucune évaluation ex post d'une carte d'assurance maladie biométrique (Texas Medicaid a abandonné l'obligation de lecteurs biométriques sans publier d'évaluation). Les fraudes évitées ne sont pas chiffrées : coût seul, d'après l'IGF et l'IGAS (2023, ex ante).",
     recherche: ["biometric health insurance card fraud reduction evaluation ex post smart card fingerprint", "carte Vitale biométrique évaluation fraude évitée IGF IGAS 2023"] },
+  { modele: "residuels", partie: "RN", poste: "30 000 places de prison", cle: "RN:cbRn2027:30 000 places de prison", statut: "aucune",
+    texte: "Coût de construction, sans réaction de comportement : aucune évaluation ex post à chercher pour le chiffre. Le coût par place et le rythme de dépense viennent du bilan de la Cour des comptes sur le plan 15 000 (décembre 2025).",
+    recherche: ["Cour des comptes plan 15 000 places de prison coût par place construite", "projet annuel de performances 2027 mission Justice programme 107 programme immobilier pénitentiaire crédits de paiement"] },
 ];

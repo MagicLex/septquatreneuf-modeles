@@ -609,7 +609,12 @@ test("RN 2027 (cbRn2027) : AME, RSA et carte Vitale sur les fonctions de 2024 ; 
   proche(a.central, -3.21141, 1e-9);
   // La ligne de 2024 ne bouge pas.
   proche(e.audiovisuel().central, 3.50952, 1e-9);
-  assert.deepEqual(residuels.lignesPartis().map((x) => x.financesPubliques), [residuels.carteVitale()]);
+  assert.deepEqual(residuels.lignesPartis().map((x) => x.financesPubliques), [residuels.prisons2027(), residuels.carteVitale()]);
+  // Prisons (G4) : 0,27 M€ la place nette (Cour, 2025) ; 14 529 ou 30 000 places ; 94,2 / 5 700 au bas, 1/7 au centre et au haut.
+  const p = residuels.prisons2027();
+  proche(p.bas, 0.068, 0.0005);
+  proche(p.central, 0.9, 0.0005);
+  proche(p.haut, 1.213, 0.0005);
 });
 
 test("économies RN : entrées citées (Drees 12 218, Cnaf 15,6 %, AME 1 340 et 1 137,3, hôpital 61,5 %, audiovisuel hors France Médias Monde 3 509,52)", async () => {
