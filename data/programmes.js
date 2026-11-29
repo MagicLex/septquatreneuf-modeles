@@ -21,6 +21,7 @@ import { MONTAIGNE as MONTAIGNE_FP } from "./fonctionpublique.js";
 const dixiemes = (x) => Math.round(x * 10) / 10;
 
 import { COFOG_2024 } from "./themes.js";
+import { APU } from "./apu-series.js";
 
 import { mesures as mesuresRetraites } from "../models/retraites.js";
 import { DONNEES as DONNEES_RETRAITES } from "./retraites.js";
@@ -88,6 +89,10 @@ export const SOURCES = {
   inseeDep: {
     titre: "Insee Première n° 2093, février 2026 : dépenses publiques par fonction en 2024",
     url: "https://www.insee.fr/fr/statistiques/8735252",
+  },
+  insee3201: {
+    titre: `Insee, comptes nationaux annuels base 2020, tableau 3.201, dépenses et recettes des administrations publiques, téléchargé le ${APU.telecharge}`,
+    url: APU.page,
   },
   inseeAPU: {
     titre: "Insee, dépenses et recettes publiques en % du PIB, 2024 : 57,0 % et 51,2 %",
@@ -265,7 +270,11 @@ export const SOURCES = {
 
 export const FRANCE = {
   population: 69_082_000,
-  depensesPubliquesMd: 1672,
+  populationAu: "1er janvier 2026",
+  // Année des postes par fonction (COFOG) : la dépense et la recette de la même année, une seule année par comparaison.
+  annee: COFOG_2024.annee,
+  depensesPubliquesMd: APU.depenses[COFOG_2024.annee],
+  recettesPubliquesMd: APU.recettes[COFOG_2024.annee],
   depensesPctPib: 57.0,
   recettesPctPib: 51.2,
   // Dépenses publiques 2024 par fonction COFOG, Md€, Insee tableau 3.301 (data/themes.js).

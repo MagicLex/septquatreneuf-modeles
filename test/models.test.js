@@ -137,14 +137,26 @@ test("Monte-Carlo : un horizon absent de Mésange est refusé", () => {
   assert.throws(() => mc.simuler(PROGRAMMES, { horizon: 4 }), /horizon 4/);
 });
 
-test("budget à 1 000 € : fonctions Insee 2024, recettes 898 €", async () => {
+test("budget à 1 000 € : fonctions Insee 2024, recettes 899 € calculées en Md€ (tableau 3.201)", async () => {
   const b = await import("../models/budget.js");
   const p = b.parts(5);
   assert.equal(p.length, 6);
   proche(p.reduce((s, x) => s + x.euros, 0), 1000, 1e-9);
   proche(p[0].euros, 414.54, 0.01);
-  proche(b.recettes(), 898.2, 0.1);
+  proche(b.recettes(), 898.9, 0.05);
   proche(b.versMois(71), 42.5, 0.1);
+});
+
+test("recettes pour 1 000 € : série Insee 3.201 de 1995 à 2025, même valeur que le budget pour son année", async () => {
+  const b = await import("../models/budget.js");
+  const { FRANCE } = await import("../data/programmes.js");
+  const s = b.recettesParAn();
+  assert.equal(s[0].annee, 1995);
+  assert.equal(s.at(-1).annee, 2025);
+  assert.equal(s.length, 31);
+  proche(s[0].euros, 908.7, 0.05);
+  proche(s.at(-1).euros, 911.6, 0.05);
+  proche(s.find((x) => x.annee === FRANCE.annee).euros, b.recettes(), 1e-9);
 });
 
 test("point d'indice : +1 % coûte 2,171 Md€ en 2023 (fiche d'impact), versants compris", () => {

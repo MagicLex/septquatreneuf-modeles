@@ -1,9 +1,10 @@
 // Modèle 5 : la France ramenée à un budget de 1 000 € de dépenses par mois.
-// Chaque fonction garde sa part réelle de la dépense publique 2024. Les recettes
-// gardent leur rapport aux dépenses (51,2 % contre 57,0 % du PIB).
+// Chaque fonction garde sa part réelle de la dépense publique de l'année COFOG. Les recettes
+// gardent leur rapport aux dépenses de la même année, en Md€ (Insee, tableau 3.201).
 
 import { FRANCE } from "../data/programmes.js";
 import { COFOG_2024, THEMES, TRANSVERSAUX, DEPENSES_FISCALES } from "../data/themes.js";
+import { APU } from "../data/apu-series.js";
 
 export const SUR = 1000;
 
@@ -20,7 +21,15 @@ export function parts(garder = 5, f = FRANCE) {
 }
 
 export function recettes(f = FRANCE) {
-  return (f.recettesPctPib / f.depensesPctPib) * SUR;
+  return (f.recettesPubliquesMd / f.depensesPubliquesMd) * SUR;
+}
+
+// Première année des tableaux COFOG de l'Insee en base 2020 (3.301) : la série des recettes part de là.
+export const DEBUT_SERIE = 1995;
+
+// Recettes pour 1 000 € de dépense publique, chaque année de DEBUT_SERIE à la dernière publiée.
+export function recettesParAn(debut = DEBUT_SERIE, a = APU) {
+  return Object.keys(a.depenses).map(Number).filter((an) => an >= debut).map((an) => ({ annee: an, depensesMd: a.depenses[an], recettesMd: a.recettes[an], euros: (a.recettes[an] / a.depenses[an]) * SUR }));
 }
 
 // Milliards par an → euros par mois sur le budget de 1 000 €.
