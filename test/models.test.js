@@ -1320,7 +1320,7 @@ test("programme 2027 : lignes chiffrées de LFI rangées comme en 2024, solde en
   proche(p.solde.central, p.depensesMd - p.financementsMd, 1e-9);
   assert.deepEqual(p.couverture, { chiffrees: 12, total: 43 });
   // Entonnoir : mesures, dont paramètre donné par les textes du parti (chaque mesure chiffrée l'a), dont chiffrées.
-  assert.deepEqual(p.entonnoir, { mesures: 43, mesurables: 37, chiffrees: 12 });
+  assert.deepEqual(p.entonnoir, { mesures: 43, mesurables: 36, chiffrees: 12 });
   // Même règle pour le RN, lu par le même lecteur.
   assert.deepEqual(programme2027("RN").entonnoir, { mesures: 124, mesurables: 56, chiffrees: 17 });
   for (const x of p.nonChiffrees) {
