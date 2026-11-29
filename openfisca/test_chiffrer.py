@@ -273,6 +273,59 @@ def test_tva_taux_reduit_modem_egale_la_perte_rn_fois_34_sur_55():
     assert zero["bas"] == 0 and zero["haut"] == 0
 
 
+def test_successions_rn_immobilier_bornes_de_la_part_immobiliere():
+    """No real estate gives current law (cost 0). All real estate, exemption per heir, equals an allowance raised by
+    the exemption in the June 2024 droits()."""
+    e = _entrees()
+    rev, s = e["revalorisation"], e["successions"]
+    r = e["partis"]["rn"]["successionsImmobilier"]
+    zero = chiffrer.successions_rn_immobilier(e, rev, part=lambda x: 0.0)
+    assert abs(zero["bas"]) < 1e-12 and abs(zero["haut"]) < 1e-12
+    tout = chiffrer.successions_rn_immobilier(e, rev, part=lambda x: 1.0)["haut"]
+    portage = s["successions2024"] / s["droitsTotal2018"] * rev["prix2025"] * rev["prix2026"] * rev["prix2027"] / 1e9
+    attendu = []
+    for alpha in chiffrer.indices_pareto(s).values():
+        points, heritiers = chiffrer.heritages(s, alpha)
+        actuel = chiffrer.droits(points, heritiers, s["abattement"], s["baremeActuel"])
+        k = s["droitsEnfants2018"] / actuel * portage
+        attendu.append(k * (actuel - chiffrer.droits(points, heritiers, s["abattement"] + r["exoneration"], s["baremeActuel"])))
+    assert abs(tout - max(attendu)) < 1e-9
+
+
+def test_part_immobilier_suit_les_bandes_insee():
+    bandes = _entrees()["partis"]["rn"]["successionsImmobilier"]["partImmobilier"]["bandes"]
+    for w, rp, aut in bandes:
+        assert abs(chiffrer.part_immobilier(bandes, w) - (rp + aut) / 100) < 1e-12
+    assert chiffrer.part_immobilier(bandes, 1e9) == (bandes[-1][1] + bandes[-1][2]) / 100
+
+
+def test_ir_moins_30_plafond_entre_zero_et_sans_plafond():
+    """A ceiling above every bracket gives the June 2024 line; a zero ceiling gives 0."""
+    e = _entrees()
+    sans = chiffrer.ir_moins_30(e)
+    e["partis"]["rn"]["irMoins30"]["plafondSmic"] = 1e6
+    haut = chiffrer.ir_moins_30_plafond(e)
+    assert abs(haut["bas"] - sans["bas"]) < 1e-9 and abs(haut["haut"] - sans["haut"]) < 1e-9
+    e["partis"]["rn"]["irMoins30"]["plafondSmic"] = 0
+    nul = chiffrer.ir_moins_30_plafond(e)
+    assert nul["bas"] == 0 and nul["haut"] == 0
+
+
+def test_smic_2023_brut_au_taux_legal():
+    """January 2023: 11,27 € an hour (décret n° 2022-1608) over 151,67 hours; May: 11,52 €."""
+    p = chiffrer.TBS.parameters.marche_travail.salaire_minimum.smic
+    assert float(p.smic_b_horaire("2023-01-01")) == 11.27 and float(p.smic_b_horaire("2023-05-01")) == 11.52
+    assert 12 * 11.27 * 151.67 * 0.7 < chiffrer.smic_imposable_annuel("2023") < 12 * 11.52 * 151.67
+
+
+def test_soignants_cumul_reproduit_les_medecins_de_juin_2024():
+    """The June 2024 doctors' count and mean BNC through the new arguments give the June 2024 figure."""
+    e = _entrees()
+    rev, m = e["revalorisation"], e["medecinsCumul"]
+    a, b = chiffrer.medecins_cumul(e, rev), chiffrer.medecins_cumul(e, rev, m["nombre"], m["bncMoyen"] * rev["prix2025"])
+    assert a == b
+
+
 def test_lignes_partis_portent_une_mesure_ou_une_raison():
     e = _entrees()
     sortie = (chiffrer.RACINE / "data" / "fiscalite.js").read_text()

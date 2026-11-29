@@ -202,9 +202,10 @@ def ir_moins_30(e):
 # Doctors in cumul emploi-retraite (RN): IR with and without their average BNC, on top of their average pension.
 # One declarant (high bound) or a couple whose spouse has no income (low bound); incomes brought to 2025 by prices.
 
-def medecins_cumul(e, rev):
+def medecins_cumul(e, rev, nombre=None, bnc=None):
     m = e["medecinsCumul"]
-    bnc = m["bncMoyen"] * rev["prix2025"]
+    nombre = m["nombre"] if nombre is None else nombre
+    bnc = m["bncMoyen"] * rev["prix2025"] if bnc is None else bnc
     retraite = m["retraiteMoyenne"] / rev["prix2026"]
     naissance = f"{int(AN) - m['age']}-01-01"
 
@@ -223,7 +224,7 @@ def medecins_cumul(e, rev):
         return -float(SimulationBuilder().build_from_entities(TBS, case).calculate("impot_revenu_restant_a_payer", AN)[0])
 
     parMedecin = {couple: ir(couple, True) - ir(couple, False) for couple in (False, True)}
-    md = {couple: m["nombre"] * x / 1e9 for couple, x in parMedecin.items()}
+    md = {couple: nombre * x / 1e9 for couple, x in parMedecin.items()}
     return {"bas": md[True], "haut": md[False], "parMedecinSeul": parMedecin[False], "parMedecinCouple": parMedecin[True]}
 
 
@@ -766,6 +767,82 @@ def ir_gel_modem(e):
     return ir_reforme(e, lambda n: bareme_ir([x / g for x in seuils], taux), comportement=False)
 
 
+# RN on cbRn2027 (design costing-taxes-partis r4).
+
+def part_immobilier(bandes, x):
+    """Share of real estate in gross wealth at wealth x: linear between the Insee band means, flat beyond them."""
+    pts = [(w, (rp + aut) / 100) for w, rp, aut in bandes]
+    if x <= pts[0][0]:
+        return pts[0][1]
+    for (w0, s0), (w1, s1) in zip(pts, pts[1:]):
+        if x <= w1:
+            return s0 + (s1 - s0) * (x - w0) / (w1 - w0)
+    return pts[-1][1]
+
+
+def successions_rn_immobilier(e, rev, part=None):
+    """Real estate up to the exemption leaves the base of each direct-line inheritance, on top of the allowance.
+    High: the exemption per heir. Low: per estate, shared by `heritiersParSuccession` heirs. June 2024 distribution,
+    calibration and Pareto draws."""
+    s, r = e["successions"], e["partis"]["rn"]["successionsImmobilier"]
+    part = part or (lambda x: part_immobilier(r["partImmobilier"]["bandes"], x))
+    portage = s["successions2024"] / s["droitsTotal2018"] * rev["prix2025"] * rev["prix2026"] * rev["prix2027"] / 1e9
+    def droits_exo(points, heritiers, plafond):
+        return heritiers * sum(w * bareme_progressif(max(x - s["abattement"] - min(plafond, part(x) * x), 0.0), s["baremeActuel"])
+                               for x, w in points)
+    couts = {"heritier": [], "succession": []}
+    for alpha in indices_pareto(s).values():
+        points, heritiers = heritages(s, alpha)
+        actuel = droits(points, heritiers, s["abattement"], s["baremeActuel"])
+        k = s["droitsEnfants2018"] / actuel * portage
+        couts["heritier"].append(k * (actuel - droits_exo(points, heritiers, r["exoneration"])))
+        couts["succession"].append(k * (actuel - droits_exo(points, heritiers, r["exoneration"] / r["heritiersParSuccession"])))
+    return {"bas": min(couts["succession"]), "haut": max(couts["heritier"])}
+
+
+def smic_imposable_annuel(an):
+    """Net taxable pay of a full-time employee at the Smic over the year, from OpenFisca's legal Smic by month."""
+    p = TBS.parameters.marche_travail.salaire_minimum.smic
+    total = 0.0
+    for i in range(1, 13):
+        mois = f"{an}-{i:02d}"
+        brut = float(p.smic_b_horaire(f"{mois}-01")) * float(p.nb_heures_travail_mensuel(f"{mois}-01"))
+        individu = {"salaire_de_base": {mois: brut}, "categorie_salarie": {mois: "prive_non_cadre"},
+                    "effectif_entreprise": {mois: 250}, "contrat_de_travail": {mois: "temps_plein"}}
+        total += float(simuler(TBS, individu).calculate("salaire_imposable", mois)[0])
+    return total
+
+
+def ir_moins_30_plafond(e):
+    """RN young workers « jusqu'à 4 SMIC », on the ERFS 2023 brackets of ir_moins_30, rules for 2023 incomes.
+    Low reading: only foyers at or below the ceiling per declarant are exempt. High reading: the first 4 Smic
+    of every declarant are exempt. One declarant or a couple, as in ir_moins_30."""
+    m = e["moinsDe30"]
+    an = str(m["annee"])
+    plafond = e["partis"]["rn"]["irMoins30"]["plafondSmic"] * smic_imposable_annuel(an)
+    naissance = f"{int(an) - 25}-01-01"
+    resultats = []
+    for couple in (False, True):
+        n = 2 if couple else 1
+        ir = lambda x: ir_foyer(TBS, x, couple=couple, naissance=naissance, an=an)
+        sous = sum(m["menages"] * t["partMenages"] * ir(t["revenuDeclare"]) for t in m["tranches"] if t["revenuDeclare"] <= n * plafond)
+        tranche = sum(m["menages"] * t["partMenages"] * (ir(t["revenuDeclare"]) - ir(max(t["revenuDeclare"] - n * plafond, 0.0)))
+                      for t in m["tranches"])
+        resultats += [sous / 1e9, tranche / 1e9]
+    return {"bas": min(resultats), "haut": max(resultats), "plafond": plafond}
+
+
+def soignants_cumul(e, rev):
+    """RN care staff in cumul (I-661): general practitioners and nurses, each with its own count and mean income,
+    on the June 2024 doctors' cases. The GPs' BNC is the doctors' DSS mean times the CARMF GP to all-doctors ratio."""
+    c = e["partis"]["rn"]["soignantsCumul"]
+    bnc_mg = e["medecinsCumul"]["bncMoyen"] * rev["prix2025"] * c["bncGeneralistes2022"] / c["bncMedecins2022"]
+    bnc_inf = 12 * c["revenuMensuelInfirmiers2022"] * c["prix2023"] * rev["prix2024"] * rev["prix2025"]
+    mg = medecins_cumul(e, rev, c["generalistes"], bnc_mg)
+    inf = medecins_cumul(e, rev, c["infirmiers"], bnc_inf)
+    return {"bas": mg["bas"] + inf["bas"], "haut": mg["haut"] + inf["haut"], "bncGeneralistes": bnc_mg, "bncInfirmiers": bnc_inf}
+
+
 def cvae_ecologistes(e, rev):
     """Écologistes: the CVAE restored at its full level before the 2023 phase-out (PLF 2023 evaluation, gross,
     carried by prices) against the 2025 and 2027 yields. No corporate tax term in the range (r7)."""
@@ -803,6 +880,8 @@ def main():
     cp = csg_progressive(e, sc["alpha"])
     ess = tva_essentiels(e, rev)
     med = medecins_cumul(e, rev)
+    rn30 = ir_moins_30_plafond(e)
+    soin = soignants_cumul(e, rev)
     P = e["partis"]
     sp = successions_partis(e, rev)
     aah_lfi = aah_cible(e, rev, P["lfi"]["aahCible"])
@@ -868,6 +947,12 @@ def main():
             "ecologistesAah": aahs(aah_eco),
             "modemIrGel": borne({k: v * prix for k, v in gel.items()}),
             "modemTvaTauxReduit": borne(tva_taux_reduit_modem(e, rev)),
+            "rnTvaEssentiels": {k: round(v, 2) for k, v in ess["siEnVigueur"].items()},
+            "rnIrMoins30": {**borne({k: rn30[k] * rev["prix2024"] * rev["prix2025"] * prix for k in ("bas", "haut")}),
+                            "plafond2023": round(rn30["plafond"])},
+            "rnSuccessionsImmobilier": borne(successions_rn_immobilier(e, rev)),
+            "rnSoignantsCumul": {**borne({k: soin[k] * prix for k in ("bas", "haut")}),
+                                 "bncGeneralistes": round(soin["bncGeneralistes"]), "bncInfirmiers": round(soin["bncInfirmiers"])},
         },
     }
     js = lambda d: json.dumps(d, ensure_ascii=False, indent=2)

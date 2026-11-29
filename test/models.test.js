@@ -1268,6 +1268,11 @@ test("fraude fiscale : écart de TVA de la Commission rebâti, et bilan 2025 du 
   proche(z.encaisse, CONTROLE.bilan2025.encaisse, 0.001);
 });
 
+test("programme 2027 : chaque ligne fiscale hors modèle a un libellé", async () => {
+  const { LIBELLES_FISCAUX_HORS } = await import("../data/lignes2027.js");
+  for (const l of ENTREES_FISC.partis.lignes.filter((l) => l.hors)) assert.ok(LIBELLES_FISCAUX_HORS[l.cle.split(":")[2]], l.cle);
+});
+
 test("programme 2027 : chaque ligne fiscale chiffrée a un instrument Mésange, pour chaque parti", async () => {
   const { programme2027 } = await import("../models/programme2027.js");
   const partis = [...new Set(ENTREES_FISC.partis.lignes.filter((l) => l.mesure).map((l) => l.cle.split(":")[0]))];

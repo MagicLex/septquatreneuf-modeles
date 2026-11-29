@@ -250,6 +250,29 @@ export const FISCALITE = {
       "bas": 2.65,
       "central": 4.3,
       "haut": 5.96
+    },
+    "rnTvaEssentiels": {
+      "bas": 4.2,
+      "central": 5.75,
+      "haut": 13.16
+    },
+    "rnIrMoins30": {
+      "bas": 2.45,
+      "central": 5.0,
+      "haut": 7.54,
+      "plafond2023": 68281
+    },
+    "rnSuccessionsImmobilier": {
+      "bas": 4.2,
+      "central": 5.13,
+      "haut": 6.06
+    },
+    "rnSoignantsCumul": {
+      "bas": 0.11,
+      "central": 0.13,
+      "haut": 0.15,
+      "bncGeneralistes": 60467,
+      "bncInfirmiers": 53376
     }
   }
 };
@@ -421,7 +444,7 @@ export const ENTREES = {
       "url": "https://www.carmf.fr/page.php?page=chiffrescles/stats/2025/med_cumul.htm"
     },
     "an476": {
-      "titre": "Assemblée nationale, rapport n° 476 sur la proposition de loi n° 263 (RN), 23 octobre 2024, p. 15 : BNC moyen de 64 000 € des médecins libéraux en cumul emploi-retraite en 2024, selon la DSS",
+      "titre": "Assemblée nationale, rapport n° 476 sur la proposition de loi n° 263 (RN), 23 octobre 2024, p. 15 : BNC moyen de 64 000 € des médecins libéraux en cumul emploi-retraite en 2024, selon la DSS ; p. 18 : 683 infirmiers libéraux en cumul emploi-retraite en 2023, selon la DSS",
       "url": "https://www.assemblee-nationale.fr/dyn/17/rapports/cion_fin/l17b0476_rapport-fond"
     },
     "lfiI2359": {
@@ -607,6 +630,54 @@ export const ENTREES = {
     "lfi1433": {
       "titre": "Amendement n° 1433, PLF 2026 (nouvelle lecture), groupe La France insoumise, 9 janvier 2026 : barème de l'impôt sur le revenu à 14 tranches, de 5 % à 70 %",
       "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/2247/AN/1433.pdf"
+    },
+    "cbRn2027": {
+      "titre": "Groupe Rassemblement national, contre-budget 2027 (base PLF / PLFSS 2027), dossier, « Travaux parlementaires octobre 2026 », pages 4, 6 et 12 du PDF",
+      "url": "https://back.deputes-rn.fr/wp-content/uploads/2026/10/GRN-CONTRE-BUDGET-2027-DOSSIER.pdf"
+    },
+    "rnI662": {
+      "titre": "Assemblée nationale, amendement I-662, PLF 2027 (n° 3210), groupe RN, 8 octobre 2026 (rejeté) : condition de cinq ans de la demi-part supprimée (art. 195-1 a, b, e CGI)",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/662.pdf"
+    },
+    "rnI635": {
+      "titre": "Assemblée nationale, amendement I-635, PLF 2027 (n° 3210), Mme Le Pen et le groupe RN, 8 octobre 2026 (rejeté) : TVA à 5,5 % sur le gaz, l'électricité, le fioul et les carburants",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/635.pdf"
+    },
+    "rnI672": {
+      "titre": "Assemblée nationale, amendement I-672, PLF 2027 (n° 3210), groupe RN, 8 octobre 2026 (rejeté) : CVAE supprimée à compter du 1er janvier 2027",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/672.pdf"
+    },
+    "rnI1475": {
+      "titre": "Assemblée nationale, amendement I-1475, PLF 2027 (n° 3210), groupe RN, 9 octobre 2026 (rejeté) : exonération Dutreil portée de 75 % à 100 %",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/1475.pdf"
+    },
+    "rnI661": {
+      "titre": "Assemblée nationale, amendement I-661, PLF 2027 (n° 3210), groupe RN, 8 octobre 2026 (rejeté) : revenus libéraux des médecins généralistes et des infirmiers en cumul emploi-retraite exonérés d'impôt sur le revenu",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3210A/AN/661.pdf"
+    },
+    "rnCF16": {
+      "titre": "Assemblée nationale, amendement CF16 à la proposition de loi n° 3374, commission des finances, Mme Roy et des députés du groupe RN, 20 novembre 2026 (rejeté) : 300 000 € de biens immobiliers retirés de l'assiette des droits de succession, en plus de l'abattement de 100 000 €",
+      "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/3374/CION_FIN/CF16.pdf"
+    },
+    "rnPpl1626": {
+      "titre": "Assemblée nationale, proposition de loi n° 1626, Mme Parmentier et le groupe RN, 24 juin 2025 : TVA à 0 % sur l'alimentation et l'hygiène des bébés, rappel du panier de 100 produits de première nécessité",
+      "url": "https://www.assemblee-nationale.fr/17/pdf/propositions/pion1626.pdf"
+    },
+    "inseeHvp2024": {
+      "titre": "Insee Résultats, Patrimoine et endettement des ménages en 2024 (enquête Histoire de vie et Patrimoine 2023-2024), 26 février 2026 : montant de patrimoine brut moyen et décomposition par dixième de patrimoine brut (fichier hvp_mtpatbrut_composante_det, feuille PATBRUT)",
+      "url": "https://www.insee.fr/fr/statistiques/fichier/8736842/hvp_mtpatbrut_composante_det.xlsx"
+    },
+    "carmfCumul2024": {
+      "titre": "CARMF, Chiffres clés 2024, Médecins en cumul retraite / activité libérale : BNC 2022 des médecins conventionnés en cumul, médecine générale 64 780 € (4 932 médecins), ensemble 69 182 € (10 967 médecins)",
+      "url": "https://www.carmf.fr/page.php?page=chiffrescles/stats/2024/med_cumul.htm"
+    },
+    "inseeEri2025": {
+      "titre": "Insee Références, Emploi et revenus des indépendants, édition 2025, fiche 2.8, tableau 2 : revenu d'activité mensuel moyen des infirmiers et sages-femmes non salariés en 2022, 4 120 €",
+      "url": "https://www.insee.fr/fr/statistiques/fichier/8376581/ERI2025-F22.pdf"
+    },
+    "inseeIpc2023": {
+      "titre": "Insee, Informations rapides n° 7, 12 janvier 2024 : prix à la consommation, +4,9 % en moyenne annuelle en 2023",
+      "url": "https://www.insee.fr/en/statistiques/7750175"
     }
   },
   "ir2025": {
@@ -2006,7 +2077,7 @@ export const ENTREES = {
     "infirmiers2023": 683
   },
   "partis": {
-    "source": "lfiAvc2026Economie, lfiAvc2026Secu, psProjet2026, ppl3252, ecoProg2026, ecoI54, ecoICF178, renAttalStabilite, modem2027, senat156Plf2027, inseeIp2117",
+    "source": "lfiAvc2026Economie, lfiAvc2026Secu, psProjet2026, ppl3252, ecoProg2026, ecoI54, ecoICF178, renAttalStabilite, modem2027, senat156Plf2027, inseeIp2117, cbRn2027, rnI662, rnI635, rnI672, rnI1475, rnI661, rnCF16, rnPpl1626, inseeHvp2024, carmfCumul2024, inseeEri2025, inseeIpc2023",
     "lfi": {
       "successionsAbattement": 150000,
       "aahCible": 1700,
@@ -2373,11 +2444,197 @@ export const ENTREES = {
       {
         "cle": "MoDem:modem2027:tvaTauxReduitAutres",
         "hors": "le reste de l'assiette à 5,5 % (livres, billets de cinéma, travaux de rénovation énergétique, logement social, cantines, équipements pour personnes handicapées, réseaux de chaleur) n'est mesuré par aucune donnée du modèle"
+      },
+      {
+        "cle": "RN:cbRn2027:part2eEnfant",
+        "poste": "Part fiscale pleine dès le 2e enfant",
+        "mesure": "part2eEnfant",
+        "rang": 1,
+        "source": "cbRn2027"
+      },
+      {
+        "cle": "RN:cbRn2027:demiPartVeuves",
+        "poste": "Demi-part des veuves et veufs généralisée",
+        "mesure": "demiPartVeuves",
+        "rang": 1,
+        "source": "cbRn2027"
+      },
+      {
+        "cle": "RN:cbRn2027:afFrancais",
+        "poste": "Allocations familiales réservées aux foyers dont un parent est français",
+        "mesure": "afFrancais",
+        "rang": 1,
+        "source": "cbRn2027"
+      },
+      {
+        "cle": "RN:cbRn2027:cvae",
+        "poste": "Suppression de la CVAE au 1er janvier 2027",
+        "mesure": "cvae",
+        "rang": 1,
+        "source": "cbRn2027"
+      },
+      {
+        "cle": "RN:cbRn2027:dutreil",
+        "poste": "Pacte Dutreil exonéré à 100 %",
+        "mesure": "dutreil",
+        "rang": 1,
+        "source": "cbRn2027"
+      },
+      {
+        "cle": "RN:cbRn2027:tvaEnergie",
+        "poste": "TVA à 5,5 % sur le gaz, l'électricité, les carburants et le fioul",
+        "mesure": "tvaEnergie",
+        "rang": 1,
+        "source": "cbRn2027"
+      },
+      {
+        "cle": "RN:cbRn2027:tvaEssentiels",
+        "poste": "TVA à 0 % sur 100 produits de première nécessité",
+        "mesure": "rnTvaEssentiels",
+        "rang": 1,
+        "source": "cbRn2027"
+      },
+      {
+        "cle": "RN:cbRn2027:irMoins30",
+        "poste": "Jeunes actifs de moins de 30 ans exonérés d'impôt sur le revenu jusqu'à 4 Smic",
+        "mesure": "rnIrMoins30",
+        "rang": 1,
+        "source": "cbRn2027"
+      },
+      {
+        "cle": "RN:cbRn2027:aah",
+        "poste": "AAH au-dessus du seuil de pauvreté",
+        "mesure": "psAah",
+        "rang": 1,
+        "source": "cbRn2027"
+      },
+      {
+        "cle": "RN:cbRn2027:successionsImmobilier",
+        "poste": "Successions : immobilier exonéré jusqu'à 300 000 €",
+        "mesure": "rnSuccessionsImmobilier",
+        "rang": 1,
+        "source": "cbRn2027"
+      },
+      {
+        "cle": "RN:cbRn2027:soignantsCumul",
+        "poste": "Médecins généralistes et infirmiers en cumul emploi-retraite exonérés d'impôt sur le revenu",
+        "mesure": "rnSoignantsCumul",
+        "rang": 1,
+        "source": "cbRn2027"
+      },
+      {
+        "cle": "RN:cbRn2027:donations",
+        "hors": "aucun modèle ne chiffre les donations ; l'abattement de 100 000 € tous les 10 ans des grands-parents n'est pas chiffré"
+      },
+      {
+        "cle": "RN:cbRn2027:tvaBois",
+        "hors": "aucune donnée du modèle ne mesure l'assiette de la TVA sur le bois de chauffage"
       }
     ],
     "montaigne": {
       "verifie": "29 novembre 2026",
       "source": "septquatreneuf-0e, MONTAIGNE-2027.md : aucune publication 2027 de l'Institut Montaigne ne chiffre une mesure de ces partis"
+    },
+    "rn": {
+      "successionsImmobilier": {
+        "exoneration": 300000,
+        "heritiersParSuccession": 2,
+        "source": "rnCF16",
+        "extrait": "300 000 € de biens immobiliers soient retirés de l’assiette des droits, en plus de l’abattement de 100 000 € dont bénéficie chaque enfant.",
+        "partImmobilier": {
+          "source": "inseeHvp2024",
+          "colonnes": [
+            "patrimoine brut moyen",
+            "résidence principale %",
+            "autres actifs immobiliers %"
+          ],
+          "bandes": [
+            [
+              2700,
+              0,
+              0
+            ],
+            [
+              10500,
+              0,
+              0.6
+            ],
+            [
+              26600,
+              0.9,
+              0.9
+            ],
+            [
+              69100,
+              20.8,
+              5.8
+            ],
+            [
+              160900,
+              60.2,
+              6.8
+            ],
+            [
+              243500,
+              69,
+              5.9
+            ],
+            [
+              327800,
+              68.7,
+              6.3
+            ],
+            [
+              447200,
+              62.1,
+              10.4
+            ],
+            [
+              664100,
+              52.4,
+              16.9
+            ],
+            [
+              1029400,
+              46.1,
+              22.4
+            ],
+            [
+              1763700,
+              33.8,
+              24
+            ],
+            [
+              5745200,
+              16.8,
+              17.3
+            ]
+          ]
+        }
+      },
+      "irMoins30": {
+        "plafondSmic": 4,
+        "source": "cbRn2027",
+        "extrait": "Exonérer d'IR tous les jeunes actifs jusqu'à 30 ans jusqu'à 4 SMIC"
+      },
+      "soignantsCumul": {
+        "source": "rnI661",
+        "generalistes": 6695,
+        "sourceGeneralistes": "carmfCumul2026",
+        "bncGeneralistes2022": 64780,
+        "bncMedecins2022": 69182,
+        "sourceBnc2022": "carmfCumul2024",
+        "infirmiers": 683,
+        "sourceInfirmiers": "an476",
+        "revenuMensuelInfirmiers2022": 4120,
+        "sourceRevenuInfirmiers": "inseeEri2025",
+        "prix2023": 1.049,
+        "sourcePrix2023": "inseeIpc2023"
+      },
+      "tvaEssentiels": {
+        "source": "rnPpl1626",
+        "liste": "rnAmdt16"
+      }
     }
   }
 };
