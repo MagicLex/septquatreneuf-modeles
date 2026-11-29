@@ -12,6 +12,7 @@ import * as smic from "../models/smic.js";
 import { ENTREES as ENTREES_FISC } from "../data/fiscalite.js";
 import { DONNEES as DONNEES_RETRAITES } from "../data/retraites.js";
 import * as fp from "../models/fonctionpublique.js";
+import * as residuels from "../models/residuels.js";
 
 const { RN, NFP } = PROGRAMMES;
 const proche = (a, b, tol = 0.05) => assert.ok(Math.abs(a - b) <= tol, `${a} ≠ ${b}`);
@@ -37,7 +38,7 @@ test("multiplicateur unique 1,2 / 0,4 / 45 % : RN 18,3", () => {
 test("mêmes hypothèses 1,3 / 0,9 / 39 % : RN 22,5, NFP 66,0", () => {
   const h = { mult: 1.3, multNeg: 0.9, retour: 0.39 };
   proche(simuler(RN, h).deficit, 22.50, 0.005);
-  proche(simuler(NFP, h).deficit, 66.05, 0.005);
+  proche(simuler(NFP, h).deficit, 66.04, 0.005);
 });
 
 test("le multiplicateur neutre annule bien le déficit", () => {
@@ -117,7 +118,7 @@ test("Monte-Carlo : déterministe, bornes cohérentes", () => {
 test("Monte-Carlo à 3 ans, graine 749 : RN 20,2, NFP 55,6, P(RN < NFP) = 1", () => {
   const r = mc.simuler(PROGRAMMES);
   proche(r.RN.mediane, 20.21, 0.01);
-  proche(r.NFP.mediane, 55.65, 0.01);
+  proche(r.NFP.mediane, 55.68, 0.01);
   assert.equal(r.comparaison.probAInferieur, 1);
 });
 
@@ -198,12 +199,34 @@ test("coûts unitaires 2027 : enseignant 77 222 € et 82 022 €, +1 % enseigna
   proche(fp.dixMilleSoignants(), 0.521, 0.001);
 });
 
-test("résidus R1 : RN Autres mesures 32,3 moins 3,7, 3,4 et 1, immigration 8 moins 3,8, 2,6 et 1,2, autres économies 4,4 moins 3,6 et 0,7 ; NFP 29 moins ses postes immigration", () => {
+test("résidus R1 : RN Autres mesures 32,3 moins 3,7, 3,4 et 1, immigration 8 moins 3,8, 2,6 et 1,2, autres économies 4,4 moins 3,6 et 0,7 ; NFP sans reste, ses postes Montaigne font 29 à 0,02 près", () => {
   assert.equal(RN.depenses.find((x) => x.residuel).md, 24.2);
   const residus = RN.financements.filter((x) => x.residuel);
   assert.deepEqual(residus.map((x) => [x.poste, x.md]), [["Restrictions liées à l'immigration", 0.4], ["Autres économies", 0.1]]);
-  // R1 : le reste NFP retire le chiffre Montaigne de chaque poste immigration sorti, chiffré par 749 ou non.
-  proche(NFP.depenses.find((x) => x.residuel).md + NFP.depenses.filter((x) => x.immigration).reduce((s, x) => s + (x.mdMontaigne ?? x.md), 0), 29, 1e-9);
+  assert.equal(NFP.depenses.filter((x) => x.residuel).length, 0);
+  const listeMontaigne = NFP.depenses.filter((x) => x.immigration || x.modele === "residuels" || x.source === "montaigneNFPmicro");
+  // Écart : arrondis de la liste (28,99) et la ligne transports, 1,2 dans la liste, 0,49 + 0,70 dans sa méthode.
+  proche(listeMontaigne.reduce((s, x) => s + (x.mdMontaigne ?? x.md), 0), 29, 0.02);
+});
+
+test("restes NFP 2027 : APL 1,63, logements 1,74 (1,41 à 2,62), PTZ 0,75 (0,04 à 1,21), RLS 0,88, VSS 2,04 (à 2,53), TVA transports 0,89, musées 0,34 Md€", () => {
+  const R = residuels.mesuresNFP();
+  const pins = { apl: [1.635, 1.635, 1.668], logements: [1.409, 1.736, 2.618], ptz: [0.038, 0.746, 1.209], rls: [0.882, 0.882, 1.13], vss: [2.038, 2.038, 2.529], transportsTva: [0.524, 0.892, 0.892], musees: [0.312, 0.341, 0.351] };
+  for (const [k, [b, c, h]] of Object.entries(pins)) {
+    proche(R[k].bas, b, 0.001); proche(R[k].central, c, 0.001); proche(R[k].haut, h, 0.001);
+    assert.ok(R[k].bas <= R[k].central && R[k].central <= R[k].haut, k);
+  }
+  // Coût d'un PTZ : avantage de taux 2024 du compte du logement sur le nombre de prêts 2024, porté en 2027.
+  proche(R.ptz.coutPret, 27769, 1);
+  for (const x of NFP.depenses.filter((x) => x.modele === "residuels")) assert.equal(x.md, Math.round(R[x.residu].central * 10) / 10, x.poste);
+});
+
+test("restes NFP : chaque poste sans paramètre porte le chiffre Montaigne, affiché comme tel", () => {
+  const M = NFP.depenses.filter((x) => x.source === "montaigneNFPmicro");
+  assert.equal(M.length, 12);
+  for (const x of M) assert.ok(x.chiffreMontaigne && !x.modele, x.poste);
+  // La gratuité ciblée garde la part Montaigne de sa ligne (1,2 = TVA 0,49 + gratuité 0,70).
+  proche(M.find((x) => x.poste.startsWith("Gratuité ciblée")).md, 0.702, 0.001);
 });
 test("fiscalité 2027 : TVA énergie 14,9, AAH 10,2, flat tax 11,1, IR 14 tranches 4,05, IR avant 30 ans 5,0, part du 2e enfant 3,25, AF aux Français 1,68, accise 5,3, successions RN 0,96 et NFP −1,08, ISF 5,39 Md€, fourchettes ordonnées", async () => {
   const { MESURES, FISCALITE } = await import("../models/fiscalite.js");

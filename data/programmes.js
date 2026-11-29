@@ -25,6 +25,8 @@ import { COFOG_2024 } from "./themes.js";
 import { mesures as mesuresRetraites } from "../models/retraites.js";
 import { DONNEES as DONNEES_RETRAITES } from "./retraites.js";
 import { mesures as mesuresEconomies } from "../models/economiesrn.js";
+import { mesuresNFP as mesuresResiduelsNFP } from "../models/residuels.js";
+import { MONTAIGNE_NFP, SOURCES_RESIDUELS } from "./residuels.js";
 import { DONNEES as DONNEES_ECONOMIES } from "./economiesrn.js";
 import { abrogation } from "../models/asile.js";
 import { mesures as mesuresServices } from "../models/servicespublics.js";
@@ -51,6 +53,12 @@ const ligneService = (k, poste, mdMontaigne, extra = {}) => {
 const MONTAIGNE_RETRAITES = { RN: DONNEES_RETRAITES.montaigne.RN.total, NFP: DONNEES_RETRAITES.montaigne.NFP.total, NFPindexation: DONNEES_RETRAITES.montaigne.indexation.total, NFPcotisations: DONNEES_RETRAITES.montaigne.cotisations.total };
 // Abrogation des lois asile et immigration (models/asile.js) : coût en 2027, négatif pour une économie.
 const ABROGATION = abrogation().total;
+// Mesures des restes « Autres mesures » : modèle 749 (models/residuels.js), mdMontaigne le chiffre Montaigne remplacé.
+const RESIDUELS_NFP = mesuresResiduelsNFP();
+const ligneResidu = (k, poste, cat) => {
+  const m = RESIDUELS_NFP[k];
+  return { poste, md: dixiemes(m.central), bas: dixiemes(m.bas), haut: dixiemes(m.haut), modele: "residuels", residu: k, mdMontaigne: MONTAIGNE_NFP[k], cat };
+};
 const ligneRetraite = (k, cat) => {
   const m = RETRAITES[k];
   return { poste: m.poste, md: dixiemes(m.financesPubliques.central), bas: dixiemes(m.financesPubliques.bas), haut: dixiemes(m.financesPubliques.haut), systeme: dixiemes(m.systeme.central), mdMontaigne: MONTAIGNE_RETRAITES[k], modele: "retraites", cat };
@@ -60,6 +68,7 @@ export const SOURCES = {
   ...ENTREES.sources,
   ...ENTREES_SMIC.sources,
   ...SOURCES_TVA_MENAGE,
+  ...SOURCES_RESIDUELS,
   montaigneRN: {
     titre: "Institut Montaigne, Législatives 2024, synthèse Rassemblement national",
     url: "https://www.institutmontaigne.org/legislatives-2024/rassemblement-national/synthese",
@@ -328,7 +337,29 @@ export const PROGRAMMES = {
       { poste: "Abrogation des lois asile et immigration", md: dixiemes(ABROGATION.central) || 0, bas: dixiemes(ABROGATION.bas), haut: dixiemes(ABROGATION.haut) || 0, modele: "immigration", mdMontaigne: 1.3, cat: "depensePublique", immigration: true },
       // Nombre de demandeurs que le statut ajouterait : aucune série officielle. Chiffre Institut Montaigne, affiché comme tel.
       { poste: "Statut de déplacé climatique", md: 0.13, cat: "depensePublique", immigration: true, chiffreMontaigne: true, source: "montaigneDeplace" },
-      { poste: "Autres mesures", md: 29 - 1.3 - 0.13, cat: "depensePublique", residuel: true },
+      // Reste « Autres mesures » de Montaigne (29), mesure par mesure (models/residuels.js) : sa liste fait le reste à 0,01 près.
+      ligneResidu("apl", "APL revalorisées de 10 %", "depensePublique"),
+      ligneResidu("logements", "200 000 logements publics par an", "investissementPublic"),
+      ligneResidu("ptz", "PTZ ouvert à tous les primo-accédants", "depensePublique"),
+      ligneResidu("rls", "Fin de la réduction de loyer de solidarité (HLM)", "depensePublique"),
+      ligneResidu("vss", "Loi intégrale contre les violences sexistes et sexuelles", "depensePublique"),
+      ligneResidu("transportsTva", "TVA à 5,5 % sur les transports en commun", "tva"),
+      ligneResidu("musees", "Gratuité des musées nationaux", "depensePublique"),
+      // Sans paramètre dans aucun texte du NFP : chiffre Institut Montaigne, affiché comme tel (docs/PHILOSOPHY.md).
+      ...[
+        ["transportsGratuite", "Gratuité ciblée dans les transports publics"],
+        ["soin", "Recrutement dans le soin et le médico-social"],
+        ["avancesPme", "Avances à 0 % aux PME et TPE en difficulté"],
+        ["emploisAides", "Emplois aidés pour les associations"],
+        ["garantieLoyers", "Garantie universelle des loyers"],
+        ["bio", "Soutien au bio et à l'agroécologie"],
+        ["fondsTpe", "Fonds de solidarité pour les TPE et PME"],
+        ["recherche", "Loi de programmation de la recherche"],
+        ["nuitHopital", "Travail de nuit et du week-end à l'hôpital"],
+        ["isolation", "Isolation complète des logements"],
+        ["batimentsPublics", "Rénovation des bâtiments publics", "investissementPublic"],
+        ["fraude", "Recrutements contre la fraude fiscale"],
+      ].map(([k, poste, cat = "depensePublique"]) => ({ poste, md: MONTAIGNE_NFP[k], cat, chiffreMontaigne: true, source: "montaigneNFPmicro" })),
     ],
     financements: [
       // Base non mesurée par les données officielles (excès entreprise par entreprise) : chiffre Institut Montaigne, affiché comme tel.
