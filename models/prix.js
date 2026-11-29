@@ -3,7 +3,7 @@
 //   coût = Σ_k C_k + V_k        C_k : compensation par l'État, nulle (PPL n° 419, art. 2)
 //   V_k = TVA_k,2027 · max(0, 1 − p_gel,k / p_2027,k)        TVA perdue sur l'écart de prix, volumes inchangés
 // Le blocage dure douze mois (PPL n° 419, art. 1) : fini avant 2027, il vaut 0 en bas et au centre et
-// s'applique en haut (règle T de la gate, la même pour le RN).
+// s'applique en haut (la même règle vaut pour la TVA du RN).
 
 import { PRODUITS, DONNEES as D } from "../data/prix.js";
 
