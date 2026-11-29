@@ -944,7 +944,7 @@ test("fonctionpublique : parts B et C, REP, infirmiers scolaires et lignes des p
     ["Écologistes:ecoProg2026:7 500 infirmiers scolaires", 0.504],
     ["Renaissance:attalMesure-revalorisation-salaires-professeurs:Enseignants +200 € nets par mois", 1.426],
     ["Renaissance:attalMesure-revalorisation-salaires-professeurs:Enseignants en milieu de carrière jusqu'à +500 € nets", null],
-    ["Renaissance:attalMesure-vingt-eleves-par-classe:Moins de 20 élèves par classe en primaire", 0.087],
+    ["Renaissance:attalMesure-vingt-eleves-par-classe:Moins de 20 élèves par classe en primaire", 0.132],
     ["Horizons:philippe-ecole:Salaires des enseignants +20 % sur le quinquennat", 2.549],
     ["Horizons:philippe-ecole:Classes réduites en maternelle et primaire", null],
     ["Horizons:philippe-sante:10 000 infirmiers en pratique avancée", 0.104],
@@ -952,6 +952,9 @@ test("fonctionpublique : parts B et C, REP, infirmiers scolaires et lignes des p
   // Règle de calendrier : « en cinq ans » compte 1/5 en 2027 (+15 % donne 3 %) ; « dès la rentrée 2027 », 4 mois sur 12.
   proche(l["Écologistes:ecoProg2026:Salaires des enseignants +15 % en cinq ans"].md, 3 * fp.unPourCentEnseignants(), 1e-12);
   assert.equal(l["Renaissance:attalMesure-revalorisation-salaires-professeurs:Enseignants +200 € nets par mois"].part2027, 4 / 12);
+  // « primaire » : élémentaire seul (bas), préélémentaire et élémentaire (haut), à 20, 1/5 ; central au milieu.
+  const r = l["Renaissance:attalMesure-vingt-eleves-par-classe:Moins de 20 élèves par classe en primaire"];
+  assert.deepEqual([r.bas, r.central, r.haut].map((x) => Math.round(1000 * x) / 1000), [0.087, 0.132, 0.178]);
   const { TEXTES } = await import("../data/partis.js");
   for (const x of Object.values(l)) {
     assert.ok(TEXTES.some((t) => t.id === x.texte && t.parti === x.parti), x.cle);
