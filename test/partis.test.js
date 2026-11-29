@@ -53,18 +53,18 @@ test("contre-budget complet : dépenses et recettes chiffrées pour l'année dé
   assert.equal(contreBudgetComplet({ ...cb, type: "plateforme" }, 2027), false);
 });
 
-test("texte de programme aujourd'hui : plateforme d'abord, sinon contre-budget complet 2027 ; le contre-budget 2026 du RN n'en est pas un", () => {
+test("texte de programme aujourd'hui : plateforme d'abord, sinon contre-budget complet 2027 ; le contre-budget 2026 du RN n'en est pas un ; sans désignation, la plateforme d'un candidat ne compte pas", () => {
   const programme = Object.fromEntries(PARTIS.map((p) => [p.court, texteProgramme(p.court, TEXTES, ANNEE_DEBAT, contexte(p))?.type ?? null]));
   assert.deepEqual(programme, {
-    LFI: "plateforme", PS: null, Écologistes: null, PCF: null, RN: null, UDR: null, LR: null,
-    Renaissance: "plateforme", MoDem: "contreBudget", Horizons: "plateforme",
+    LFI: "plateforme", PS: "plateforme", Écologistes: "plateforme", PCF: null, RN: null, UDR: null, LR: null,
+    Renaissance: null, MoDem: "contreBudget", Horizons: null,
   });
 });
 
 test("un total n'existe que pour un parti qui a un texte de programme, sur une seule année, avec ses mesures hors", () => {
   const textes = [{ id: "pf", parti: "X", type: "plateforme", editeur: "candidat", date: "2026-11-06" }];
   const lignes = [{ mesure: "a", md: 2 }, { mesure: "b", md: 3 }, { mesure: "Impôt plancher de 2 %", md: null }];
-  const t = total("X", textes, lignes, 2027, { candidats: { X: {} } });
+  const t = total("X", textes, lignes, 2027, { candidats: { X: { citation: "candidat", designation: { url: "https://x", citation: "candidat de X", lu: "2026-11-29" } } } });
   assert.equal(t.md, 5);
   assert.equal(t.annee, ANNEE_CHIFFRAGE);
   assert.deepEqual(t.hors, ["Impôt plancher de 2 %"]);
@@ -82,6 +82,7 @@ test("positions : un texte connu, non exclu, du même parti ; une année, un suj
     assert.ok(p.sujet in SUJETS, p.sujet);
     assert.ok([2024, 2025, 2026].includes(p.annee), String(p.annee));
     assert.ok(p.extrait.length > 3);
+    if (p.url) assert.match(p.url, /^https:\/\//);
   }
   for (const t of TEXTES) {
     assert.match(t.url, /^https:\/\//, t.id);
@@ -124,11 +125,20 @@ test("éditeur : chaque texte de programme a un éditeur valide ; une plateforme
       assert.match(c.url, /^https:\/\//);
       assert.match(c.lu, /^\d{4}-\d{2}-\d{2}$/);
       assert.match(c.citation, /candidat/i);
+      assert.match(c.designation.url, /^https:\/\//);
+      assert.match(c.designation.lu, /^\d{4}-\d{2}-\d{2}$/);
     }
   }
   for (const t of TEXTES.filter((t) => ["plateforme", "contreBudget"].includes(t.type))) assert.ok(t.editeur, t.id);
   // Sans déclaration de candidature, la plateforme ne compte pas ; un contre-budget d'un autre groupe non plus.
-  assert.equal(texteProgramme("Renaissance", TEXTES, ANNEE_DEBAT, { candidats: {}, groupe: "EPR" }), null);
+  // Déclaration de candidature sans page de désignation : la plateforme ne compte pas (Attal, Philippe aujourd'hui).
+  for (const k of ["Renaissance", "Horizons"]) {
+    assert.ok(CANDIDATS[k].citation);
+    assert.equal(CANDIDATS[k].designation, null);
+    assert.equal(texteProgramme(k, TEXTES, ANNEE_DEBAT, contexte(PARTIS.find((p) => p.court === k))), null);
+  }
+  const designe = { ...CANDIDATS, Renaissance: { ...CANDIDATS.Renaissance, designation: { url: "https://x", citation: "candidat de Renaissance", lu: "2026-11-29" } } };
+  assert.equal(texteProgramme("Renaissance", TEXTES, ANNEE_DEBAT, { candidats: designe, groupe: "EPR" }).type, "plateforme");
   assert.equal(editeurValide({ editeur: "groupe:DEM" }, "Renaissance", { groupe: "EPR" }), false);
   assert.equal(texteProgramme("MoDem", TEXTES, ANNEE_DEBAT, contexte(PARTIS.find((p) => p.court === "MoDem"))).id, "modem2027");
   assert.ok(DESCRIPTIONS.modem2027.length >= 1);
